@@ -120,4 +120,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestUtil(libs.androidx.test.orchestrator)
+    // Sin test-services, Orchestrator no puede borrar los datos de la app entre pruebas.
+    androidTestUtil(libs.androidx.test.services)
 }
