@@ -113,4 +113,4 @@ Las fuentes de letra, el video y las imágenes se sirven desde el propio sitio, 
 
 ---
 
-[Términos de uso](../terminos/) · [Eliminar tu cuenta](../eliminar-cuenta/)
+[Términos de uso](../terminos/) · [Eliminar tu cuenta](../eliminar-cuenta/) · [Sitio de VirGo](https://d2vzpj6yeszxa2.cloudfront.net/)

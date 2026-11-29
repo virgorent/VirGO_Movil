@@ -158,6 +158,20 @@
       line-height: 1.5;
       color: rgba(255,255,255,.9);
     }
+    .perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: clamp(12px, 2vh, 18px) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: clamp(14px, min(1.8vw, 2.2vh), 16px);
+      color: rgba(255,255,255,.92);
+    }
+    .perks li { display: inline-flex; align-items: center; gap: 7px; }
+    .perks svg { width: 16px; height: 16px; flex: none; color: #C9BEFF; }
+    /* En pantallas muy bajas se ocultan para conservar una sola pantalla sin scroll. */
+    @media (max-height: 560px) { .perks { display: none; } }
     .cta {
       display: inline-flex;
       align-items: center;
@@ -267,6 +281,11 @@
       <div>
         <h1>Tu evento, sin hojas de cálculo. <em>Solo dale GO.</em></h1>
         <p class="lead">VirGo reúne salones y proveedores en un solo lugar para que organices tu fiesta, boda o evento desde tu teléfono.</p>
+        <ul class="perks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Salones cerca de ti</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Cotiza y aparta tu fecha</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Invitados y pendientes en orden</li>
+        </ul>
         <a class="cta" id="cta-play" href="https://play.google.com/store/apps/details?id=mx.virgo.app" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
           Probar la app
