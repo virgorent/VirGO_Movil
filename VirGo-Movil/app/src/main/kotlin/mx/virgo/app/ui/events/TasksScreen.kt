@@ -176,7 +176,7 @@ private fun TaskForm(
     LabeledInput(
         stringResource(R.string.tasks_form_title),
         editor.title,
-        if (TaskField.TITLE in
+        editor.serverErrors[TaskField.TITLE] ?: if (TaskField.TITLE in
             editor.errors
         ) {
             stringResource(R.string.tasks_error_title, TaskValidator.MAX_TITLE)
@@ -188,7 +188,8 @@ private fun TaskForm(
     EventDateField(
         stringResource(R.string.tasks_form_due),
         editor.dueDate,
-        if (TaskField.DUE_DATE in editor.errors) stringResource(R.string.tasks_error_due) else null,
+        editor.serverErrors[TaskField.DUE_DATE]
+            ?: if (TaskField.DUE_DATE in editor.errors) stringResource(R.string.tasks_error_due) else null,
     ) { actions.onEditor(editor.copy(dueDate = it)) }
     VirGoButton(
         onClick = actions.onSave,

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.ui.serverFieldErrors
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.EventPlanningRepository
 import mx.virgo.core.domain.EventTask
@@ -39,6 +40,8 @@ data class TaskEditor(
     val dueDate: LocalDate? = null,
     val done: Boolean = false,
     val errors: Set<TaskField> = emptySet(),
+    /** Mensajes del servidor por campo (400). */
+    val serverErrors: Map<TaskField, String> = emptyMap(),
 )
 
 data class TasksUiState(
@@ -101,7 +104,11 @@ class TasksViewModel
         }
 
         fun updateEditor(editor: TaskEditor) {
-            mutableState.value = mutableState.value.copy(editor = editor.copy(errors = emptySet()), error = null)
+            mutableState.value =
+                mutableState.value.copy(
+                    editor = editor.copy(errors = emptySet(), serverErrors = emptyMap()),
+                    error = null,
+                )
         }
 
         /** Marcar o desmarcar: `PATCH` con todos los campos (017 RF-02). */
@@ -115,7 +122,7 @@ class TasksViewModel
             val editor = current.editor ?: return
             if (current.saving) return
             val (input, errors) = TaskValidator.validate(editor.title, editor.dueDate, editor.done)
-            mutableState.value = current.copy(editor = editor.copy(errors = errors))
+            mutableState.value = current.copy(editor = editor.copy(errors = errors, serverErrors = emptyMap()))
             if (input != null) persist(editor.taskId, input, closeEditor = true)
         }
 
@@ -177,8 +184,15 @@ class TasksViewModel
                     }
                     is AppResult.Failure ->
                         if (!session.endsOn(result.error)) {
+                            val fields = result.error.serverFieldErrors(TaskField::fromWire)
+                            val state = mutableState.value
+                            val editor = state.editor
                             mutableState.value =
-                                mutableState.value.copy(saving = false, error = result.error.toEventError())
+                                if (fields.isNotEmpty() && editor != null) {
+                                    state.copy(saving = false, editor = editor.copy(serverErrors = fields))
+                                } else {
+                                    state.copy(saving = false, error = result.error.toEventError())
+                                }
                         }
                 }
             }

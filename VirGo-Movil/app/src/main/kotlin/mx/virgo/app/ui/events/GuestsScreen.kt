@@ -174,24 +174,28 @@ private fun GuestForm(
     LabeledInput(
         stringResource(R.string.guests_form_name),
         editor.name,
-        errorIf(GuestField.NAME in editor.errors, R.string.guests_error_name, GuestValidator.MAX_NAME),
+        editor.serverErrors[GuestField.NAME]
+            ?: errorIf(GuestField.NAME in editor.errors, R.string.guests_error_name, GuestValidator.MAX_NAME),
     ) { actions.onEditor(editor.copy(name = it)) }
     LabeledInput(
         stringResource(R.string.guests_form_phone),
         editor.phone,
-        errorIf(GuestField.PHONE in editor.errors, R.string.guests_error_phone, GuestValidator.MAX_PHONE),
+        editor.serverErrors[GuestField.PHONE]
+            ?: errorIf(GuestField.PHONE in editor.errors, R.string.guests_error_phone, GuestValidator.MAX_PHONE),
         keyboardType = KeyboardType.Phone,
     ) { actions.onEditor(editor.copy(phone = it)) }
     LabeledInput(
         stringResource(R.string.guests_form_companions),
         editor.companions,
-        if (GuestField.COMPANIONS in editor.errors) stringResource(R.string.guests_error_companions) else null,
+        editor.serverErrors[GuestField.COMPANIONS]
+            ?: if (GuestField.COMPANIONS in editor.errors) stringResource(R.string.guests_error_companions) else null,
         keyboardType = KeyboardType.Number,
     ) { actions.onEditor(editor.copy(companions = it.filter(Char::isDigit))) }
     LabeledInput(
         stringResource(R.string.guests_form_table),
         editor.table,
-        errorIf(GuestField.TABLE in editor.errors, R.string.guests_error_table, GuestValidator.MAX_TABLE),
+        editor.serverErrors[GuestField.TABLE]
+            ?: errorIf(GuestField.TABLE in editor.errors, R.string.guests_error_table, GuestValidator.MAX_TABLE),
     ) { actions.onEditor(editor.copy(table = it)) }
     ChipChoice(
         label = stringResource(R.string.guests_form_status),
