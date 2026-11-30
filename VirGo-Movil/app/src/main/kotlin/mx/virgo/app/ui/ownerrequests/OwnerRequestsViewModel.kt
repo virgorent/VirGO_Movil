@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.ui.serverFieldErrors
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.AnswerField
@@ -61,6 +62,8 @@ data class RequestDetailState(
     val failed: Boolean = false,
     val form: AnswerForm = AnswerForm(),
     val fieldErrors: Map<AnswerField, AnswerProblem> = emptyMap(),
+    /** Mensajes del servidor por campo (400). */
+    val serverErrors: Map<AnswerField, String> = emptyMap(),
     val sending: Boolean = false,
     val error: AnswerError? = null,
     /** La respuesta se acaba de enviar desde esta pantalla. */
@@ -150,7 +153,14 @@ class OwnerRequestsViewModel
                     if (form.deposit != detail.form.deposit) add(AnswerField.DEPOSIT)
                     if (form.message != detail.form.message) add(AnswerField.MESSAGE)
                 }
-            updateDetail(detail.quoteId) { it.copy(form = form, fieldErrors = it.fieldErrors - changed, error = null) }
+            updateDetail(detail.quoteId) {
+                it.copy(
+                    form = form,
+                    fieldErrors = it.fieldErrors - changed,
+                    serverErrors = it.serverErrors - changed,
+                    error = null,
+                )
+            }
         }
 
         /** Valida y envía una sola vez (024 RF-05). */
@@ -163,7 +173,15 @@ class OwnerRequestsViewModel
                     detail.form.deposit,
                     detail.form.message,
                 )
-            updateDetail(detail.quoteId) { it.copy(fieldErrors = errors, sending = answer != null, error = null) }
+            updateDetail(detail.quoteId) {
+                it.copy(
+                    fieldErrors = errors,
+                    serverErrors = emptyMap(),
+                    sending =
+                        answer != null,
+                    error = null,
+                )
+            }
             if (answer == null) return
             viewModelScope.launch {
                 when (val result = respondQuote(detail.quoteId, answer)) {
@@ -195,6 +213,11 @@ class OwnerRequestsViewModel
             error: AppError,
         ) {
             if (endsSession(error)) return
+            val fields = error.serverFieldErrors(AnswerField::fromWire)
+            if (fields.isNotEmpty()) {
+                updateDetail(quoteId) { it.copy(sending = false, serverErrors = fields, error = null) }
+                return
+            }
             val mapped =
                 when (error) {
                     AppError.Network, AppError.Timeout -> AnswerError.NETWORK

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.ui.serverFieldErrors
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.EventGuest
 import mx.virgo.core.domain.EventPlanningRepository
@@ -40,6 +41,8 @@ data class GuestEditor(
     val status: GuestStatus = GuestStatus.PENDING,
     val table: String = "",
     val errors: Set<GuestField> = emptySet(),
+    /** Mensajes del servidor por campo (400). */
+    val serverErrors: Map<GuestField, String> = emptyMap(),
 ) {
     companion object {
         fun of(guest: EventGuest): GuestEditor =
@@ -110,7 +113,11 @@ class GuestsViewModel
         }
 
         fun updateEditor(editor: GuestEditor) {
-            mutableState.value = mutableState.value.copy(editor = editor.copy(errors = emptySet()), error = null)
+            mutableState.value =
+                mutableState.value.copy(
+                    editor = editor.copy(errors = emptySet(), serverErrors = emptyMap()),
+                    error = null,
+                )
         }
 
         fun save() {
@@ -120,7 +127,8 @@ class GuestsViewModel
             if (editor == null || eventId == null) return
             val (input, errors) =
                 GuestValidator.validate(editor.name, editor.phone, editor.companions, editor.status, editor.table)
-            mutableState.value = current.copy(editor = editor.copy(errors = errors), saving = input != null)
+            mutableState.value =
+                current.copy(editor = editor.copy(errors = errors, serverErrors = emptyMap()), saving = input != null)
             if (input == null) return
             viewModelScope.launch {
                 when (val result = repository.saveGuest(eventId, editor.guestId, input)) {
@@ -147,8 +155,15 @@ class GuestsViewModel
                     }
                     is AppResult.Failure ->
                         if (!session.endsOn(result.error)) {
+                            val fields = result.error.serverFieldErrors(GuestField::fromWire)
+                            val state = mutableState.value
+                            val editor = state.editor
                             mutableState.value =
-                                mutableState.value.copy(saving = false, error = result.error.toEventError())
+                                if (fields.isNotEmpty() && editor != null) {
+                                    state.copy(saving = false, editor = editor.copy(serverErrors = fields))
+                                } else {
+                                    state.copy(saving = false, error = result.error.toEventError())
+                                }
                         }
                 }
             }

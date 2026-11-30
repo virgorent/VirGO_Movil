@@ -63,20 +63,20 @@ internal fun AnswerSection(
     AnswerInput(
         label = stringResource(R.string.answer_total),
         value = form.total,
-        errorText = errorFor(AnswerField.TOTAL, detail.fieldErrors),
+        errorText = detail.serverErrors[AnswerField.TOTAL] ?: errorFor(AnswerField.TOTAL, detail.fieldErrors),
         hint = stringResource(R.string.answer_total_hint),
         keyboardType = KeyboardType.Decimal,
     ) { actions.onForm(form.copy(total = it)) }
     AnswerInput(
         label = stringResource(R.string.answer_deposit),
         value = form.deposit,
-        errorText = errorFor(AnswerField.DEPOSIT, detail.fieldErrors),
+        errorText = detail.serverErrors[AnswerField.DEPOSIT] ?: errorFor(AnswerField.DEPOSIT, detail.fieldErrors),
         keyboardType = KeyboardType.Decimal,
     ) { actions.onForm(form.copy(deposit = it)) }
     AnswerInput(
         label = stringResource(R.string.answer_message),
         value = form.message,
-        errorText = errorFor(AnswerField.MESSAGE, detail.fieldErrors),
+        errorText = detail.serverErrors[AnswerField.MESSAGE] ?: errorFor(AnswerField.MESSAGE, detail.fieldErrors),
         hint =
             stringResource(R.string.answer_message_count, form.message.length, QuoteAnswerValidator.MAX_MESSAGE),
         singleLine = false,

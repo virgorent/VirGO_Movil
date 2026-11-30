@@ -62,6 +62,19 @@ enum class GuestField {
     PHONE,
     COMPANIONS,
     TABLE,
+    ;
+
+    companion object {
+        /** Nombre del campo en `errors` de un 400 del servidor. */
+        fun fromWire(name: String): GuestField? =
+            when (name) {
+                "name" -> NAME
+                "phone" -> PHONE
+                "companions" -> COMPANIONS
+                "table" -> TABLE
+                else -> null
+            }
+    }
 }
 
 object GuestValidator {
@@ -126,6 +139,17 @@ data class TaskInput(
 enum class TaskField {
     TITLE,
     DUE_DATE,
+    ;
+
+    companion object {
+        /** Nombre del campo en `errors` de un 400 del servidor. */
+        fun fromWire(name: String): TaskField? =
+            when (name) {
+                "title" -> TITLE
+                "dueDate" -> DUE_DATE
+                else -> null
+            }
+    }
 }
 
 object TaskValidator {
