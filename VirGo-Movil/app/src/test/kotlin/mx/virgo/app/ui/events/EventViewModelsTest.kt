@@ -226,6 +226,55 @@ class EventViewModelsTest {
     }
 
     @Test
+    fun serverFieldErrorsShowUnderGuestAndTaskFields() {
+        val guests = GuestsViewModel(planning, session)
+        guests.start("e1")
+        guests.edit(null)
+        guests.updateEditor(
+            guests.state.value.editor!!
+                .copy(name = "Luis", phone = "4420000000"),
+        )
+        planning.failure =
+            AppResult.Failure(AppError.Validation(mapOf("Phone" to listOf("El teléfono no es válido."))))
+        guests.save()
+        assertEquals(
+            mapOf(GuestField.PHONE to "El teléfono no es válido."),
+            guests.state.value.editor
+                ?.serverErrors,
+        )
+        assertNull(guests.state.value.error)
+        assertFalse(guests.state.value.saving)
+        guests.updateEditor(
+            guests.state.value.editor!!
+                .copy(phone = "4421111111"),
+        )
+        assertTrue(
+            guests.state.value.editor!!
+                .serverErrors
+                .isEmpty(),
+        )
+
+        planning.failure = null
+        val tasks = TasksViewModel(planning, session)
+        tasks.start("e1")
+        tasks.edit(null)
+        tasks.updateEditor(
+            tasks.state.value.editor!!
+                .copy(title = "Flores", dueDate = day0),
+        )
+        planning.failure = AppResult.Failure(AppError.Validation(mapOf("dueDate" to listOf("Fecha fuera de rango."))))
+        tasks.save()
+        assertEquals(
+            mapOf(TaskField.DUE_DATE to "Fecha fuera de rango."),
+            tasks.state.value.editor
+                ?.serverErrors,
+        )
+        planning.failure = AppResult.Failure(AppError.Validation(mapOf("otro" to listOf("x"))))
+        tasks.save()
+        assertEquals(EventError.REJECTED, tasks.state.value.error)
+    }
+
+    @Test
     fun unauthorizedEndsTheSession() =
         runTest {
             session.establish(sampleAuthSession())

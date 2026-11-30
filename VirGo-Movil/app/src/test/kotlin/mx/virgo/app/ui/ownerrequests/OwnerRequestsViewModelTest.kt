@@ -170,6 +170,26 @@ class OwnerRequestsViewModelTest {
     }
 
     @Test
+    fun serverFieldErrorsShowUnderTheAnswerFields() {
+        val vm = viewModel()
+        vm.open("new")
+        vm.updateForm(AnswerForm(total = "100", deposit = "50"))
+        repository.respondFailure =
+            AppResult.Failure(AppError.Validation(mapOf("deposit" to listOf("El anticipo es muy alto."))))
+        vm.send()
+        val detail = vm.state.value.detail!!
+        assertEquals(mapOf(AnswerField.DEPOSIT to "El anticipo es muy alto."), detail.serverErrors)
+        assertNull(detail.error)
+        assertFalse(detail.sending)
+        vm.updateForm(AnswerForm(total = "100", deposit = "40"))
+        assertTrue(
+            vm.state.value.detail!!
+                .serverErrors
+                .isEmpty(),
+        )
+    }
+
+    @Test
     fun closedDetailIsNotReopenedAndFailuresRetry() {
         val vm = viewModel()
         vm.open("missing")
