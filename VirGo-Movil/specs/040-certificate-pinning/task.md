@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `040-certificate-pinning` |
-| Estado | Propuesto — pendiente de aprobación de Karasu |
+| Estado | Aprobado por Karasu (2026-11-29, «Apruebo 040») |
 | Spec | [spec.md](spec.md) · Tareas: [task.md](task.md) · Verificación: [check.md](check.md) |
 
 | ID | Tarea | Verificación | Estado |
@@ -13,4 +13,4 @@
 | T4003 | Prueba de configuración con ventana de renovación de 60 días | 5/5 en verde | ✅ |
 | T4004 | Lint, ktlint y detekt | Salida de Gradle | ✅ |
 | T4005 | Prueba en celular: el catálogo carga desde la API (CA-05) | logcat sin errores TLS | ⏳ |
-| T4006 | Registrar aprobación en `memoria.md` | Entrada del día | ⏳ |
+| T4006 | Registrar aprobación en `memoria.md` | Entrada del 2026-11-29 | ✅ |

@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `040-certificate-pinning` |
 | Versión | 0.1.0 |
-| Estado | Propuesto — pendiente de aprobación de Karasu |
+| Estado | Aprobado por Karasu (2026-11-29, «Apruebo 040») |
 | Fecha | 2026-11-29 |
 | Constitución | v1.2.0 |
 | Rol | Todos |

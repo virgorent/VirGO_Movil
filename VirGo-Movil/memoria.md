@@ -1156,3 +1156,13 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Corrección:** el texto vacío de Solicitudes decía «a uno de tus salones publicados» también al proveedor; ahora dice «Cuando un cliente te pida una cotización, aparecerá aquí.» para ambos roles.
 - **No cubierto en emulador:** la voz de TalkBack (sí el árbol de accesibilidad que lee) y los flujos de proveedor con datos reales, que esperan los endpoints del backend `034`–`041`, `073` y que acepte `target.type = "provider"`.
 - **Pendiente:** el vistazo visual de `ccabrera-dev8` a lo nuevo (fotos y proveedor) y el PR único cuando el usuario diga que el MVP está listo.
+
+### 2026-11-29 · Certificate pinning de la API (spec 040)
+
+- **Autor:** Karasu (líder) + Claude.
+- **Aprobación:** Karasu aprobó `040` («Apruebo 040»).
+- **Origen:** la auditoría con los prompts de evaluación v2 del profesor marcó la falta de pinning (OWASP Mobile M5).
+- **Qué se hizo:** `pin-set` en `network_security_config.xml` (producción y desarrollo) para `*.execute-api.us-east-1.amazonaws.com`, con la llave de Amazon Root CA 1 (la que usa hoy API Gateway) y de respaldo Root CA 2, 3 y 4 y Starfield G2; vence el 2027-12-31. `CertificatePinningConfigTest` (5) revisa los XML y falla 60 días antes del vencimiento.
+- **Decisión:** fijar raíces y no el certificado del servidor, que AWS rota.
+- **Costo:** $0.
+- **Pendiente:** CA-05, prueba en celular de que el catálogo carga con los pins.

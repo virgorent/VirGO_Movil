@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `040-certificate-pinning` |
-| Estado | Propuesto — pendiente de aprobación de Karasu |
+| Estado | Aprobado por Karasu (2026-11-29, «Apruebo 040») |
 | Spec | [spec.md](spec.md) · Tareas: [task.md](task.md) · Verificación: [check.md](check.md) |
 
 ## 1. Decisiones
