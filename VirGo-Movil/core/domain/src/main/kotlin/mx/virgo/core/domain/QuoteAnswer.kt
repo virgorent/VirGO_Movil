@@ -13,6 +13,18 @@ enum class AnswerField {
     TOTAL,
     DEPOSIT,
     MESSAGE,
+    ;
+
+    companion object {
+        /** Nombre del campo en `errors` de un 400 del servidor. */
+        fun fromWire(name: String): AnswerField? =
+            when (name) {
+                "total" -> TOTAL
+                "deposit" -> DEPOSIT
+                "message" -> MESSAGE
+                else -> null
+            }
+    }
 }
 
 enum class AnswerProblem {
