@@ -1157,6 +1157,22 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **No cubierto en emulador:** la voz de TalkBack (sí el árbol de accesibilidad que lee) y los flujos de proveedor con datos reales, que esperan los endpoints del backend `034`–`041`, `073` y que acepte `target.type = "provider"`.
 - **Pendiente:** el vistazo visual de `ccabrera-dev8` a lo nuevo (fotos y proveedor) y el PR único cuando el usuario diga que el MVP está listo.
 
+### 2026-11-29 · Certificate pinning de la API (spec 040)
+
+- **Autor:** Karasu (líder) + Claude.
+- **Aprobación:** Karasu aprobó `040` («Apruebo 040»).
+- **Origen:** la auditoría con los prompts de evaluación v2 del profesor marcó la falta de pinning (OWASP Mobile M5).
+- **Qué se hizo:** `pin-set` en `network_security_config.xml` (producción y desarrollo) para `*.execute-api.us-east-1.amazonaws.com`, con la llave de Amazon Root CA 1 (la que usa hoy API Gateway) y de respaldo Root CA 2, 3 y 4 y Starfield G2; vence el 2027-12-31. `CertificatePinningConfigTest` (5) revisa los XML y falla 60 días antes del vencimiento.
+- **Decisión:** fijar raíces y no el certificado del servidor, que AWS rota.
+- **Costo:** $0.
+- **Pendiente:** CA-05, prueba en celular de que el catálogo carga con los pins.
+
+### 2026-11-26 · Autorización para trabajar en otros repositorios
+
+- **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
+- **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
+- **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+
 ### 2026-12-01 · Borrador del spec 041 (notificaciones push)
 
 - **Autor:** ccabrera-dev8 + Claude Code, a pedido de Karasu (líder).
