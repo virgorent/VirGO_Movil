@@ -1,4 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Seguridad de red (spec 040). Solo HTTPS y, para la API de VirGo en API Gateway, certificate pinning
+  por llave pública (SPKI SHA-256) de las autoridades raíz de Amazon, nunca del certificado del servidor,
+  que AWS rota cada pocos meses.
+
+  Cadena real (2026-11-29): *.execute-api.us-east-1.amazonaws.com → Amazon RSA 2048 S21 → Amazon Root CA 1.
+  Pins: Amazon Root CA 1 (la que usa hoy) y, de respaldo, Root CA 2, 3 y 4 y Starfield Services Root G2,
+  descargadas de https://www.amazontrust.com/repository/.
+
+  Al vencer `expiration` el pinning se apaga y la app sigue funcionando solo con HTTPS: renovar los pins
+  antes de esa fecha (ver specs/040-certificate-pinning/plan.md).
+-->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">execute-api.us-east-1.amazonaws.com</domain>
+        <pin-set expiration="2027-12-31">
+            <!-- Amazon Root CA 1 -->
+            <pin digest="SHA-256">++MBgDH5WGvL9Bcn5Be30cRcL0f5O+NyoXuWtQdX1aI=</pin>
+            <!-- Amazon Root CA 2 -->
+            <pin digest="SHA-256">f0KW/FtqTjs108NpYj42SrGvOB2PpxIVM8nWxjPqJGE=</pin>
+            <!-- Amazon Root CA 3 -->
+            <pin digest="SHA-256">NqvDJlas/GRcYbcWE8S/IceH9cq77kg0jVhZeAPXq8k=</pin>
+            <!-- Amazon Root CA 4 -->
+            <pin digest="SHA-256">9+ze1cZgR9KO1kZrVDxA4HQ6voHRCSVNz4RdTCx4U8U=</pin>
+            <!-- Starfield Services Root Certificate Authority - G2 -->
+            <pin digest="SHA-256">KwccWaCgrnaw6tsrrSO61FgLacNgG2MMLq8GE6+oP5I=</pin>
+        </pin-set>
+    </domain-config>
 </network-security-config>
