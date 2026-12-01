@@ -51,3 +51,7 @@ Podemos actualizar estos términos. Si el cambio es importante, te lo avisaremos
 [virgorent6@gmail.com](mailto:virgorent6@gmail.com)
 
 Estos términos se rigen por las leyes de México.
+
+---
+
+[Sitio de VirGo](https://d2vzpj6yeszxa2.cloudfront.net/)

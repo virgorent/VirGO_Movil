@@ -38,3 +38,7 @@ No conservamos ningún otro dato después de borrar la cuenta.
 ## Dudas
 
 Escríbenos a [virgorent6@gmail.com](mailto:virgorent6@gmail.com). Consulta también el [aviso de privacidad](../privacidad/).
+
+---
+
+[Sitio de VirGo](https://d2vzpj6yeszxa2.cloudfront.net/)
