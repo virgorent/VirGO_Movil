@@ -1156,3 +1156,10 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Corrección:** el texto vacío de Solicitudes decía «a uno de tus salones publicados» también al proveedor; ahora dice «Cuando un cliente te pida una cotización, aparecerá aquí.» para ambos roles.
 - **No cubierto en emulador:** la voz de TalkBack (sí el árbol de accesibilidad que lee) y los flujos de proveedor con datos reales, que esperan los endpoints del backend `034`–`041`, `073` y que acepte `target.type = "provider"`.
 - **Pendiente:** el vistazo visual de `ccabrera-dev8` a lo nuevo (fotos y proveedor) y el PR único cuando el usuario diga que el MVP está listo.
+
+### 2026-12-01 · Borrador del spec 041 (notificaciones push)
+
+- **Autor:** ccabrera-dev8 + Claude Code, a pedido de Karasu (líder).
+- **Qué:** borrador de `041-notificaciones-push` alineado al contrato backend `105-push-fcm` (PR #66 del backend): registrar el token con `POST /devices` al iniciar o restaurar sesión, retirarlo con `DELETE /devices/{deviceId}` al cerrar, permiso en Android 13+, deep link `{type, id}` y paso del secreto `GOOGLE_SERVICES_JSON` en el CI que se salta si viene vacío.
+- **Hallazgo:** Firebase tiene `mx.virgo.app.debug`, pero el build de debug usa `mx.virgo.app` (pregunta P-01).
+- **Pendiente:** aprobación de Karasu, respuestas P-01 a P-03 y `POST /devices` desplegado. No se escribió código.
