@@ -51,7 +51,11 @@ Este repositorio es el **frontend**. El backend vive en [`virgorent/VirGO_Backen
 - **Sin duplicidad**: la bitácora canónica es `Memoria.md` (global) o `memoria.md` (proyecto).
 - **Sin funcionalidad**: no crear código de negocio sin spec aprobado.
 
-**Ramas:** `main` se protege con el ruleset de `.github/rulesets/main-protection.json` (aplicación manual pendiente). Las ramas de trabajo usan `feat/NNN-modulo`, `docs/…` o `fix/…` e integran por PR con revisión y checks en verde.
+**Ramas (desde 2026-12-02):** flujo obligatorio `develop → release → main`.
+- `develop` (predeterminada): integración diaria. Las ramas de trabajo (`feat/NNN-modulo`, `docs/…`, `fix/…`) entran por PR con una aprobación y CI en verde.
+- `release`: candidata a liberar y QA. Solo acepta PRs desde `develop`; las correcciones de QA se hacen en `develop` y se vuelven a promover.
+- `main`: producción. Solo acepta PRs desde `release`; desde aquí sale el release firmado (`movil-release.yml`) y GitHub Pages publica `docs/` (landing y políticas que usa Play Console).
+- Rulesets en `.github/rulesets/{develop,release,main}-protection.json`: PR obligatorio, una aprobación, checks requeridos, sin force push ni borrado. `release` y `main` exigen además `branch-flow` (valida el origen del PR) y solo merge commit.
 
 ## 5. Sub-agentes
 

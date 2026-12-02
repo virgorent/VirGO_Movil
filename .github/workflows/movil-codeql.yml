@@ -2,9 +2,9 @@ name: movil-codeql
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, release, main]
   push:
-    branches: [main]
+    branches: [develop, release, main]
   schedule:
     - cron: "0 7 * * 1"
 
