@@ -13,6 +13,7 @@ val VirGoTeal = Color(0xFF00B8A9)
 val VirGoTealStrong = Color(0xFF009B8F)
 val VirGoTealText = Color(0xFF00796E)
 val VirGoNight = Color(0xFF120D3D)
+val VirGoIndigoNight = Color(0xFF2A1F8A)
 val VirGoNightPink = Color(0xFFFF6E92)
 
 val VirGoPurple = Color(0xFF6366F1)

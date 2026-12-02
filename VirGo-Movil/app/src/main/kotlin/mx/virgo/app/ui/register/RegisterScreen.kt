@@ -20,9 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -268,17 +268,17 @@ private fun RegisterBenefits(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BenefitChip(
-                icon = Icons.Default.Tag,
+                icon = Icons.Rounded.Tag,
                 text = stringResource(R.string.register_benefit_prices),
                 modifier = Modifier.fillMaxWidth(),
             )
             BenefitChip(
-                icon = Icons.Default.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
                 text = stringResource(R.string.register_benefit_ai),
                 modifier = Modifier.fillMaxWidth(),
             )
             BenefitChip(
-                icon = Icons.Default.CalendarMonth,
+                icon = Icons.Rounded.CalendarMonth,
                 text = stringResource(R.string.register_benefit_event),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -289,17 +289,17 @@ private fun RegisterBenefits(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BenefitChip(
-                icon = Icons.Default.Tag,
+                icon = Icons.Rounded.Tag,
                 text = stringResource(R.string.register_benefit_prices),
                 modifier = Modifier.weight(1f),
             )
             BenefitChip(
-                icon = Icons.Default.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
                 text = stringResource(R.string.register_benefit_ai),
                 modifier = Modifier.weight(1f),
             )
             BenefitChip(
-                icon = Icons.Default.CalendarMonth,
+                icon = Icons.Rounded.CalendarMonth,
                 text = stringResource(R.string.register_benefit_event),
                 modifier = Modifier.weight(1f),
             )

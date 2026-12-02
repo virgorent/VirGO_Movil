@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,7 @@ import mx.virgo.app.ui.guest.VenueSample
 import mx.virgo.app.ui.guest.kmText
 import mx.virgo.app.ui.guest.ratingText
 import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurpleDark
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 
 private val HeroMinHeight = 260.dp
 private val HeroPadding = 20.dp
@@ -56,7 +56,7 @@ internal fun RegisterHero(
                 .background(
                     brush =
                         Brush.verticalGradient(
-                            colors = listOf(VirGoPurpleDark, Slate900),
+                            colors = listOf(VirGoIndigo, Slate900),
                         ),
                 ),
     ) {
@@ -100,7 +100,7 @@ private fun RegisterBackButton(onClick: () -> Unit) {
             ),
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.action_back),
             tint = Slate900,
         )

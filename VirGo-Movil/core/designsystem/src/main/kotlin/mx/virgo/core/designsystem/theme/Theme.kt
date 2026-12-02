@@ -6,6 +6,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import mx.virgo.core.designsystem.motion.LocalReducedMotion
+import mx.virgo.core.designsystem.motion.systemReducedMotion
 
 internal val LightColorScheme =
     lightColorScheme(
@@ -69,6 +71,7 @@ fun VirGoTheme(
 
     CompositionLocalProvider(
         LocalSpacing provides spacing,
+        LocalReducedMotion provides systemReducedMotion(),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

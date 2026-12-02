@@ -28,14 +28,17 @@ fun VirGoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        // 042 RF-08: esquinas de 20 dp y sombra suave en lugar de borde.
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA)),
         modifier = modifier,
         content = content,
     )
 }
+
+private const val CARD_BORDER_ALPHA = 0.5f
 
 @Preview(name = "Claro", widthDp = 393)
 @Preview(name = "Oscuro", widthDp = 393, uiMode = Configuration.UI_MODE_NIGHT_YES)

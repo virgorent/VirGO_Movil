@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +38,8 @@ import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoCoverPhoto
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoPageHeader
+import mx.virgo.core.designsystem.components.VirGoSkeletonCard
+import mx.virgo.core.designsystem.motion.staggeredEnter
 import mx.virgo.core.designsystem.theme.pageBackground
 import mx.virgo.core.domain.Venue
 
@@ -99,7 +102,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.catalogBody(
                 }
             }
         else -> {
-            items(state.venues) { venue -> BetaVenueCard(venue, onOpenVenue) }
+            itemsIndexed(state.venues) { index, venue ->
+                BetaVenueCard(venue, onOpenVenue, Modifier.staggeredEnter(index))
+            }
             item {
                 VirGoOutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.beta_refresh))
@@ -122,17 +127,17 @@ private fun AccountActions(
     }
 }
 
+/** 042 RF-11: esqueletos con brillo en lugar del indicador circular. */
 @Composable
 private fun CatalogLoading() {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.beta_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val description = stringResource(R.string.beta_loading)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(SKELETON_CARDS) { VirGoSkeletonCard(loadingDescription = description) }
+        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+private const val SKELETON_CARDS = 2
 
 @Composable
 private fun CatalogState(
@@ -155,13 +160,18 @@ private fun CatalogState(
 private fun BetaVenueCard(
     venue: Venue,
     onOpen: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
-    VirGoCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // 036 RF-01: portada decorativa; el nombre ya lo lee la tarjeta.
-            VirGoCoverPhoto(venue.photos.firstOrNull(), contentDescription = null)
+    VirGoCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // 036 RF-01: portada decorativa; el nombre ya lo lee la tarjeta. 042 RF-08: foto grande redondeada.
+            VirGoCoverPhoto(
+                venue.photos.firstOrNull(),
+                contentDescription = null,
+                Modifier.clip(RoundedCornerShape(16.dp)),
+            )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(venue.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(venue.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                 venue.zone?.takeIf { it.isNotBlank() }?.let { VenueFact(Icons.Outlined.Place, it) }
             }
             if (venue.capacity > 0) {

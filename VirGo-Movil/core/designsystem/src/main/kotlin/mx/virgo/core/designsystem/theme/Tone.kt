@@ -44,6 +44,10 @@ fun VirGoTone.colors(): ToneColors = toneColors(this, dark = isDarkScheme())
 @Composable
 fun pageBackground(): Color = if (isDarkScheme()) MaterialTheme.colorScheme.background else VirGoSoft
 
+/** 042 RF-07: encabezado sólido índigo (en oscuro, índigo profundo); el texto encima va en blanco. */
+@Composable
+fun headerBackground(): Color = if (isDarkScheme()) VirGoIndigoNight else VirGoIndigo
+
 @Composable
 private fun isDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < LUMINANCE_MIDPOINT
 

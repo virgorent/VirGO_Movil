@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +61,7 @@ import mx.virgo.core.datastore.StoredSession
 import mx.virgo.core.datastore.TokenStore
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurpleDark
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.domain.AuthRepository
 import mx.virgo.core.domain.LoginUseCase
@@ -160,7 +160,7 @@ private fun LoginHeader(
                 .background(
                     brush =
                         Brush.verticalGradient(
-                            colors = listOf(VirGoPurpleDark, Slate900),
+                            colors = listOf(VirGoIndigo, Slate900),
                         ),
                 ).padding(24.dp),
     ) {
@@ -179,7 +179,7 @@ private fun LoginHeader(
                         ),
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.action_back),
                     tint = Slate900,
                 )

@@ -55,7 +55,12 @@ internal fun DemoBottomNavigation(
                         NavigationBarItem(
                             selected = route == tab,
                             onClick = { onNavigate(tab) },
-                            icon = { Icon(demoTabIcon(tab), contentDescription = null) },
+                            icon = {
+                                Icon(
+                                    if (route == tab) selectedDestinationIcon(tab) else demoTabIcon(tab),
+                                    contentDescription = null,
+                                )
+                            },
                             label = { Text(stringResource(DemoDestinations.title(role, tab))) },
                             colors = prototypeNavColors(),
                         )
@@ -100,13 +105,13 @@ private fun DemoAdaptiveTabs(
 
 private fun demoTabIcon(route: String): ImageVector = destinationIcon(route)
 
-/** Ítem activo en violeta sobre píldora `violet-soft`; inactivos en gris medio (`.bottom-nav`). */
+/** 042 RF-09: ítem activo en blanco sobre píldora índigo sólida; inactivos en gris medio. */
 @Composable
 private fun prototypeNavColors() =
     NavigationBarItemDefaults.colors(
-        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primary,
         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )

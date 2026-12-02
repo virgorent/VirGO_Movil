@@ -3,8 +3,8 @@ package mx.virgo.app.ui.favorites
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +25,7 @@ import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
+import mx.virgo.core.designsystem.motion.VirGoFavoriteToggle
 
 @Composable
 fun ClientFavorites(viewModel: FavoritesViewModel = hiltViewModel()) {
@@ -90,7 +91,7 @@ private fun FavoriteList(
                     trailing = {
                         IconButton(onClick = { onRemove(favorite.targetId) }, enabled = state.removing == null) {
                             Icon(
-                                Icons.Filled.Favorite,
+                                Icons.Rounded.Favorite,
                                 stringResource(R.string.explore_favorite_remove, name),
                                 tint = MaterialTheme.colorScheme.error,
                             )
@@ -112,11 +113,12 @@ fun FavoriteHeart(
     LaunchedEffect(venueId) { viewModel.load(venueId) }
     val state by viewModel.state.collectAsState()
     val favorite = state.favorite ?: return
-    IconButton(onClick = { viewModel.toggle(name) }, enabled = !state.busy) {
-        Icon(
-            if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+    // 042 RF-12: el corazón rebota al marcarse.
+    VirGoFavoriteToggle(
+        checked = favorite,
+        onCheckedChange = { viewModel.toggle(name) },
+        contentDescription =
             stringResource(if (favorite) R.string.explore_favorite_remove else R.string.explore_favorite_add, name),
-            tint = if (favorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+        enabled = !state.busy,
+    )
 }

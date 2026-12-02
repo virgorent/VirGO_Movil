@@ -1,7 +1,7 @@
 package mx.virgo.app.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 import mx.virgo.app.R
@@ -37,7 +37,7 @@ data class TopLevelDestination(
 val topLevelDestinations =
     listOf(
         TopLevelDestination(
-            icon = Icons.Filled.Home,
+            icon = Icons.Rounded.Home,
             labelRes = R.string.home_tab,
         ),
     )

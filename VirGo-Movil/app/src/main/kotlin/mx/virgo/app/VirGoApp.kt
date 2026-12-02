@@ -1,9 +1,18 @@
 package mx.virgo.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,6 +39,7 @@ import mx.virgo.app.navigation.VirGoNavHost
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionViewModel
 import mx.virgo.core.designsystem.theme.VirGoTheme
+import mx.virgo.core.designsystem.theme.headerBackground
 
 val LocalSnackbarHost = staticCompositionLocalOf { SnackbarHostState() }
 val LocalDevMenu = staticCompositionLocalOf<@Composable () -> Unit> { {} }
@@ -63,17 +73,30 @@ fun VirGoApp() {
         ) {
             Scaffold(
                 snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                contentWindowInsets =
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                    ),
             ) { innerPadding ->
-                if (sessionState.loading) {
-                    SessionLoading(Modifier.fillMaxSize().padding(innerPadding))
-                } else {
-                    VirGoNavHost(
-                        navController = navController,
-                        modifier = Modifier.padding(innerPadding),
-                        session = sessionState.session,
-                        onSessionRefresh = sessionViewModel::refresh,
-                        onLogout = sessionViewModel::logout,
+                Column(Modifier.fillMaxSize().padding(innerPadding)) {
+                    // 042 RF-07: franja índigo bajo la barra de estado, continúa en el encabezado.
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .windowInsetsTopHeight(WindowInsets.statusBars)
+                            .background(headerBackground()),
                     )
+                    if (sessionState.loading) {
+                        SessionLoading(Modifier.fillMaxSize())
+                    } else {
+                        VirGoNavHost(
+                            navController = navController,
+                            modifier = Modifier.weight(1f),
+                            session = sessionState.session,
+                            onSessionRefresh = sessionViewModel::refresh,
+                            onLogout = sessionViewModel::logout,
+                        )
+                    }
                 }
             }
         }
