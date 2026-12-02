@@ -58,22 +58,22 @@ class DesignSystemThemeTest {
                 "titleLarge" to VirGoTypography.titleLarge,
                 "titleMedium" to VirGoTypography.titleMedium,
                 "titleSmall" to VirGoTypography.titleSmall,
+                "labelLarge" to VirGoTypography.labelLarge,
             )
         val textStyles =
             mapOf(
                 "bodyLarge" to VirGoTypography.bodyLarge,
                 "bodyMedium" to VirGoTypography.bodyMedium,
                 "bodySmall" to VirGoTypography.bodySmall,
-                "labelLarge" to VirGoTypography.labelLarge,
                 "labelMedium" to VirGoTypography.labelMedium,
                 "labelSmall" to VirGoTypography.labelSmall,
             )
 
         assertEquals("Material 3 typography must cover all 15 roles", 15, headingStyles.size + textStyles.size)
         assertResourceFontFamily(
-            "Manrope",
-            ManropeFontFamily,
-            R.font.manrope_variable,
+            "Plus Jakarta Sans",
+            PlusJakartaSansFontFamily,
+            R.font.plus_jakarta_sans_variable,
             setOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold),
         )
         assertResourceFontFamily(
@@ -83,7 +83,7 @@ class DesignSystemThemeTest {
             setOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
         )
         headingStyles.forEach { (role, style) ->
-            assertEquals("$role must use Manrope", ManropeFontFamily, style.fontFamily)
+            assertEquals("$role must use Plus Jakarta Sans", PlusJakartaSansFontFamily, style.fontFamily)
         }
         textStyles.forEach { (role, style) ->
             assertEquals("$role must use DM Sans", DmSansFontFamily, style.fontFamily)
@@ -96,7 +96,7 @@ class DesignSystemThemeTest {
         val resources = RuntimeEnvironment.getApplication().resources
         val fonts =
             mapOf(
-                "manrope_variable" to R.font.manrope_variable,
+                "plus_jakarta_sans_variable" to R.font.plus_jakarta_sans_variable,
                 "dm_sans_variable" to R.font.dm_sans_variable,
             )
 
@@ -119,7 +119,7 @@ class DesignSystemThemeTest {
                 .bufferedReader()
                 .use { it.readText() }
 
-        listOf("Manrope", "DM Sans", "SIL OPEN FONT LICENSE", "Version 1.1").forEach { requiredText ->
+        listOf("Plus Jakarta Sans", "DM Sans", "SIL OPEN FONT LICENSE", "Version 1.1").forEach { requiredText ->
             assertTrue("Packaged font license must contain $requiredText", license.contains(requiredText))
         }
     }

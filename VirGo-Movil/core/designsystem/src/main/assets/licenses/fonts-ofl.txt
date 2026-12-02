@@ -1,6 +1,5 @@
-Manrope:
-Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
-Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+Plus Jakarta Sans:
+Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
 DM Sans:
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)

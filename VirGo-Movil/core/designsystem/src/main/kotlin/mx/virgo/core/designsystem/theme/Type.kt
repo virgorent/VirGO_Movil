@@ -20,12 +20,13 @@ private fun variableFont(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-val ManropeFontFamily =
+// 042 RF-06: Plus Jakarta Sans en títulos y botones; DM Sans en el cuerpo.
+val PlusJakartaSansFontFamily =
     FontFamily(
-        variableFont(R.font.manrope_variable, FontWeight.Medium),
-        variableFont(R.font.manrope_variable, FontWeight.SemiBold),
-        variableFont(R.font.manrope_variable, FontWeight.Bold),
-        variableFont(R.font.manrope_variable, FontWeight.ExtraBold),
+        variableFont(R.font.plus_jakarta_sans_variable, FontWeight.Medium),
+        variableFont(R.font.plus_jakarta_sans_variable, FontWeight.SemiBold),
+        variableFont(R.font.plus_jakarta_sans_variable, FontWeight.Bold),
+        variableFont(R.font.plus_jakarta_sans_variable, FontWeight.ExtraBold),
     )
 
 val DmSansFontFamily =
@@ -40,63 +41,63 @@ val VirGoTypography =
     Typography(
         displayLarge =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 36.sp,
                 lineHeight = 44.sp,
             ),
         displayMedium =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 32.sp,
                 lineHeight = 40.sp,
             ),
         displaySmall =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 lineHeight = 36.sp,
             ),
         headlineLarge =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 32.sp,
                 lineHeight = 38.sp,
             ),
         headlineMedium =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 30.sp,
             ),
         headlineSmall =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
                 lineHeight = 28.sp,
             ),
         titleLarge =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 lineHeight = 26.sp,
             ),
         titleMedium =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
             ),
         titleSmall =
             TextStyle(
-                fontFamily = ManropeFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
@@ -124,7 +125,7 @@ val VirGoTypography =
             ),
         labelLarge =
             TextStyle(
-                fontFamily = DmSansFontFamily,
+                fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
