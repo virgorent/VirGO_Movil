@@ -1172,3 +1172,10 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+
+### 2026-12-02 · Borrador del spec 042 (rediseño «Listón»)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Qué:** `ccabrera-dev8` eligió el ícono «Listón V» (dos trazos lila y rosa en V con destello amarillo) y una dirección de colores vivos (índigo eléctrico, rosa fiesta, amarillo sol, turquesa, lila vivo), íconos Material Symbols Rounded, Plus Jakarta Sans, splash animado y animaciones con propósito que respetan el movimiento reducido.
+- **Relación con 037:** el 037 se descartó; este spec no reutiliza su paleta noche/dorado, Phosphor, barra flotante ni mosaico.
+- **Pendiente:** aprobación del spec por `ccabrera-dev8`, P-01 y P-02. No se escribió código.
