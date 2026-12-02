@@ -126,10 +126,10 @@ class DesignSystemThemeTest {
 
     @Test
     fun lightSchemeUsesAccessibleSemanticVariantsWithoutChangingBrandTokens() {
-        assertEquals("Light primary uses the AA brand variant", VirGoPurpleDark, LightColorScheme.primary)
+        assertEquals("Light primary uses the 042 indigo", VirGoIndigo, LightColorScheme.primary)
         assertEquals("Light primary text", CardBackground, LightColorScheme.onPrimary)
         assertEquals("Light badge background", VirGoPurpleContainer, LightColorScheme.primaryContainer)
-        assertEquals("Light badge text", VirGoPurpleDark, LightColorScheme.onPrimaryContainer)
+        assertEquals("Light badge text", VirGoIndigo, LightColorScheme.onPrimaryContainer)
         assertEquals("Light field background", VirGoSoft, LightColorScheme.surfaceVariant)
         assertEquals("Light placeholder text", AccessibleMuted, LightColorScheme.onSurfaceVariant)
         assertEquals("Light control outline", AccessibleOutline, LightColorScheme.outline)

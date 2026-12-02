@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `042-rediseno-liston` |
-| Estado | Borrador (no ejecutar hasta aprobar el spec) |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-02); en curso B1 |
 | Spec | [spec.md](spec.md) · Plan: [plan.md](plan.md) · Verificación: [check.md](check.md) |
 
 | ID | Tarea | Bloque | Verificación | Estado |

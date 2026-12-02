@@ -2,6 +2,19 @@ package mx.virgo.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
+// 042 «Listón»: paleta viva. Los tonos «Strong» son los que llevan texto blanco encima (AA 4.5:1).
+val VirGoIndigo = Color(0xFF3B2FE0)
+val VirGoLilac = Color(0xFF8F7BFF)
+val VirGoPink = Color(0xFFFF3D6E)
+val VirGoPinkStrong = Color(0xFFE11D5A)
+val VirGoSun = Color(0xFFFFC531)
+val VirGoOnSun = Color(0xFF3D2A00)
+val VirGoTeal = Color(0xFF00B8A9)
+val VirGoTealStrong = Color(0xFF009B8F)
+val VirGoTealText = Color(0xFF00796E)
+val VirGoNight = Color(0xFF120D3D)
+val VirGoNightPink = Color(0xFFFF6E92)
+
 val VirGoPurple = Color(0xFF6366F1)
 val VirGoPurpleDark = Color(0xFF4F46E5)
 val VirGoPurpleContainer = Color(0xFFEFEFFF)
@@ -18,8 +31,8 @@ val VirGoCoralContainer = Color(0xFFFFF0EF)
 val AccessibleMuted = Color(0xFF686B76)
 val AccessibleOutline = Color(0xFF858894)
 val AccessibleError = Color(0xFFBA1A1A)
-val DarkPrimary = Color(0xFFBFC0FF)
-val DarkOnPrimary = Color(0xFF26205C)
+val DarkPrimary = Color(0xFFA08FFF) // 042: lila vivo que mantiene 4.5:1 sobre Slate800
+val DarkOnPrimary = VirGoNight
 val DarkMuted = Color(0xFFC5C6D0)
 val DarkOutline = Color(0xFF9294A2)
 val DarkError = Color(0xFFFFB4AB)

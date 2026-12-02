@@ -10,7 +10,15 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        installSplashScreen().setOnExitAnimationListener { splash ->
+            // 042 RF-02: el splash se desvanece hacia la app; con «quitar animaciones» el sistema lo vuelve inmediato.
+            splash.view
+                .animate()
+                .alpha(0f)
+                .setDuration(SPLASH_EXIT_MILLIS)
+                .withEndAction { splash.remove() }
+                .start()
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -18,3 +26,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val SPLASH_EXIT_MILLIS = 220L

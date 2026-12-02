@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `042-rediseno-liston` |
 | Versión | 0.1.0 |
-| Estado | Borrador |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-02, «Apruebo, empieza B1») |
 | Fecha | 2026-12-02 |
 | Constitución | v1.2.0 |
 | Rol | Todos |
@@ -96,5 +96,5 @@ Objetivo: que VirGo se sienta como una app de fiesta, viva y actual, sin perder 
 
 | # | Pregunta | Responsable |
 |---|---|---|
-| P-01 | ¿El confeti del splash sale en cada apertura o solo la primera del día? (propuesta: primera del día) | `ccabrera-dev8` |
+| P-01 | ¿El confeti del splash sale en cada apertura o solo la primera del día? Se toma la propuesta (primera del día) mientras no se diga otra cosa. | `ccabrera-dev8` |
 | P-02 | ¿Confirmamos el número `042` con Karasu (renumera un spec local)? | Karasu |
