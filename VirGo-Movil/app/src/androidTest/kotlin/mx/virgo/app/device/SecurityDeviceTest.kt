@@ -21,7 +21,7 @@ class SecurityDeviceTest {
     private val packageName: String = targetContext.packageName
 
     @Test
-    fun appRequestsInternetAndNoDangerousPermission() {
+    fun appRequestsInternetAndOnlyCoarseLocationAsDangerousPermission() {
         val requested =
             packageManager
                 .getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
@@ -30,8 +30,10 @@ class SecurityDeviceTest {
                 .toList()
 
         assertTrue("La app debe pedir INTERNET", Manifest.permission.INTERNET in requested)
-        val dangerous = requested.filter(::isDangerous)
+        // 043/048: solo ubicación aproximada, pedida al usarla; nunca la precisa.
+        val dangerous = requested.filter(::isDangerous) - ALLOWED_DANGEROUS
         assertEquals("Permisos peligrosos no esperados: $dangerous", emptyList<String>(), dangerous)
+        assertFalse("No debe pedir ubicación precisa", Manifest.permission.ACCESS_FINE_LOCATION in requested)
     }
 
     @Test
@@ -64,5 +66,6 @@ class SecurityDeviceTest {
 
     private companion object {
         const val EMULATOR_HOST = "10.0.2.2"
+        val ALLOWED_DANGEROUS = setOf(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 }
