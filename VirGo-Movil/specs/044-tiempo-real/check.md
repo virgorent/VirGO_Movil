@@ -64,9 +64,9 @@ Cada estado debe acompañarse de evidencia. No cerrar el módulo con implementac
 
 ## 5. PR e integración continua
 
-- [ ] PR del módulo hacia **feat/mvp-tres-roles**, enlace pendiente.
+- [x] [PR #61](https://github.com/virgorent/VirGO_Movil/pull/61) hacia **feat/mvp-tres-roles**, abierto sin fusión.
 - [ ] Checks requeridos en verde y revisión humana; agente no aprueba ni fusiona.
-- [ ] Aviso a Karasu y Cesar con evidencia y bloqueos restantes.
+- [x] PR menciona a Karasu y comunica evidencia, alcance diferido y pendientes; resultado comunicado a Cesar en esta sesión.
 
 ## 6. Release
 

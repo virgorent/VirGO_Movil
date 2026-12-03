@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-02. Rama: `feat/044-tiempo-real`. Base y destino: `feat/mvp-tres-roles` (`45b73a1`).
 
+Implementación: commit `c6f9e28`. Entrega: [PR #61](https://github.com/virgorent/VirGO_Movil/pull/61), abierto sin aprobar ni fusionar. La documentación posterior no cambia el código verificado.
+
 ## E-01 · Gates locales
 
 Desde `VirGo-Movil/`, Windows, launcher JDK 17 y daemon JDK 21 configurado por el repositorio; SDK mediante `ANDROID_HOME`, sin borrar ni crear `local.properties`:

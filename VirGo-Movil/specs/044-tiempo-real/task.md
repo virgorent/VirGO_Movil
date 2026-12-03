@@ -63,8 +63,8 @@ Desglose de integración por familia (cada fila es una unidad independiente; pre
 | T4413 | F3 | Medir mutación aplicable o justificar módulos no compatibles | T4412 | qa-movil | App fuera del target JVM de Pitest; sin módulos puros modificados, justificado en E-04 | ✅ Justificación, no ejecución |
 | T4414 | F3 | Ejecutar gates completos y auditar diff excluido | T4413 | qa-movil | `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`: BUILD SUCCESSFUL 2m41s; E-01/E-04 | ✅ |
 | T4415 | F3 | Registrar evidencia, decisiones y compatibilidad contractual en memoria | T4414 | arquitecto-movil | check e informe E-01–E-04 actualizados; entrada en memoria | ✅ |
-| T4416 | F3 | Crear commits feat(044) citando T44xx y abrir PR hacia feat/mvp-tres-roles, avisar a responsables | T4415 | dev-android | PR con base feat/mvp-tres-roles y checks; no aprobar ni fusionar | ⏳ |
-| T4417 | F3 | Documentar entrega manual y humo pendientes, sin ejecutarlos | T4416 | qa-movil | Release fuera de alcance; humo requiere permiso específico; módulo no marcado Cerrado | ⏳ |
+| T4416 | F3 | Crear commits feat(044) citando T44xx y abrir PR hacia feat/mvp-tres-roles, avisar a responsables | T4415 | dev-android | PR #61 abierto, base correcta y aviso en cuerpo; commit funcional c6f9e28; CI remoto/revisión pendientes | ✅ |
+| T4417 | F3 | Documentar entrega manual y humo pendientes, sin ejecutarlos | T4416 | qa-movil | Check §6 e informe de evidencia: sin release ni humo; módulo no marcado Cerrado | ✅ |
 
 ## Matriz de trazabilidad
 
