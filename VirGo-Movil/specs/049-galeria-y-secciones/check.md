@@ -17,4 +17,4 @@
 
 - [x] ktlint, detekt, lint y pruebas unitarias en verde.
 - [ ] Gitleaks en verde.
-- [ ] Aceptación visual de ccabrera-dev8.
+- [x] Aceptación visual de ccabrera-dev8 (2026-12-03, «Aceptado we») en su teléfono con el APK de #65 (`c934440`) contra producción.

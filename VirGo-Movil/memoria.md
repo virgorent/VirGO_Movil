@@ -1182,3 +1182,14 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Backend pendiente:** `auth/email/verify/request`, avisos (`090`–`092`), contacto (`096`), `POST /uploads`, proveedores con `gallery`, `location` en respuestas de salones. Mientras no existan, cada pantalla dice que llega pronto. Contratos en `docs/contrato-apis-pendientes.md`.
 - **Verificación:** ktlint, detekt, lint y pruebas unitarias en verde; APK de prueba contra producción. Sin revisión en emulador ni aceptación visual todavía.
 - **2026-12-03, rama `feat/045-050-cierre`:** a pedido de Karasu se rehízo encima de #54 (`feat/mvp-tres-roles`) sin el rediseño `042` ni `043`, que siguen en pausa.
+
+### 2026-12-03 · `045`–`050` Aceptación visual y ajustes
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aceptación visual:** ccabrera-dev8 («Aceptado we»), en su teléfono, con el APK de #65 (`c934440`) contra producción.
+- **Ajustes por sus observaciones:**
+  - Después del registro, la app pregunta «¿Verificas tu correo ahora?».
+  - Desde Perfil se pide un código nuevo al abrir la verificación.
+  - Al regresar, deslizamiento de 260 ms en lugar del desvanecido de 700 ms.
+- **Backend:** el mismo día se desplegaron VirGO_Backend#80 (fotos, avisos, proveedores y chat: #81 → #88) y #89 (`112`, reenviar código: #90 → #91). ccabrera-dev8 corrió `api-deploy` con aprobación de Karasu y Gafass; Esaú no estaba disponible.
+- **Pendiente:** fusionar la cadena #54 → #62 → #61 → #63 → #64 → #65. #54 está bloqueado porque `develop` exige `analyze` (CodeQL) y ese workflow solo corre hacia `main`.
