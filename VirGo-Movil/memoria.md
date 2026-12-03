@@ -1173,6 +1173,14 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
 
+### 2026-12-02 · `043` Salones cercanos (avance de datos)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 aprobó el spec («dale con todo»).
+- **Contrato:** backend `111` (virgorent/VirGO_Backend#73): `GET /api/v1/venues?lat&lng&radiusKm`, `distanceKm` y `location` GeoJSON con la longitud primero.
+- **Qué se hizo:** `NearbyQuery` (redondeo a 2 decimales y radio de 0.5 a 50 km), `distanceKm` en `Venue`, parámetros en `VenuesApi`, `SystemLocationProvider` con `LocationManager` (sin Play Services), permiso `ACCESS_COARSE_LOCATION` y estado «Cerca de mí» en `BetaCatalogViewModel` con caída a la lista normal.
+- **Pendiente:** botón «Cerca de mí», distancia en tarjetas y mapa MapLibre; se conectan sobre el rediseño `042` para no chocar en `BetaCatalogScreen`.
+
 ### 2026-12-02 · 044: propuesta de actualización casi inmediata
 
 - **Autor:** Cesar (solicitud) + OpenCode (documentación).

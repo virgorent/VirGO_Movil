@@ -17,6 +17,7 @@ class GetVenuesUseCaseTest {
         override suspend fun getVenues(
             zone: String?,
             category: String?,
+            nearby: NearbyQuery?,
         ): AppResult<List<Venue>> {
             calls += 1
             lastZone = zone
