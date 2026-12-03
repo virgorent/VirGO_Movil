@@ -391,6 +391,9 @@ class BetaAccessibilityTest {
                         onLogout = {},
                         SESSION_NAME,
                         SESSION_EMAIL,
+                        accountScreen = { identity, logout ->
+                            AccountProfileContent(AccountProfileUiState(), identity, onRetry = {}, onLogout = logout)
+                        },
                         ownerHomeScreen = { name, actions -> OwnerHomeContent(OwnerHomeUiState(), name, actions, {}) },
                         providerHomeScreen = { ProviderHomeContent(ProviderHomeUiState(), it) },
                         ownerVenuesScreen = {
@@ -398,7 +401,7 @@ class BetaAccessibilityTest {
                         },
                     )
                 }
-                compose.onNode(hasText("Secciones") and hasClickAction()).performClick()
+                compose.onNode(hasText("Perfil") and hasClickAction()).performClick()
                 compose.waitForIdle()
                 assertAccessible("sections menu $role dark=$dark")
             }

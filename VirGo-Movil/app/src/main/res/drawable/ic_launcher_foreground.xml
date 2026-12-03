@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 042 «Listón V»: dos trazos (lila y rosa) forman la V; el destello amarillo es la fiesta. Dentro de la zona segura de 66 dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:strokeColor="#FFFFFF"
+        android:pathData="M68,42 L54,72"
+        android:strokeColor="#FF3D6E"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="10"
-        android:pathData="M34,36.5 L54,74 L74,36.5" />
+        android:strokeWidth="12" />
+    <path
+        android:pathData="M40,42 L54,72"
+        android:strokeAlpha="0.92"
+        android:strokeColor="#8F7BFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="12" />
+    <path
+        android:fillColor="#FFC531"
+        android:pathData="M54,19 Q55,27 63,28 Q55,29 54,37 Q53,29 45,28 Q53,27 54,19 Z" />
 </vector>

@@ -1,13 +1,21 @@
 package mx.virgo.app.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 import mx.virgo.app.R
 
 @Serializable
 data object GuestHomeRoute
+
+/** 042 RF-24: bienvenida del visitante nuevo. */
+@Serializable
+data object WelcomeRoute
+
+/** 042 RF-25: recorrido de tres pasos. */
+@Serializable
+data object TourRoute
 
 @Serializable
 data class RegisterRoute(
@@ -37,7 +45,7 @@ data class TopLevelDestination(
 val topLevelDestinations =
     listOf(
         TopLevelDestination(
-            icon = Icons.Filled.Home,
+            icon = Icons.Rounded.Home,
             labelRes = R.string.home_tab,
         ),
     )

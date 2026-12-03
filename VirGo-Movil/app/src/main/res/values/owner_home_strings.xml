@@ -2,6 +2,11 @@
 <resources>
     <!-- 023 Inicio del propietario -->
     <string name="owner_home_greeting">Hola, %1$s</string>
+    <string name="owner_home_today">Tu salón hoy</string>
+    <plurals name="owner_home_published">
+        <item quantity="one">%1$d salón publicado</item>
+        <item quantity="other">%1$d salones publicados</item>
+    </plurals>
     <string name="owner_home_loading">Consultando tus salones…</string>
     <string name="owner_home_error">No pudimos cargar tu resumen. Revisa tu conexión.</string>
     <string name="owner_home_empty_title">Aún no tienes salones</string>

@@ -17,6 +17,7 @@ class ResetPasswordUseCaseTest {
         override suspend fun forgotPassword(email: String): AppResult<Unit> = result
 
         override suspend fun resetPassword(
+            email: String,
             code: String,
             password: String,
         ): AppResult<Unit> {
@@ -33,7 +34,7 @@ class ResetPasswordUseCaseTest {
             val repository = FakeRecoveryRepository()
             val useCase = ResetPasswordUseCase(repository)
 
-            val result = useCase("123456", "password1")
+            val result = useCase("ana@ejemplo.mx", "123456", "password1")
 
             assertEquals(AppResult.Success(Unit), result)
             assertEquals(1, repository.calls)
@@ -47,7 +48,7 @@ class ResetPasswordUseCaseTest {
             val repository = FakeRecoveryRepository(result = AppResult.Failure(AppError.Validation(emptyMap())))
             val useCase = ResetPasswordUseCase(repository)
 
-            val result = useCase("000000", "password1")
+            val result = useCase("ana@ejemplo.mx", "000000", "password1")
 
             assertEquals(AppResult.Failure(AppError.Validation(emptyMap())), result)
             assertEquals(1, repository.calls)

@@ -3,10 +3,9 @@ package mx.virgo.app.ui.beta
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -34,22 +33,22 @@ class BetaScreensTest {
 
     @Test
     fun emptyCatalogOffersAccountActionsWithoutSamples() {
-        var registered = false
+        var loggedIn = false
         compose.setContent {
             VirGoTheme {
                 BetaCatalogContent(
                     BetaCatalogState(loading = false),
                     onRefresh = {},
-                    onLogin = {},
-                    onRegister = { registered = true },
+                    onLogin = { loggedIn = true },
+                    onRegister = {},
                 )
             }
         }
         compose.onNodeWithText("Aún no hay salones publicados").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Casa Oliva").assertDoesNotExist()
         compose.onNodeWithText("Recorrer pantallas de muestra", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
-        compose.runOnIdle { assertTrue(registered) }
+        compose.onNodeWithText("Entrar").performClick()
+        compose.runOnIdle { assertTrue(loggedIn) }
     }
 
     @Test
@@ -118,7 +117,11 @@ class BetaScreensTest {
         }
         compose.onNodeWithText("Publicado por API").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Hasta 0 personas").assertDoesNotExist()
-        compose.onNode(hasText("Próximamente") and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        compose
+            .onNodeWithText("Próximamente")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHasNoClickAction()
         compose.onNodeWithText("Reservar").assertDoesNotExist()
     }
 

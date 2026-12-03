@@ -1179,3 +1179,11 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** `ccabrera-dev8` eligió el ícono «Listón V» (dos trazos lila y rosa en V con destello amarillo) y una dirección de colores vivos (índigo eléctrico, rosa fiesta, amarillo sol, turquesa, lila vivo), íconos Material Symbols Rounded, Plus Jakarta Sans, splash animado y animaciones con propósito que respetan el movimiento reducido.
 - **Relación con 037:** el 037 se descartó; este spec no reutiliza su paleta noche/dorado, Phosphor, barra flotante ni mosaico.
 - **Pendiente:** aprobación del spec por `ccabrera-dev8`, P-01 y P-02. No se escribió código.
+
+### 2026-12-02 · `042` Rediseño aprobado visualmente
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación visual:** ccabrera-dev8 («Sí, apruebo 042») sobre capturas de login, registro, recuperar contraseña, catálogo, inicio del dueño y perfil, y el APK de prueba apuntando a producción.
+- **Qué incluye:** estilo tipo Airbnb con Poppins, héroes con degradado, botones con brillo, íconos animados, bienvenida y recorrido, «Secciones» movido a Perfil como «Más secciones» y recuperación de contraseña conectada (`004` T405).
+- **Corrección de último momento:** el título de la primera sección de Perfil quedaba encima del héroe; se bajó al fondo claro.
+- **Pendiente:** nombres de zona largos se enciman con el ícono cuando el salón no tiene foto.

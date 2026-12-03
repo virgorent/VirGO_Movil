@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -130,7 +130,7 @@ fun ErrorBanner(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = Icons.Filled.Warning,
+                imageVector = Icons.Rounded.Warning,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onErrorContainer,
             )
@@ -168,7 +168,7 @@ internal fun EmptyStatePreview() {
             text = stringResource(R.string.design_preview_empty_text),
             icon = {
                 Icon(
-                    imageVector = Icons.Filled.Place,
+                    imageVector = Icons.Rounded.Place,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )

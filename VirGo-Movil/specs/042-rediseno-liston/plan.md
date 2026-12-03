@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `042-rediseno-liston` |
-| Estado | Borrador |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-02, «Apruebo, empieza B1») |
 | Spec | [spec.md](spec.md) · Tareas: [task.md](task.md) · Verificación: [check.md](check.md) |
 
 ## 1. Decisiones

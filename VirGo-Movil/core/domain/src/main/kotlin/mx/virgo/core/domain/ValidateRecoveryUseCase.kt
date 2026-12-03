@@ -26,4 +26,20 @@ class ValidateRecoveryUseCase
                 password != confirm -> RecoveryError.MISMATCH
                 else -> null
             }
+
+        /**
+         * 004 T405: con el backend real el código lo valida el servidor (vigencia e intentos); aquí solo
+         * se revisa su forma y la contraseña nueva antes de enviarla.
+         */
+        operator fun invoke(
+            enteredCode: String,
+            password: String,
+            confirm: String,
+        ): RecoveryError? =
+            when {
+                enteredCode.length != CODE_LENGTH || !enteredCode.all(Char::isDigit) -> RecoveryError.WRONG_CODE
+                password.length < MIN_PASSWORD_LENGTH -> RecoveryError.SHORT_PASSWORD
+                password != confirm -> RecoveryError.MISMATCH
+                else -> null
+            }
     }

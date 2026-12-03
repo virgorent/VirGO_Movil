@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -23,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.ui.bookings.BookingStatusBadge
@@ -32,7 +35,7 @@ import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
-import mx.virgo.core.designsystem.components.VirGoPageBody
+import mx.virgo.core.designsystem.components.VirGoHeroPage
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoSection
@@ -57,14 +60,32 @@ internal fun OwnerHomeContent(
     actions: OwnerHomeActions,
     onRetry: () -> Unit,
 ) {
-    VirGoPageBody {
+    val dashboard = state.dashboard
+    VirGoHeroPage(hero = {
         Text(
             stringResource(R.string.owner_home_greeting, name.substringBefore(' ')),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = HELLO_ALPHA),
+        )
+        Text(
+            stringResource(R.string.owner_home_today),
+            fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
             modifier = Modifier.semantics { heading() },
         )
-        val dashboard = state.dashboard
+        if (dashboard != null && dashboard.registeredVenues > 0) {
+            Text(
+                pluralStringResource(
+                    R.plurals.owner_home_published,
+                    dashboard.publishedVenues,
+                    dashboard.publishedVenues,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = HELLO_ALPHA),
+            )
+        }
+    }) {
         when {
             state.loading && dashboard == null -> LoadingState(message = stringResource(R.string.owner_home_loading))
             state.failed ->
@@ -145,6 +166,8 @@ private fun DashboardBody(
         )
     }
 }
+
+private const val HELLO_ALPHA = 0.88f
 
 @Composable
 private fun Metric(

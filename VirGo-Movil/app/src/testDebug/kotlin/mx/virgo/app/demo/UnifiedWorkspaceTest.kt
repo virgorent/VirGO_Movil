@@ -1,6 +1,8 @@
 package mx.virgo.app.demo
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -69,12 +71,17 @@ class UnifiedWorkspaceTest {
                     DemoRole.OWNER,
                     "synthetic-account-owner",
                     onLogout = {},
+                    accountScreen = { identity, logout ->
+                        AccountProfileContent(AccountProfileUiState(), identity, onRetry = {}, onLogout = logout)
+                    },
                     ownerHomeScreen = { name, actions -> OwnerHomeContent(OwnerHomeUiState(), name, actions, {}) },
                     ownerVenuesScreen = { OwnerVenuesContent(OwnerVenuesUiState(loading = false), {}, {}, {}) },
                 )
             }
         }
-        compose.onNodeWithText("Secciones").performClick()
+        compose.onNodeWithText("Secciones").assertDoesNotExist()
+        compose.onNode(hasText("Perfil") and hasClickAction()).performClick()
+        compose.onNodeWithText("Más secciones").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Mis salones").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Mi servicio").assertDoesNotExist()
         compose.onNodeWithText("Zonas de cobertura").assertDoesNotExist()
