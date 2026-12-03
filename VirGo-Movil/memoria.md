@@ -1172,3 +1172,13 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+
+### 2026-12-02 · 044: propuesta de actualización casi inmediata
+
+- **Autor:** Cesar (solicitud) + OpenCode (documentación).
+- **Módulo:** `044-tiempo-real`; spec, plan, tareas y check en revisión, sin tareas de código autorizadas.
+- **Trabajo:** worktree propio `virgo-044-tiempo-real`, rama `feat/044-tiempo-real` desde `origin/develop` (`5544faf`). Se redactaron los cuatro documentos con las plantillas de `.specify/templates/`.
+- **Diseño propuesto:** actualización al retorno, trigger sustituible de 10 s solo visible, exclusión de lecturas en curso y gesto accesible reutilizable. No cambia contratos ni crea pantallas faltantes.
+- **Evidencia:** lectura de constituciones, AGENTS y fuentes de la base; solo existen ViewModels de acceso, catálogo, sesión y workspace local, no las cuatro familias remotas solicitadas. No se modificó la carpeta de trabajo de `042`, ni se ejecutaron backend, emulador o pruebas Gradle.
+- **Pendientes:** aprobación humana de documentos; entrega del MVP en develop y resolución del gate de `000`; confirmar exclusiones del catálogo/IA y matriz final. No hay PR, implementación, release ni cierre del módulo.
+- **Costo:** sin infraestructura o servicios nuevos.
