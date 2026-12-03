@@ -33,7 +33,8 @@ VirGo es una plataforma para buscar y contratar salones y proveedores de eventos
 
 | Dato | Cuándo se recopila | ¿Obligatorio? |
 |---|---|---|
-| Ubicación aproximada | Solo cuando tocas **«Cerca de mí»** o **«Usar mi ubicación»**, para mostrar salones cercanos y su distancia. Se usa en esa búsqueda y **no se guarda** | No |
+| Ubicación aproximada (clientes) | Solo cuando tocas **«Cerca de mí»**, para mostrar salones cercanos y su distancia. Se usa en esa búsqueda y **no se guarda** | No |
+| Ubicación del salón (propietarios) | Cuando tocas **«Usar mi ubicación»** al editar tu salón. **Se guarda con el salón y se publica** en el catálogo y el mapa | No |
 | Eventos, invitados (nombre y teléfono) y pendientes | Cuando planeas un evento | No |
 | Solicitudes de cotización y reservas (fecha, invitados, servicios y el mensaje que escribas) | Cuando cotizas o reservas un salón o proveedor | No |
 | Mensajes del chat | Cuando escribes a un salón, a un proveedor o a un cliente | No |
@@ -97,7 +98,8 @@ Usamos la versión gratuita de la API de Gemini. Según sus condiciones, Google 
 | Datos de tu cuenta, eventos, invitados, favoritos, chats, salones y perfil de proveedor | Mientras tu cuenta exista |
 | Cotizaciones y reservas | Mientras tu cuenta exista. Si la borras, se conservan para la otra parte **sin tu nombre ni tus mensajes** |
 | Avisos dentro de la app | 90 días |
-| Ubicación aproximada | No se guarda |
+| Ubicación aproximada de clientes | No se guarda |
+| Ubicación del salón | Mientras el salón exista |
 | Preguntas al asistente | VirGo no las guarda (ver [sección 4](#ia)) |
 | Mensajes de ayuda | Hasta 12 meses |
 | Fotos subidas que no se llegan a publicar | Se borran solas al día siguiente |
