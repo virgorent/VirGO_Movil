@@ -23,6 +23,53 @@ data class OwnerVenueDto(
     val amenities: List<String> = emptyList(),
     val status: String? = null,
     val photos: List<String> = emptyList(),
+    val location: VenueLocationDto? = null,
+)
+
+/** `048`: solo ubicación o solo fotos; `null` se omite. */
+@Serializable
+data class PatchVenueMediaRequestDto(
+    val location: VenueLocationRequestDto? = null,
+    val photos: List<VenuePhotoRequestDto>? = null,
+)
+
+/** Sin valor por omisión en `type`: así siempre se envía `"Point"` (el serializador omite los valores por omisión). */
+@Serializable
+data class VenueLocationRequestDto(
+    val type: String,
+    val coordinates: List<Double>,
+)
+
+@Serializable
+data class VenuePhotoRequestDto(
+    val url: String,
+    val order: Int,
+)
+
+@Serializable
+data class UploadResponseDto(
+    val url: String,
+)
+
+/** `POST /uploads`: `purpose` es `venue_photo`, `provider_photo` o `floor_plan`. */
+@Serializable
+data class CreateUploadRequestDto(
+    val purpose: String,
+    val contentType: String,
+    val size: Long,
+)
+
+/** Respuesta de `POST /uploads`: el `PUT` va a [uploadUrl]; [key] se confirma después. */
+@Serializable
+data class UploadTicketDto(
+    val uploadUrl: String,
+    val key: String,
+    val url: String? = null,
+)
+
+@Serializable
+data class ConfirmUploadRequestDto(
+    val key: String,
 )
 
 /** Precio de la petición: `base`, `unit` (`hour`/`day`) y `minHours`. */

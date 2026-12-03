@@ -3,6 +3,7 @@ package mx.virgo.core.network.api
 import mx.virgo.core.network.dto.CreateVenueRequestDto
 import mx.virgo.core.network.dto.OwnerVenueDto
 import mx.virgo.core.network.dto.OwnerVenuesResponseDto
+import mx.virgo.core.network.dto.PatchVenueMediaRequestDto
 import mx.virgo.core.network.dto.PatchVenueRequestDto
 import mx.virgo.core.network.dto.PublishVenueResponseDto
 import retrofit2.http.Body
@@ -25,6 +26,12 @@ interface OwnerVenuesApi {
     suspend fun update(
         @Path("id") id: String,
         @Body request: PatchVenueRequestDto,
+    ): OwnerVenueDto
+
+    @PATCH("api/v1/venues/{id}")
+    suspend fun updateMedia(
+        @Path("id") id: String,
+        @Body request: PatchVenueMediaRequestDto,
     ): OwnerVenueDto
 
     @POST("api/v1/venues/{id}/publish")

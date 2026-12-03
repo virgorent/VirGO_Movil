@@ -80,6 +80,7 @@ fun ClientQuotes(
                 onRetryDetail = viewModel::open,
                 onCatalog = onCatalog,
                 onBook = { booking = true },
+                onDecide = viewModel::decide,
             ),
         )
     }
@@ -136,7 +137,10 @@ private fun DetailFromList(
 ) {
     val quote = detail.quote
     when {
-        quote != null -> QuoteDetailBody(quote, actions.onBook)
+        quote != null -> {
+            QuoteDetailBody(quote, actions.onBook)
+            if (quote.canDecide) QuoteDecision(quote, detail, actions.onDecide)
+        }
         detail.failed ->
             ErrorBanner(
                 message = stringResource(R.string.quotes_detail_error),

@@ -8,6 +8,7 @@ import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.GetQuoteUseCase
 import mx.virgo.core.domain.GetQuotesUseCase
+import mx.virgo.core.domain.QuoteStatus
 import mx.virgo.core.testing.FakeQuotesRepository
 import mx.virgo.core.testing.MainDispatcherRule
 import mx.virgo.core.testing.sampleAnsweredQuote
@@ -31,7 +32,8 @@ class QuotesViewModelTest {
     private val session =
         SessionRepository(FakeSessionTokenStore(), Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC))
 
-    private fun viewModel() = QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session)
+    private fun viewModel() =
+        QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session, repository)
 
     @Test
     fun listsNewestFirstAndOpensTheDetail() {
@@ -82,4 +84,57 @@ class QuotesViewModelTest {
             viewModel()
             assertEquals(SessionEndReason.REVOKED, session.state.value.endReason)
         }
+
+    @Test
+    fun acceptingAnsweredQuoteUpdatesDetailAndList() {
+        val answered = sampleQuote().copy(id = "q-9", status = QuoteStatus.ANSWERED, total = java.math.BigDecimal(9000))
+        repository.quotes += answered
+        val vm = viewModel()
+        vm.open("q-9")
+        vm.decide(answered, accept = true)
+        assertEquals(
+            QuoteStatus.ACCEPTED,
+            vm.state.value.detail
+                ?.quote
+                ?.status,
+        )
+        assertEquals(
+            QuoteStatus.ACCEPTED,
+            vm.state.value.quotes
+                .first { it.id == "q-9" }
+                .status,
+        )
+        assertEquals(listOf("q-9" to true), repository.decisions)
+    }
+
+    @Test
+    fun rejectFailureKeepsQuoteAndWarns() {
+        val answered = sampleQuote().copy(id = "q-8", status = QuoteStatus.ANSWERED, total = java.math.BigDecimal(9000))
+        repository.quotes += answered
+        repository.decideFailure = AppResult.Failure(AppError.Network)
+        val vm = viewModel()
+        vm.open("q-8")
+        vm.decide(answered, accept = false)
+        assertEquals(
+            QuoteStatus.ANSWERED,
+            vm.state.value.detail
+                ?.quote
+                ?.status,
+        )
+        assertEquals(
+            true,
+            vm.state.value.detail
+                ?.decideFailed,
+        )
+    }
+
+    @Test
+    fun sentQuoteCannotBeDecided() {
+        val sent = sampleQuote().copy(id = "q-7", status = QuoteStatus.SENT)
+        repository.quotes += sent
+        val vm = viewModel()
+        vm.open("q-7")
+        vm.decide(sent, accept = true)
+        assertEquals(emptyList<Pair<String, Boolean>>(), repository.decisions)
+    }
 }

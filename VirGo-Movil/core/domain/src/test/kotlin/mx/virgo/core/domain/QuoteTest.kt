@@ -67,10 +67,14 @@ class QuoteTest {
     }
 
     @Test
-    fun onlyAnAnsweredQuoteWithVenueCanBeBooked() {
+    fun answeredOrAcceptedQuoteWithVenueCanBeBooked() {
         assertTrue(quote("a", QuoteStatus.ANSWERED).canBook)
         assertFalse(quote("a", QuoteStatus.SENT).canBook)
-        assertFalse(quote("a", QuoteStatus.ACCEPTED).canBook)
+        // `050`: aceptar no impide reservar.
+        assertTrue(quote("a", QuoteStatus.ACCEPTED).canBook)
+        assertFalse(quote("a", QuoteStatus.REJECTED).canBook)
+        assertTrue(quote("a", QuoteStatus.ANSWERED).canDecide)
+        assertFalse(quote("a", QuoteStatus.ACCEPTED).canDecide)
         assertFalse(quote("a", QuoteStatus.ANSWERED).copy(venueId = null).canBook)
     }
 

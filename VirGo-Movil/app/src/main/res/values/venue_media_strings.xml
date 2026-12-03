@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 048 Ubicación y fotos del salón -->
+    <string name="venue_media_location_title">Ubicación en el mapa</string>
+    <string name="venue_media_no_location">Tu salón todavía no aparece en el mapa.</string>
+    <string name="venue_media_location_value">Ubicado en %1$s, %2$s</string>
+    <string name="venue_media_location_hint">Hazlo estando en el salón: usamos la ubicación de tu teléfono para que aparezca en «Cerca de mí».</string>
+    <string name="venue_media_locate">Usar mi ubicación actual</string>
+    <string name="venue_media_locating">Buscando tu ubicación…</string>
+    <string name="venue_media_location_saved">Ubicación guardada.</string>
+    <string name="venue_media_no_location_error">No pudimos obtener tu ubicación. Revisa el permiso y que la ubicación del teléfono esté encendida.</string>
+    <string name="venue_media_photos_title">Fotos (%1$d de %2$d)</string>
+    <string name="venue_media_photos_hint">JPG o PNG de hasta 5 MB. La primera foto es la portada.</string>
+    <string name="venue_media_add_photo">Agregar foto</string>
+    <string name="venue_media_uploading">Subiendo foto…</string>
+    <string name="venue_media_photo">Foto %1$d del salón</string>
+    <string name="venue_media_is_cover">Foto %1$d, es la portada</string>
+    <string name="venue_media_make_cover">Usar foto %1$d como portada</string>
+    <string name="venue_media_remove">Quitar foto %1$d</string>
+    <string name="venue_media_upload_unavailable">Subir fotos todavía no está disponible en el servidor. Intenta más tarde.</string>
+    <string name="venue_media_bad_image">Elige una imagen JPG o PNG de hasta 5 MB.</string>
+    <string name="venue_media_too_many">Llegaste al máximo de fotos. Quita una para agregar otra.</string>
+</resources>

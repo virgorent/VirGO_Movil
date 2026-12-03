@@ -59,6 +59,13 @@ class AccountProfileViewModel
 
         fun retry() = load()
 
+        private var seenResume = false
+
+        /** La primera vez ya cargó `init`; las siguientes (volver de otra pantalla) recargan. */
+        fun onResume() {
+            if (seenResume) load() else seenResume = true
+        }
+
         /** `021` RF-02: abre la confirmación; no envía nada todavía. */
         fun requestDelete() {
             val current = mutableState.value
