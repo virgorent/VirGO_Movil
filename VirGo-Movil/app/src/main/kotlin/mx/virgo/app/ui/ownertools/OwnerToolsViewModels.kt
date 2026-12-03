@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.app.ui.finance.SaveNotice
@@ -49,22 +51,30 @@ class VenueToolsViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(VenueToolsUiState())
         val state: StateFlow<VenueToolsUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var loaded = false
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = repository.venues()) {
+            refreshController.launch {
+                ui.value = ui.value.copy(loading = !loaded, failed = false)
+                val result = repository.venues()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> {
+                        loaded = true
                         val published = result.value.filter { it.published }
                         ui.value = ui.value.copy(loading = false, venues = published)
-                        published.firstOrNull()?.let { select(it.id) }
+                        if (ui.value.venueId == null) published.firstOrNull()?.let { select(it.id) }
                     }
                     is AppResult.Failure ->
-                        if (!session.endsSession(result.error)) ui.value = ui.value.copy(loading = false, failed = true)
+                        if (!session.endsSession(result.error)) {
+                            refreshController.ensureCurrent()
+                            ui.value = ui.value.copy(loading = false, failed = true)
+                        }
                 }
             }
         }
@@ -133,6 +143,7 @@ class OwnerInsightsViewModel
 
         private val ui = MutableStateFlow(OwnerInsightsUiState())
         val state: StateFlow<OwnerInsightsUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
         private var data: Triple<Set<String>, List<Quote>, List<Booking>>? = null
 
         init {
@@ -140,25 +151,31 @@ class OwnerInsightsViewModel
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                val venues = async { getVenues() }
-                val quotes = async { getQuotes() }
-                val bookings = async { getBookings() }
-                val results = listOf(venues.await(), quotes.await(), bookings.await())
-                val failure = results.filterIsInstance<AppResult.Failure>().firstOrNull()
-                if (failure != null) {
-                    if (!session.endsSession(failure.error)) ui.value = ui.value.copy(loading = false, failed = true)
-                    return@launch
+            refreshController.launch {
+                ui.value = ui.value.copy(loading = data == null, failed = false)
+                coroutineScope {
+                    val venues = async { getVenues() }
+                    val quotes = async { getQuotes() }
+                    val bookings = async { getBookings() }
+                    val results = listOf(venues.await(), quotes.await(), bookings.await())
+                    refreshController.ensureCurrent()
+                    val failure = results.filterIsInstance<AppResult.Failure>().firstOrNull()
+                    if (failure != null) {
+                        if (!session.endsSession(failure.error)) {
+                            refreshController.ensureCurrent()
+                            ui.value = ui.value.copy(loading = false, failed = true)
+                        }
+                        return@coroutineScope
+                    }
+                    val ids = (venues.await() as AppResult.Success).value.map { it.id }.toSet()
+                    data =
+                        Triple(
+                            ids,
+                            (quotes.await() as AppResult.Success).value,
+                            (bookings.await() as AppResult.Success).value,
+                        )
+                    recompute(ui.value.months)
                 }
-                val ids = (venues.await() as AppResult.Success).value.map { it.id }.toSet()
-                data =
-                    Triple(
-                        ids,
-                        (quotes.await() as AppResult.Success).value,
-                        (bookings.await() as AppResult.Success).value,
-                    )
-                recompute(ui.value.months)
             }
         }
 

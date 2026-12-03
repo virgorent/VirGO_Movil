@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Provider
@@ -57,6 +58,7 @@ data class ProviderProfileUiState(
     val missing: Set<ProviderField> = emptySet(),
     val saving: Boolean = false,
     val notice: ProfileNotice? = null,
+    val refreshFailed: Boolean = false,
 ) {
     val published: Boolean get() = provider?.published == true
 }
@@ -71,28 +73,51 @@ class ProviderProfileViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderProfileUiState())
         val state: StateFlow<ProviderProfileUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var draftInitialized = false
+        private var draftEdited = false
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(load = Load.LOADING)
-            viewModelScope.launch {
-                when (val result = repository.mine()) {
-                    is AppResult.Success ->
+            refreshController.launch {
+                ui.value = ui.value.copy(refreshFailed = false)
+                val result = repository.mine()
+                refreshController.ensureCurrent()
+                when (result) {
+                    is AppResult.Success -> {
                         ui.value =
                             ui.value.copy(
                                 load = Load.READY,
                                 provider = result.value,
-                                draft = result.value?.toDraft() ?: ProviderDraft(),
+                                draft =
+                                    if (draftInitialized ||
+                                        draftEdited
+                                    ) {
+                                        ui.value.draft
+                                    } else {
+                                        result.value?.toDraft() ?: ProviderDraft()
+                                    },
                             )
-                    is AppResult.Failure -> session.loadFor(result.error)?.let { ui.value = ui.value.copy(load = it) }
+                        draftInitialized = true
+                    }
+                    is AppResult.Failure ->
+                        session.loadFor(result.error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value =
+                                ui.value.copy(
+                                    load = if (draftInitialized) Load.READY else it,
+                                    refreshFailed = draftInitialized,
+                                )
+                        }
                 }
             }
         }
 
         fun edit(draft: ProviderDraft) {
+            draftEdited = true
             val missing = ui.value.missing.intersect(ProviderValidator.missing(draft))
             ui.value = ui.value.copy(draft = draft, missing = missing, notice = null)
         }

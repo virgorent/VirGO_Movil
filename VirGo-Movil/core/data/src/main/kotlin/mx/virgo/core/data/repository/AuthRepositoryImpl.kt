@@ -122,3 +122,11 @@ private fun retrofit2.Response<*>.toAppError(): AppError {
         else -> AppError.Server(problem?.traceId)
     }
 }
+
+/** `title` de Problem Details del cuerpo de error; `null` si no viene o no se puede leer. */
+internal fun retrofit2.Response<*>.problemTitle(): String? =
+    runCatching { errorBody()?.string() }
+        .getOrNull()
+        ?.let { body -> runCatching { problemJson.decodeFromString<ProblemDetailsDto>(body) }.getOrNull() }
+        ?.title
+        ?.takeIf { it.isNotBlank() }

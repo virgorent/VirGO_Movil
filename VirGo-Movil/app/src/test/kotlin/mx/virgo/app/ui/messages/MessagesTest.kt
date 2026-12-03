@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -46,6 +48,51 @@ class MessagesTest {
     private fun viewModel() = MessagesViewModel(conversations, GetQuotesUseCase(quotes), session)
 
     @Test
+    fun failedInboxRefreshKeepsConversationsVisibleAndOffersRetry() {
+        var retried = false
+        compose.setContent {
+            VirGoTheme {
+                MessagesContent(
+                    MessagesUiState(status = InboxStatus.FAILED, conversations = listOf(sampleConversation())),
+                    MessagesActions(onRetry = { retried = true }),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos cargar tus mensajes.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Salón Las Palmas").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").performScrollTo().performClick()
+        assertTrue(retried)
+    }
+
+    @Test
+    fun failedThreadRefreshKeepsMessagesVisibleAndOffersRetry() {
+        var retried = false
+        compose.setContent {
+            VirGoTheme {
+                MessagesContent(
+                    MessagesUiState(
+                        thread =
+                            ThreadState(
+                                sampleConversation(),
+                                listOf(Message("m", "Texto conservado", null, mine = false)),
+                                loading = false,
+                                failed = true,
+                            ),
+                    ),
+                    MessagesActions(onRetry = { retried = true }),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos cargar esta conversación.").assertIsDisplayed()
+        compose
+            .onNodeWithContentDescription("Salón: Texto conservado", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").performScrollTo().performClick()
+        assertTrue(retried)
+    }
+
+    @Test
     fun openingAConversationAndSendingAddsMyMessage() {
         conversations.conversations += sampleConversation()
         conversations.messages["c-1"] = mutableListOf(Message("m0", "Hola", null, mine = false))
@@ -58,6 +105,7 @@ class MessagesTest {
                 ?.messages
                 .orEmpty()
         assertEquals(listOf("Hola", "¿Tienen fecha en mayo?"), messages.map { it.text })
+        assertEquals(listOf("c-1"), conversations.readMarked)
         assertTrue(messages.last().mine)
         assertEquals("", vm.state.value.input)
     }

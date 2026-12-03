@@ -44,6 +44,11 @@ android {
     }
 
     buildTypes {
+        // Permite tener la versión de prueba junto a la de Play en el mismo teléfono.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -93,6 +98,8 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.splashscreen)
+    // 043: mapa de salones cercanos (BSD-2, sin clave).
+    implementation(libs.maplibre.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)

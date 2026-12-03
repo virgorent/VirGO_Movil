@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoMetrics
 
 internal const val SHEET_MIN_GUESTS = 10
 internal const val SHEET_MAX_GUESTS = 400

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
 import mx.virgo.core.designsystem.components.EmptyState
+import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
@@ -26,6 +27,15 @@ import mx.virgo.core.domain.VenueReviews
 
 @Composable
 internal fun ComingSoon(text: Int) = EmptyState(title = stringResource(text), iconVector = Icons.Outlined.Handshake)
+
+@Composable
+internal fun RefreshFailure(onRetry: () -> Unit) {
+    ErrorBanner(
+        stringResource(R.string.providers_error),
+        actionLabel = stringResource(R.string.booking_retry),
+        onAction = onRetry,
+    )
+}
 
 @Composable
 internal fun ReviewsSection(reviews: VenueReviews?) {

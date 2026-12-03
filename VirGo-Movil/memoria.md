@@ -1184,3 +1184,62 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Decisiones:** Compose UI Test + AndroidJUnitRunner sobre la `MainActivity` real; Android Test Orchestrator con `clearPackageData`; las pruebas de sesión usan una cuenta de pruebas por argumentos de instrumentación tomados de `VIRGO_E2E_EMAIL` y `VIRGO_E2E_PASSWORD`, nunca escrita en el repositorio; script `scripts/pruebas-dispositivo.ps1`.
 - **Costo:** $0.
 - **Pendiente:** T3907, corrida completa en el celular de Karasu.
+
+
+### 2026-12-02 · `043` Salones cercanos (avance de datos)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 aprobó el spec («dale con todo»).
+- **Contrato:** backend `111` (virgorent/VirGO_Backend#73): `GET /api/v1/venues?lat&lng&radiusKm`, `distanceKm` y `location` GeoJSON con la longitud primero.
+- **Qué se hizo:** `NearbyQuery` (redondeo a 2 decimales y radio de 0.5 a 50 km), `distanceKm` en `Venue`, parámetros en `VenuesApi`, `SystemLocationProvider` con `LocationManager` (sin Play Services), permiso `ACCESS_COARSE_LOCATION` y estado «Cerca de mí» en `BetaCatalogViewModel` con caída a la lista normal.
+- **Pendiente:** botón «Cerca de mí», distancia en tarjetas y mapa MapLibre; se conectan sobre el rediseño `042` para no chocar en `BetaCatalogScreen`.
+
+### 2026-12-02 · 044: propuesta de actualización casi inmediata
+
+- **Autor:** Cesar (solicitud) + OpenCode (documentación).
+- **Módulo:** `044-tiempo-real`; spec, plan, tareas y check en revisión, sin tareas de código autorizadas.
+- **Trabajo:** worktree propio `virgo-044-tiempo-real`, rama `feat/044-tiempo-real` desde `origin/develop` (`5544faf`). Se redactaron los cuatro documentos con las plantillas de `.specify/templates/`.
+- **Diseño propuesto:** actualización al retorno, trigger sustituible de 10 s solo visible, exclusión de lecturas en curso y gesto accesible reutilizable. No cambia contratos ni crea pantallas faltantes.
+- **Evidencia:** lectura de constituciones, AGENTS y fuentes de la base; solo existen ViewModels de acceso, catálogo, sesión y workspace local, no las cuatro familias remotas solicitadas. No se modificó la carpeta de trabajo de `042`, ni se ejecutaron backend, emulador o pruebas Gradle.
+- **Pendientes:** aprobación humana de documentos; entrega del MVP en develop y resolución del gate de `000`; confirmar exclusiones del catálogo/IA y matriz final. No hay PR, implementación, release ni cierre del módulo.
+- **Costo:** sin infraestructura o servicios nuevos.
+
+### 2026-12-02 · 044: aprobación, excepción expresa de 000 y cambio de base
+
+- **Responsable que autoriza:** Cesar (ccabrera-dev8), mediante mensaje explícito en esta sesión.
+- **Aprobación:** documentos de `044` y exclusión total de catálogo, búsqueda e IA. Autoriza implementar después del inventario si no aparece otra discrepancia.
+- **Excepción expresa:** como responsable del proyecto autoriza ejecutar `044` con `000` en **38/40**, igual que los specs 005–042. T014 (TalkBack manual a cargo de Cesar) y T036 (cierre documental) siguen pendientes. Esto registra la excepción solicitada, no modifica la constitución ni declara cerrado `000`.
+- **Base y entrega:** por instrucción de Cesar, se trasladaron exclusivamente los commits documentales propios desde develop a `origin/feat/mvp-tres-roles` (`45b73a1`), manteniendo worktree aislado y rama `feat/044-tiempo-real`. El futuro PR va hacia `feat/mvp-tres-roles`, no develop/main; sin merge.
+- **Contratos:** no hay endpoints nuevos; utilizar repositorios y pruebas existentes del MVP como contrato. No confundir pruebas simuladas con disponibilidad actual en producción.
+- **Inventario:** plan §6.1 actualizado con rutas, ViewModels, lecturas y política de refresco por rol; chat, cotizaciones y reservas existen en MVP. Avisos conserva API/repositorio/pruebas, pero la ruta `notifications` no figura en `CONNECTED_SCREENS` de RoleWorkspace y cae en Próximamente. El único lector UI de avisos está dentro del catálogo excluido; la demo estática no acredita integración remota.
+- **Nuevo pendiente P-04:** Cesar debe decidir entre diferir avisos o autorizar una pantalla remota nueva con el repositorio existente. No se escribió código, no se tocaron exclusiones ni se ejecutaron backend/emulador o Gradle.
+
+### 2026-12-02 · 044: autorización final y avisos diferidos
+
+- **Responsable:** Cesar (ccabrera-dev8), por instrucción expresa en esta sesión.
+- **Decisión P-04:** avisos queda fuera de `044` hasta que exista su pantalla en `041/105` (notificaciones push). Se autoriza implementar chat/mensajes, cotizaciones y reservas con sondeo visible, más retorno y actualización manual en las demás listas incluidas.
+- **SDD:** spec, plan, tareas y check actualizados antes del código de este alcance; ninguna pantalla nueva de avisos ni modificación al lector del catálogo. Excepción de `000`, base MVP y destino del PR se mantienen.
+- **Implementación:** infraestructura reusable y adaptadores por familia, con pruebas virtuales; verificación en curso. Primera ejecución de gates detectó errores de compilación y estilo, en corrección; no se presenta como resultado verde.
+- **Restricciones:** sin backend/emulador, sin cambios de workflows, secretos, reglas, catálogo/búsqueda, IA o `app/build.gradle.kts`. Sin merge, aprobación de PR ni release.
+
+### 2026-12-02 · 044: implementación y gates locales en verde
+
+- **Autor:** OpenCode, con revisión paralela de arquitectura, UI y concurrencia; autorización de Cesar registrada arriba.
+- **Implementación:** `RefreshTrigger` sustituible y polling de 10 s, `RefreshController` por ViewModel con admisión síncrona sin cola, tickets de identidad/clave/generación y cancelación al ocultar/salir/cambiar sesión. Adaptador lifecycle STARTED/RESUMED y contenedor Material 3 con gesto y alternativa accesible. Reutiliza repositorios y contratos existentes; no hay cambios de API.
+- **Integraciones:** chat/mensajes, cotizaciones cliente/propietario/proveedor y reservas/calendario con sondeo visible. Resto de lecturas/listas incluidas con retorno y refresco manual. Preserva filtros, selecciones y borradores; datos previos permanecen visibles con error.
+- **Correcciones de revisión:** retorno después de cancelar carga inicial antes de observar lifecycle; evitar dos sondeos de cotizaciones en solicitudes de proveedor; lecturas anteriores a enviar mensaje/responder cotización no revierten la mutación confirmada. Casos reproducibles añadidos a las pruebas.
+- **Evidencia:** `.\gradlew.bat ktlintCheck detekt lintDebug testDebugUnitTest --continue --console=plain`: **BUILD SUCCESSFUL**, 2m41s, 340 tareas. XML Android: 97 suites, 644 pruebas descubiertas, 643 ejecutadas, 0 fallos, 0 errores y 1 omitida preexistente (`Beta035CaptureTest`). Informe reproducible: `docs/evidencia/044-tiempo-real.md`.
+- **Alcance respetado:** sin cambios en catálogo/búsqueda, IA, `app/build.gradle.kts`, endpoints, workflows, reglas o secretos; `local.properties` no se borró. Sin backend, emulador, humo de producción, publicación ni fusión.
+- **Pendiente:** abrir PR hacia `feat/mvp-tres-roles`, revisión humana y checks remotos disponibles para esa base; humo y release requieren autorización aparte. Avisos diferidos a 041/105. Mutación no ejecutada: no cambia módulos JVM puros del target Pitest; la lógica nueva de app no tiene cobertura de mutación atribuida.
+- **Aprendizaje:** refresco y mutaciones necesitan invalidación de lecturas anteriores, no solo exclusión de lecturas simultáneas. Un contador de avisos en catálogo no equivale a una pantalla remota conectada.
+- **Entrega:** revisión aplicada en `f33001d`, publicada en `feat/044-tiempo-real` y reflejada en el cuerpo y el comentario del [PR #61](https://github.com/virgorent/VirGO_Movil/pull/61). Checks remotos del head funcional: `changes`, `dependency review`, `gitleaks` y `movil-build-test` en verde; `MERGEABLE`. Sin aprobación ni fusión.
+
+### 2026-12-02 · 044: revisión del PR 61, refresco silencioso
+
+- **Origen:** revisión de Cesar sobre el PR #61 antes de aprobarlo: quitar el botón visible de actualización y evitar que el sondeo o el retorno parezcan una acción de la persona.
+- **Contenedor:** `VirGoRefreshContainer` deja de componer `TextButton` y la cadena `refresh_in_progress`; conserva el gesto y la `CustomAccessibilityAction` «Actualizar» para TalkBack. `VirGoRefreshContainerTest` verifica que no haya textos añadidos y que la acción siga vigente en reposo y durante el gesto.
+- **Controlador:** `RefreshController` separa `isRequestInFlight` (toda petición en curso, base de la exclusión de red) de `isRefreshing` (solo gesto, acción accesible o Reintentar). `launch` es silencioso por defecto; `manualRefresh` marca únicamente la admisión síncrona del callback humano, reutiliza una lectura vigente de la misma clave sin duplicarla y no hereda la marca a ticks posteriores. El lifecycle y el sondeo usan `launch` crudo.
+- **Pantallas:** los enlaces `onRetry` de las pantallas incluidas se envuelven en `manualRefresh`; en formularios sin contenedor, Reintentar mantiene su propio estado de carga. `OwnerCalendarViewModel` conserva la carga inicial y el cambio de salón/mes con `daysRequestedFor`, sin mostrar carga en sondeo/retorno; `BookingsViewModel` usa `isRequestInFlight` para no repetir la búsqueda de folio.
+- **Evidencia:** cuatro gates verdes tras la revisión (`BUILD SUCCESSFUL`, 2m1s): 97 suites, 649 pruebas descubiertas, 648 ejecutadas, 0 fallos/errores, 1 omitida preexistente. Pruebas nuevas: lectura periódica y retorno suspendidos no emiten `isRefreshing=true`; `manualRefresh` reutiliza la lectura y restaura el flag incluso si el callback lanza. Informe `docs/evidencia/044-tiempo-real.md` E-05.
+- **Alcance:** sin cambios en catálogo/búsqueda, IA, `build.gradle.kts`, endpoints, workflows, ruleset ni secretos; sin backend, emulador, humo, release ni fusión.
+- **Aprendizaje:** un único indicador no puede representar a la vez «petición en curso» y «la persona pidió actualizar»; separar ambas señales evita que el sondeo parezca una acción manual.

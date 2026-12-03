@@ -2,6 +2,7 @@ package mx.virgo.core.data.repository
 
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Conversation
+import mx.virgo.core.domain.ConversationTarget
 import mx.virgo.core.domain.ConversationsRepository
 import mx.virgo.core.domain.Message
 import mx.virgo.core.network.api.ConversationsApi
@@ -10,6 +11,7 @@ import mx.virgo.core.network.dto.ConversationTargetDto
 import mx.virgo.core.network.dto.MessageDto
 import mx.virgo.core.network.dto.SendMessageDto
 import mx.virgo.core.network.dto.StartConversationDto
+import retrofit2.HttpException
 import java.time.Instant
 import javax.inject.Inject
 
@@ -43,12 +45,13 @@ class ConversationsRepositoryImpl
         override suspend fun start(
             venueId: String,
             text: String,
+            target: ConversationTarget,
         ): AppResult<Conversation> =
             contractCall {
                 AppResult.Success(
                     api
                         .start(
-                            StartConversationDto(ConversationTargetDto(type = "venue", id = venueId), text),
+                            StartConversationDto(ConversationTargetDto(type = target.wire, id = venueId), text),
                         ).toConversation(),
                 )
             }
@@ -58,6 +61,12 @@ class ConversationsRepositoryImpl
             text: String,
         ): AppResult<Message> =
             contractCall { AppResult.Success(api.send(conversationId, SendMessageDto(text)).toMessage()) }
+
+        override suspend fun markRead(conversationId: String): AppResult<Unit> =
+            contractCall {
+                val response = api.markRead(conversationId)
+                if (response.isSuccessful) AppResult.Success(Unit) else throw HttpException(response)
+            }
     }
 
 private fun ConversationDto.toConversation(): Conversation =

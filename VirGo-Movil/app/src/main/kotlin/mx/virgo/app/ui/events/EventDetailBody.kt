@@ -40,7 +40,16 @@ internal fun EventDetailBody(
 ) {
     val event = detail.event
     when {
-        event != null -> EventSummary(event, actions, today)
+        event != null -> {
+            EventSummary(event, actions, today)
+            if (detail.error != null) {
+                ErrorBanner(
+                    message = stringResource(R.string.event_detail_error),
+                    actionLabel = stringResource(R.string.events_retry),
+                    onAction = actions.onRetry,
+                )
+            }
+        }
         detail.error == EventError.NOT_FOUND ->
             VirGoCard { EmptyState(title = stringResource(R.string.event_error_not_found)) }
         detail.error != null ->

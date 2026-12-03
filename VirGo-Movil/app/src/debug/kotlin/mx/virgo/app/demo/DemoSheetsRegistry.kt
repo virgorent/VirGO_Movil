@@ -1,6 +1,7 @@
 package mx.virgo.app.demo
 
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoRole
 
 private val profileRoles = DemoRole.entries.toSet()
 

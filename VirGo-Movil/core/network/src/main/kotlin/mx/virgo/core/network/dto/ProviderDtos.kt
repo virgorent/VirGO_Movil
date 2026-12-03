@@ -1,5 +1,7 @@
 package mx.virgo.core.network.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -32,10 +34,12 @@ data class ProviderPackageDto(
     val includes: String? = null,
 )
 
+/** `url` y `order` siempre se envían: la foto en la posición 0 también lleva su `order`. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ProviderPhotoDto(
-    val url: String = "",
-    val order: Int = 0,
+    @EncodeDefault val url: String = "",
+    @EncodeDefault val order: Int = 0,
 )
 
 /** Crear (`POST /providers`) o editar (`PATCH /providers/me`); los nulos no se envían. */
@@ -48,6 +52,7 @@ data class ProviderRequestDto(
     val responseTime: String? = null,
     val packages: List<ProviderPackageDto>? = null,
     val zones: List<String>? = null,
+    val gallery: List<ProviderPhotoDto>? = null,
     val status: String? = null,
 )
 

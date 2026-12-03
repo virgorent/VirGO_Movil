@@ -2,6 +2,7 @@ package mx.virgo.core.data.repository
 
 import kotlinx.coroutines.CancellationException
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.NearbyQuery
 import mx.virgo.core.domain.PriceUnit
 import mx.virgo.core.domain.Venue
 import mx.virgo.core.domain.VenueDetail
@@ -22,9 +23,17 @@ class VenueRepositoryImpl
         override suspend fun getVenues(
             zone: String?,
             category: String?,
+            nearby: NearbyQuery?,
         ): AppResult<List<Venue>> =
             try {
-                val response = venuesApi.venues(zone = zone, category = category)
+                val response =
+                    venuesApi.venues(
+                        zone = zone,
+                        category = category,
+                        lat = nearby?.latitude,
+                        lng = nearby?.longitude,
+                        radiusKm = nearby?.radiusKm,
+                    )
                 AppResult.Success(response.data.map { it.toVenue() })
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -77,6 +86,7 @@ internal fun VenueDto.toVenue(): Venue =
         priceUnit = price?.unit,
         categories = categories,
         photos = photos,
+        distanceKm = distanceKm?.takeIf { it.isFinite() && it >= 0 },
     )
 
 private const val LNG_INDEX = 0

@@ -99,6 +99,44 @@ class OwnerToolsTest {
     }
 
     @Test
+    fun toolsRefreshKeepsSelectedVenueAndUnsavedPricingAndSetups() {
+        val second = sampleVenueTools().copy(id = "second", name = "Segundo")
+        tools.venues += second
+        val vm = VenueToolsViewModel(tools, session)
+        vm.select(second.id)
+        val pricing = second.pricing.copy(weekendPct = 17)
+        vm.editPricing(pricing)
+        vm.editSetups(
+            mx.virgo.core.domain
+                .VenueSetups(banquet = 37),
+        )
+        vm.refresh()
+        assertEquals(second.id, vm.state.value.venueId)
+        assertEquals(pricing, vm.state.value.pricing)
+        assertEquals(37, vm.state.value.setups.banquet)
+        assertEquals(emptyList<Any>(), tools.savedPricing)
+        assertEquals(emptyList<Any>(), tools.savedSetups)
+    }
+
+    @Test
+    fun reviewsRefreshKeepsSelectionReplyAndOldReviewsOnFailure() {
+        venues.venues += OwnerVenue(sampleVenueTools().id, sampleVenueDraft(), VenueStatus.PUBLISHED)
+        val vm = OwnerReviewsViewModel(GetMyVenuesUseCase(venues), reviews, session)
+        val initial = vm.state.value.reviews
+        vm.editReply("r-1" to "Respuesta pendiente")
+        reviews.failure = AppResult.Failure(AppError.Network)
+        vm.refresh()
+        assertEquals(sampleVenueTools().id, vm.state.value.venueId)
+        assertEquals("r-1" to "Respuesta pendiente", vm.state.value.replying)
+        assertEquals(initial, vm.state.value.reviews)
+        assertEquals(ReviewsStatus.FAILED, vm.state.value.status)
+        reviews.failure = null
+        vm.refresh()
+        assertEquals(ReviewsStatus.READY, vm.state.value.status)
+        assertEquals("r-1" to "Respuesta pendiente", vm.state.value.replying)
+    }
+
+    @Test
     fun pricingScreenShowsPreviewAndBlocksInvalidPercent() {
         val pricing = sampleVenueTools().pricing.copy(weekendPct = 150)
         val state =

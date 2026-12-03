@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RequestQuote
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.BookingConfirmActions
 import mx.virgo.app.ui.bookings.BookingConfirmScreen
 import mx.virgo.app.ui.bookings.formatDate
@@ -72,20 +71,21 @@ fun ClientQuotes(
             onBack = if (state.detail != null) viewModel::closeDetail else onBack,
             backContentDescription = stringResource(R.string.demo_back),
         )
-        QuotesContent(
-            state,
-            QuotesActions(
-                onOpen = viewModel::open,
-                onRetry = viewModel::refresh,
-                onRetryDetail = viewModel::open,
-                onCatalog = onCatalog,
-                onBook = { booking = true },
-            ),
-        )
+        RefreshableContent(viewModel.refreshController, periodic = true, onRefresh = viewModel::refresh) {
+            QuotesContent(
+                state,
+                QuotesActions(
+                    onOpen = viewModel::open,
+                    onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                    onRetryDetail = { id -> viewModel.refreshController.manualRefresh { viewModel.open(id) } },
+                    onCatalog = onCatalog,
+                    onBook = { booking = true },
+                ),
+            )
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun QuotesContent(
     state: QuotesUiState,
@@ -96,35 +96,35 @@ internal fun QuotesContent(
         VirGoPageBody { DetailFromList(detail, actions) }
         return
     }
-    PullToRefreshBox(isRefreshing = state.loading && state.quotes.isNotEmpty(), onRefresh = actions.onRetry) {
-        VirGoPageBody {
-            when {
-                state.loading && state.quotes.isEmpty() ->
-                    LoadingState(
-                        message = stringResource(R.string.quotes_loading),
+    VirGoPageBody {
+        if (state.failed) {
+            ErrorBanner(
+                message = stringResource(R.string.quotes_error),
+                actionLabel = stringResource(R.string.quote_retry),
+                onAction = actions.onRetry,
+            )
+        }
+        when {
+            state.loading && state.quotes.isEmpty() ->
+                LoadingState(
+                    message = stringResource(R.string.quotes_loading),
+                )
+            state.failed && state.quotes.isEmpty() -> Unit
+            state.quotes.isEmpty() ->
+                VirGoCard {
+                    EmptyState(
+                        title = stringResource(R.string.quotes_empty),
+                        text = stringResource(R.string.quotes_empty_hint),
+                        iconVector = Icons.Outlined.RequestQuote,
+                        action = {
+                            VirGoButton(
+                                onClick = actions.onCatalog,
+                                text = stringResource(R.string.quotes_to_catalog),
+                            )
+                        },
                     )
-                state.failed ->
-                    ErrorBanner(
-                        message = stringResource(R.string.quotes_error),
-                        actionLabel = stringResource(R.string.quote_retry),
-                        onAction = actions.onRetry,
-                    )
-                state.quotes.isEmpty() ->
-                    VirGoCard {
-                        EmptyState(
-                            title = stringResource(R.string.quotes_empty),
-                            text = stringResource(R.string.quotes_empty_hint),
-                            iconVector = Icons.Outlined.RequestQuote,
-                            action = {
-                                VirGoButton(
-                                    onClick = actions.onCatalog,
-                                    text = stringResource(R.string.quotes_to_catalog),
-                                )
-                            },
-                        )
-                    }
-                else -> QuoteList(state.quotes, actions.onOpen)
-            }
+                }
+            else -> QuoteList(state.quotes, actions.onOpen)
         }
     }
 }
@@ -135,6 +135,13 @@ private fun DetailFromList(
     actions: QuotesActions,
 ) {
     val quote = detail.quote
+    if (detail.failed && quote != null) {
+        ErrorBanner(
+            message = stringResource(R.string.quotes_detail_error),
+            actionLabel = stringResource(R.string.quote_retry),
+            onAction = { actions.onRetryDetail(detail.quoteId) },
+        )
+    }
     when {
         quote != null -> QuoteDetailBody(quote, actions.onBook)
         detail.failed ->

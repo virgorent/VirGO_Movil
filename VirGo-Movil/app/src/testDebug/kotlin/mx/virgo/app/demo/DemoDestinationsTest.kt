@@ -1,5 +1,8 @@
 package mx.virgo.app.demo
 
+import mx.virgo.app.workspace.DemoDestinations
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.pushDemoRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

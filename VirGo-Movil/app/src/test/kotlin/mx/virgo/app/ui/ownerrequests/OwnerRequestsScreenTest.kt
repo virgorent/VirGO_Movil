@@ -30,6 +30,44 @@ class OwnerRequestsScreenTest {
     val compose = createComposeRule()
 
     @Test
+    fun failedListRefreshKeepsRequestsVisible() {
+        compose.setContent {
+            VirGoTheme {
+                OwnerRequestsContent(
+                    OwnerRequestsUiState(loading = false, failed = true, quotes = listOf(sampleQuote())),
+                    OwnerRequestsActions(),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos cargar las solicitudes.").assertIsDisplayed()
+        compose.onNodeWithText("Salón Las Palmas").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun failedDetailRefreshKeepsQuoteAndDraftVisible() {
+        compose.setContent {
+            VirGoTheme {
+                OwnerRequestsContent(
+                    OwnerRequestsUiState(
+                        detail =
+                            RequestDetailState(
+                                sampleQuote().id,
+                                loading = false,
+                                quote = sampleQuote(),
+                                failed = true,
+                                form = AnswerForm(message = "Respuesta conservada"),
+                            ),
+                    ),
+                    OwnerRequestsActions(),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos abrir la solicitud.").assertIsDisplayed()
+        compose.onNodeWithText("Ana López").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Respuesta conservada").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun listShowsClientAndTabsSwitch() {
         val events = mutableListOf<String>()
         compose.setContent {

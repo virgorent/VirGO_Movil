@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.BookingStatusBadge
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.core.designsystem.components.EmptyState
@@ -47,7 +48,14 @@ fun OwnerHome(
     viewModel: OwnerHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    OwnerHomeContent(state, name, actions, onRetry = viewModel::refresh)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        OwnerHomeContent(
+            state,
+            name,
+            actions,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
+    }
 }
 
 @Composable
@@ -58,6 +66,13 @@ internal fun OwnerHomeContent(
     onRetry: () -> Unit,
 ) {
     VirGoPageBody {
+        if (state.failed && state.dashboard != null) {
+            ErrorBanner(
+                stringResource(R.string.owner_home_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = onRetry,
+            )
+        }
         Text(
             stringResource(R.string.owner_home_greeting, name.substringBefore(' ')),
             style = MaterialTheme.typography.headlineSmall,
@@ -67,7 +82,7 @@ internal fun OwnerHomeContent(
         val dashboard = state.dashboard
         when {
             state.loading && dashboard == null -> LoadingState(message = stringResource(R.string.owner_home_loading))
-            state.failed ->
+            state.failed && dashboard == null ->
                 ErrorBanner(
                     message = stringResource(R.string.owner_home_error),
                     actionLabel = stringResource(R.string.booking_retry),

@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoMetrics
+import mx.virgo.app.workspace.DemoRole
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

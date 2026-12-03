@@ -1,5 +1,9 @@
 package mx.virgo.app.ui.beta
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,12 +28,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.core.designsystem.components.EmptyState
@@ -49,7 +57,30 @@ fun BetaCatalogScreen(
     viewModel: BetaCatalogViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    BetaCatalogContent(state, viewModel::refresh, modifier, onLogin, onRegister, onOpenVenue)
+    val context = LocalContext.current
+    // 043 RF-01: el permiso se pide solo al tocar «Cerca de mí».
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            viewModel.onLocationPermission(granted)
+        }
+    val nearby =
+        remember(viewModel) {
+            NearbyActions(
+                onNearMe = {
+                    val granted =
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                            PackageManager.PERMISSION_GRANTED
+                    if (granted) {
+                        viewModel.onLocationPermission(true)
+                    } else {
+                        permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                },
+                onRadius = viewModel::selectRadius,
+                onClear = viewModel::clearNearby,
+            )
+        }
+    BetaCatalogContent(state, viewModel::refresh, modifier, onLogin, onRegister, onOpenVenue, nearby)
 }
 
 @Composable
@@ -60,6 +91,7 @@ internal fun BetaCatalogContent(
     onLogin: (() -> Unit)? = null,
     onRegister: (() -> Unit)? = null,
     onOpenVenue: ((String) -> Unit)? = null,
+    nearby: NearbyActions? = null,
 ) {
     Column(modifier.fillMaxSize().background(pageBackground())) {
         VirGoPageHeader(title = stringResource(R.string.beta_catalog), kicker = stringResource(R.string.beta_label))
@@ -74,6 +106,7 @@ internal fun BetaCatalogContent(
             if (onLogin != null && onRegister != null) {
                 item { AccountActions(onLogin, onRegister) }
             }
+            if (nearby != null && !state.failed) item { NearbySection(state, nearby, onOpenVenue) }
             catalogBody(state, onRefresh, onOpenVenue)
         }
     }
@@ -163,6 +196,9 @@ private fun BetaVenueCard(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(venue.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 venue.zone?.takeIf { it.isNotBlank() }?.let { VenueFact(Icons.Outlined.Place, it) }
+                venue.distanceKm?.let {
+                    VenueFact(Icons.Outlined.NearMe, stringResource(R.string.nearby_distance, formatDistanceKm(it)))
+                }
             }
             if (venue.capacity > 0) {
                 VenueFact(Icons.Outlined.Groups, stringResource(R.string.beta_capacity, venue.capacity))
