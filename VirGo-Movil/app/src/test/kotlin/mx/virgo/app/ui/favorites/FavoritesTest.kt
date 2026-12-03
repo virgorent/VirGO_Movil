@@ -5,6 +5,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -68,6 +72,50 @@ class FavoritesTest {
         repository.getFailure = null
         vm.refresh()
         assertEquals(FavoritesStatus.READY, vm.state.value.status)
+    }
+
+    @Test
+    fun returnRefreshesFavoritesWithoutSendingMutationsOrDoubleLoading() =
+        runTest {
+            val vm = FavoritesViewModel(repository, session)
+            val visible =
+                backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    vm.refreshController.observe(periodic = false, onRefresh = vm::refresh)
+                }
+            assertEquals(1, repository.reads)
+            visible.cancelAndJoin()
+            repository.list += venue("v-1", "Cambio remoto")
+            val resumed =
+                backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    vm.refreshController.observe(periodic = false, onRefresh = vm::refresh)
+                }
+            assertEquals(2, repository.reads)
+            assertEquals(
+                "Cambio remoto",
+                vm.state.value.favorites
+                    .single()
+                    .name,
+            )
+            assertTrue(repository.calls.isEmpty())
+            resumed.cancelAndJoin()
+        }
+
+    @Test
+    fun manualRefreshKeepsThePreviousListOnFailureAndCanRecover() {
+        val original = venue("v-1", "Original")
+        repository.list += original
+        val vm = FavoritesViewModel(repository, session)
+        repository.getFailure = AppResult.Failure(AppError.Network)
+        vm.refresh()
+        assertEquals(FavoritesStatus.FAILED, vm.state.value.status)
+        assertEquals(listOf(original), vm.state.value.favorites)
+        assertFalse(vm.refreshController.isRefreshing.value)
+        repository.getFailure = null
+        repository.list += venue("v-2", "Cambio remoto")
+        vm.refresh()
+        assertEquals(FavoritesStatus.READY, vm.state.value.status)
+        assertEquals(2, vm.state.value.favorites.size)
+        assertTrue(repository.calls.isEmpty())
     }
 
     @Test
@@ -155,8 +203,12 @@ private class FakeFavorites : FavoritesRepository {
     var getFailure: AppResult.Failure? = null
     var addFailure: AppResult.Failure? = null
     var removeFailure: AppResult.Failure? = null
+    var reads = 0
 
-    override suspend fun getFavorites(): AppResult<List<Favorite>> = getFailure ?: AppResult.Success(list.toList())
+    override suspend fun getFavorites(): AppResult<List<Favorite>> {
+        reads++
+        return getFailure ?: AppResult.Success(list.toList())
+    }
 
     override suspend fun addFavorite(
         targetType: String,

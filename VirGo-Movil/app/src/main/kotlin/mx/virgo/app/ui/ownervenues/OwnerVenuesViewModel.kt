@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -36,6 +36,8 @@ class OwnerVenuesViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(OwnerVenuesUiState())
         val state: StateFlow<OwnerVenuesUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var loaded = false
 
         init {
             refresh()
@@ -43,11 +45,16 @@ class OwnerVenuesViewModel
 
         /** Recarga la lista; `outcome` se muestra una vez arriba de la lista. */
         fun refresh(outcome: VenueWizardOutcome? = null) {
-            mutableState.value = mutableState.value.copy(loading = true, error = null, outcome = outcome)
-            viewModelScope.launch {
-                when (val result = getMyVenues()) {
-                    is AppResult.Success ->
+            mutableState.value = mutableState.value.copy(outcome = outcome)
+            refreshController.launch {
+                mutableState.value = mutableState.value.copy(loading = !loaded, error = null)
+                val result = getMyVenues()
+                refreshController.ensureCurrent()
+                when (result) {
+                    is AppResult.Success -> {
+                        loaded = true
                         mutableState.value = mutableState.value.copy(loading = false, venues = result.value)
+                    }
                     is AppResult.Failure -> reject(result.error)
                 }
             }
@@ -57,6 +64,7 @@ class OwnerVenuesViewModel
             if (error == AppError.Unauthorized) {
                 session.invalidate(SessionEndReason.REVOKED)
             } else {
+                refreshController.ensureCurrent()
                 mutableState.value = mutableState.value.copy(loading = false, error = error)
             }
         }

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
@@ -37,17 +38,19 @@ import mx.virgo.core.domain.VenueCatalogs
 @Composable
 fun ProviderProfile(viewModel: ProviderProfileViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    ProviderProfileContent(
-        state,
-        ProviderProfileActions(
-            onDraft = viewModel::edit,
-            onAddPackage = viewModel::addPackage,
-            onRemovePackage = viewModel::removePackage,
-            onPackage = viewModel::editPackage,
-            onSubmit = { publish -> if (publish) viewModel.publish() else viewModel.save() },
-            onRetry = viewModel::refresh,
-        ),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        ProviderProfileContent(
+            state,
+            ProviderProfileActions(
+                onDraft = viewModel::edit,
+                onAddPackage = viewModel::addPackage,
+                onRemovePackage = viewModel::removePackage,
+                onPackage = viewModel::editPackage,
+                onSubmit = { publish -> if (publish) viewModel.publish() else viewModel.save() },
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+            ),
+        )
+    }
 }
 
 @Composable
@@ -56,6 +59,7 @@ internal fun ProviderProfileContent(
     actions: ProviderProfileActions,
 ) {
     VirGoPageBody {
+        if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
             Load.UNAVAILABLE -> ComingSoon(R.string.provider_profile_unavailable)

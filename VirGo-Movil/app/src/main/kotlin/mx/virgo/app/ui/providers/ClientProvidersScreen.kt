@@ -16,9 +16,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.quotes.QuoteRequestActions
 import mx.virgo.app.ui.quotes.QuoteRequestScreen
 import mx.virgo.app.ui.quotes.QuoteTarget
@@ -82,26 +83,30 @@ fun ClientProviders(
             ProviderDetailRoute(id, onBack = { openId = null }, onQuote = { quoting = true }, onMessage = onMessage)
         }
         state.comparing -> {
-            BackHandler { viewModel.showCompare(false) }
-            Column(Modifier.fillMaxSize()) {
-                ProvidersHeader(R.string.providers_compare_title) { viewModel.showCompare(false) }
-                VirGoPageBody { CompareTable(state.compared) }
+            RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+                BackHandler { viewModel.showCompare(false) }
+                Column(Modifier.fillMaxSize()) {
+                    ProvidersHeader(R.string.providers_compare_title) { viewModel.showCompare(false) }
+                    VirGoPageBody { CompareTable(state.compared) }
+                }
             }
         }
         else ->
-            Column(Modifier.fillMaxSize()) {
-                ProvidersHeader(R.string.demo_title_providers, onBack)
-                ProvidersCatalogContent(
-                    state,
-                    ProvidersCatalogActions(
-                        onCategory = viewModel::selectCategory,
-                        onQuery = viewModel::search,
-                        onCompareToggle = viewModel::toggleCompare,
-                        onCompare = { viewModel.showCompare(true) },
-                        onOpen = { openId = it },
-                        onRetry = viewModel::refresh,
-                    ),
-                )
+            RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+                Column(Modifier.fillMaxSize()) {
+                    ProvidersHeader(R.string.demo_title_providers, onBack)
+                    ProvidersCatalogContent(
+                        state,
+                        ProvidersCatalogActions(
+                            onCategory = viewModel::selectCategory,
+                            onQuery = viewModel::search,
+                            onCompareToggle = viewModel::toggleCompare,
+                            onCompare = { viewModel.showCompare(true) },
+                            onOpen = { openId = it },
+                            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                        ),
+                    )
+                }
             }
     }
 }
@@ -132,6 +137,7 @@ internal fun ProvidersCatalogContent(
     actions: ProvidersCatalogActions,
 ) {
     VirGoPageBody {
+        if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
             Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
@@ -288,27 +294,33 @@ private fun ProviderDetailRoute(
     onMessage: () -> Unit,
     viewModel: ProviderDetailViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(id) { viewModel.open(id) }
     val state by viewModel.state.collectAsState()
-    Column(Modifier.fillMaxSize()) {
-        VirGoPageHeader(
-            title = state.provider?.businessName ?: stringResource(R.string.demo_title_provider),
-            kicker = stringResource(R.string.demo_role_client),
-            onBack = onBack,
-            backContentDescription = stringResource(R.string.demo_back),
-        )
-        VirGoPageBody {
-            val provider = state.provider
-            when {
-                provider != null -> ProviderDetailBody(provider, state.reviews, onQuote, onMessage)
-                state.load == Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
-                state.load == Load.FAILED ->
-                    ErrorBanner(
-                        stringResource(R.string.providers_error),
-                        actionLabel = stringResource(R.string.booking_retry),
-                        onAction = viewModel::retry,
-                    )
-                else -> LoadingState()
+    key(id) {
+        RefreshableContent(viewModel.refreshController, onRefresh = { viewModel.open(id) }) {
+            Column(Modifier.fillMaxSize()) {
+                VirGoPageHeader(
+                    title = state.provider?.businessName ?: stringResource(R.string.demo_title_provider),
+                    kicker = stringResource(R.string.demo_role_client),
+                    onBack = onBack,
+                    backContentDescription = stringResource(R.string.demo_back),
+                )
+                VirGoPageBody {
+                    if (state.refreshFailed) {
+                        RefreshFailure { viewModel.refreshController.manualRefresh { viewModel.retry() } }
+                    }
+                    val provider = state.provider
+                    when {
+                        provider != null -> ProviderDetailBody(provider, state.reviews, onQuote, onMessage)
+                        state.load == Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
+                        state.load == Load.FAILED ->
+                            ErrorBanner(
+                                stringResource(R.string.providers_error),
+                                actionLabel = stringResource(R.string.booking_retry),
+                                onAction = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
+                            )
+                        else -> LoadingState()
+                    }
+                }
             }
         }
     }

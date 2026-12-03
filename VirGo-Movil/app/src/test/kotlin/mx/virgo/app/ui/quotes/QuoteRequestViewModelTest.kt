@@ -53,6 +53,17 @@ class QuoteRequestViewModelTest {
     }
 
     @Test
+    fun refreshingVenuePreservesDraftAndDoesNotSendAQuote() {
+        val vm = viewModel().ready()
+        vm.setMessage("Conservar este borrador")
+        val draft = vm.state.value.draft
+        vm.loadVenue()
+        assertEquals(draft, vm.state.value.draft)
+        assertTrue(quotes.requests.isEmpty())
+        assertFalse(vm.refreshController.isRefreshing.value)
+    }
+
+    @Test
     fun sendCreatesOneQuoteAndShowsItAsSent() {
         val vm = viewModel().ready()
         vm.setMessage("Somos 120")

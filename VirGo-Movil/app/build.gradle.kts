@@ -41,6 +41,11 @@ android {
     }
 
     buildTypes {
+        // Permite tener la versión de prueba junto a la de Play en el mismo teléfono.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

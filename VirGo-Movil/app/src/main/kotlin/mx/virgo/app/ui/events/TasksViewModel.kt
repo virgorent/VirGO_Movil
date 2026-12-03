@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.ui.serverFieldErrors
 import mx.virgo.core.common.AppResult
@@ -64,6 +65,7 @@ class TasksViewModel
         private val repository: EventPlanningRepository,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
         private val mutableState = MutableStateFlow(TasksUiState())
         val state: StateFlow<TasksUiState> = mutableState.asStateFlow()
 
@@ -75,9 +77,11 @@ class TasksViewModel
 
         fun refresh() {
             val eventId = mutableState.value.eventId ?: return
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = repository.tasks(eventId)) {
+            refreshController.launch(eventId) {
+                mutableState.value = mutableState.value.copy(failed = false)
+                val result = repository.tasks(eventId)
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value =
                             mutableState.value.copy(loading = false, tasks = result.value)

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshLifecycleEffect
 import mx.virgo.app.ui.venuedetail.DetailViewer
 import mx.virgo.app.ui.venuedetail.formatMxn
 import mx.virgo.app.ui.venuedetail.priceText
@@ -54,13 +55,14 @@ fun BookingConfirmScreen(
 ) {
     LaunchedEffect(venueId, quoteId) { viewModel.start(venueId, quoteId, date, quotedTotal) }
     val state by viewModel.state.collectAsState()
+    RefreshLifecycleEffect(viewModel.refreshController, onRefresh = viewModel::loadVenue)
     BookingConfirmContent(
         state,
         actions.copy(
             onDate = viewModel::setDate,
             onHours = viewModel::setHours,
             onConfirm = viewModel::confirm,
-            onRetryVenue = viewModel::loadVenue,
+            onRetryVenue = { viewModel.refreshController.manualRefresh { viewModel.loadVenue() } },
         ),
     )
 }

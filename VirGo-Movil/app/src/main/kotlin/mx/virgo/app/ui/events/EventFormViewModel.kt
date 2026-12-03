@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
@@ -48,6 +49,8 @@ class EventFormViewModel
         private val repository: EventsRepository,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
+
         /** Reloj inyectable en pruebas. */
         internal var today: () -> LocalDate = { LocalDate.now() }
 
@@ -62,20 +65,29 @@ class EventFormViewModel
             if (sameForm && loaded) {
                 return
             }
+            refreshController.stop()
             mutableState.value = EventFormUiState(eventId = eventId, loading = eventId != null)
             if (eventId != null) load(eventId)
         }
 
         fun load(eventId: String) {
-            mutableState.value = mutableState.value.copy(loading = true, error = null)
-            viewModelScope.launch {
-                when (val result = repository.get(eventId)) {
+            if (mutableState.value.saving) return
+            refreshController.launch(eventId) {
+                mutableState.value = mutableState.value.copy(error = null)
+                val result = repository.get(eventId)
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value =
                             mutableState.value.copy(
                                 loading = false,
                                 original = result.value,
-                                form = result.value.toForm(),
+                                form =
+                                    if (mutableState.value.original == null) {
+                                        result.value.toForm()
+                                    } else {
+                                        mutableState.value.form
+                                    },
                             )
                     is AppResult.Failure ->
                         if (!session.endsOn(result.error)) {
@@ -84,6 +96,10 @@ class EventFormViewModel
                         }
                 }
             }
+        }
+
+        fun refresh() {
+            mutableState.value.eventId?.let(::load)
         }
 
         fun update(form: EventForm) {

@@ -54,6 +54,23 @@ class OwnerVenuesViewModelTest {
     }
 
     @Test
+    fun refreshFailureKeepsVenuesAndNextManualRefreshRecovers() {
+        val venue = OwnerVenue("v1", sampleVenueDraft(), VenueStatus.DRAFT)
+        repository.venues += venue
+        val vm = viewModel()
+        repository.mineFailure = AppResult.Failure(AppError.Network)
+        vm.refresh()
+        assertEquals(listOf(venue), vm.state.value.venues)
+        assertEquals(AppError.Network, vm.state.value.error)
+        assertFalse(vm.state.value.loading)
+        assertFalse(vm.refreshController.isRefreshing.value)
+        repository.mineFailure = null
+        vm.refresh()
+        assertEquals(listOf(venue), vm.state.value.venues)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
     fun unauthorizedEndsTheSession() =
         runTest {
             session.establish(sampleAuthSession())

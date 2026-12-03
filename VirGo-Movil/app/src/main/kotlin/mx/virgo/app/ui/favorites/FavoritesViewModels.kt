@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
@@ -39,6 +40,7 @@ class FavoritesViewModel
         private val repository: FavoritesRepository,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
         private val ui = MutableStateFlow(FavoritesUiState())
         val state: StateFlow<FavoritesUiState> = ui.asStateFlow()
 
@@ -47,9 +49,11 @@ class FavoritesViewModel
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(status = FavoritesStatus.LOADING)
-            viewModelScope.launch {
-                when (val result = repository.getFavorites()) {
+            if (ui.value.removing != null) return
+            refreshController.launch {
+                val result = repository.getFavorites()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         ui.value =
                             ui.value.copy(
@@ -63,9 +67,7 @@ class FavoritesViewModel
                     is AppResult.Failure -> {
                         if (session.endsSession(result.error)) return@launch
                         val status =
-                            if (result.error ==
-                                AppError.NotFound
-                            ) {
+                            if (result.error == AppError.NotFound && ui.value.favorites.isEmpty()) {
                                 FavoritesStatus.UNAVAILABLE
                             } else {
                                 FavoritesStatus.FAILED
