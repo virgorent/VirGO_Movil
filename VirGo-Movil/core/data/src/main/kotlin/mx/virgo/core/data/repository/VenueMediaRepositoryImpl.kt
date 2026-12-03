@@ -5,9 +5,8 @@ import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.ImageUpload
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.VenueMediaRepository
+import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.OwnerVenuesApi
-import mx.virgo.core.network.api.UploadsApi
-import mx.virgo.core.network.api.uploadImage
 import mx.virgo.core.network.dto.PatchVenueMediaRequestDto
 import mx.virgo.core.network.dto.VenueLocationRequestDto
 import mx.virgo.core.network.dto.VenuePhotoRequestDto
@@ -17,7 +16,7 @@ class VenueMediaRepositoryImpl
     @Inject
     constructor(
         private val venuesApi: OwnerVenuesApi,
-        private val uploadsApi: UploadsApi,
+        private val uploader: ImageUploader,
     ) : VenueMediaRepository {
         override suspend fun setLocation(
             venueId: String,
@@ -45,5 +44,5 @@ class VenueMediaRepositoryImpl
             image: ImageUpload,
             purpose: String,
         ): AppResult<String> =
-            contractCall { AppResult.Success(uploadsApi.uploadImage(image.bytes, image.mimeType, purpose)) }
+            contractCall { AppResult.Success(uploader.upload(image.bytes, image.mimeType, purpose)) }
     }

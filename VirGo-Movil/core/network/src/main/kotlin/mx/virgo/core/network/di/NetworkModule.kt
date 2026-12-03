@@ -12,6 +12,7 @@ import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
+import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
@@ -59,6 +60,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideUploadsApi(client: OkHttpClient): UploadsApi = createUploadsApi(BuildConfig.API_BASE_URL, client)
+
+    @Provides
+    @Singleton
+    fun provideImageUploader(api: UploadsApi): ImageUploader = ImageUploader(api)
 
     @Provides
     @Singleton

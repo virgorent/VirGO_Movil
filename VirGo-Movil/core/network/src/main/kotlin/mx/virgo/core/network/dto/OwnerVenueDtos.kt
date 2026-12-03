@@ -51,6 +51,27 @@ data class UploadResponseDto(
     val url: String,
 )
 
+/** `POST /uploads`: `purpose` es `venue_photo`, `provider_photo` o `floor_plan`. */
+@Serializable
+data class CreateUploadRequestDto(
+    val purpose: String,
+    val contentType: String,
+    val size: Long,
+)
+
+/** Respuesta de `POST /uploads`: el `PUT` va a [uploadUrl]; [key] se confirma después. */
+@Serializable
+data class UploadTicketDto(
+    val uploadUrl: String,
+    val key: String,
+    val url: String? = null,
+)
+
+@Serializable
+data class ConfirmUploadRequestDto(
+    val key: String,
+)
+
 /** Precio de la petición: `base`, `unit` (`hour`/`day`) y `minHours`. */
 @Serializable
 data class VenuePriceRequestDto(

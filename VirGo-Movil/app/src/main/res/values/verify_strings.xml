@@ -7,7 +7,7 @@
     <string name="verify_checking">Verificando…</string>
     <string name="verify_later">Hacerlo después</string>
     <string name="verify_resent">Te mandamos un código nuevo a %1$s.</string>
-    <string name="verify_resend_unavailable">Todavía no podemos reenviar el código. Si ya venció, inténtalo más tarde.</string>
+    <string name="verify_resend_unavailable">Solicita un código nuevo más tarde.</string>
     <string name="verify_done">Correo verificado</string>
     <string name="verify_profile_row">Sin verificar · toca para verificar</string>
 </resources>
