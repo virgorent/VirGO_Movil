@@ -29,6 +29,8 @@ data class VerifyEmailUiState(
     val resending: Boolean = false,
     val resent: Boolean = false,
     val verified: Boolean = false,
+    /** `true` si ya se mandó un código: el del registro o uno pedido aquí. */
+    val codeSent: Boolean = true,
     val problem: VerifyProblem? = null,
 ) {
     val canVerify: Boolean get() = code.length == CODE_LENGTH && !verifying && !verified
@@ -44,8 +46,17 @@ class VerifyEmailViewModel
         private val ui = MutableStateFlow(VerifyEmailUiState())
         val state: StateFlow<VerifyEmailUiState> = ui.asStateFlow()
 
-        fun start(email: String) {
-            if (ui.value.email != email) ui.value = VerifyEmailUiState(email = email)
+        /**
+         * Después del registro el código ya va en camino. Desde Perfil se pide uno nuevo al abrir
+         * ([requestCode]); si el backend aún no lo permite, la pantalla lo dice en vez de esperar un correo.
+         */
+        fun start(
+            email: String,
+            requestCode: Boolean = false,
+        ) {
+            if (ui.value.email == email) return
+            ui.value = VerifyEmailUiState(email = email, codeSent = !requestCode)
+            if (requestCode) resend()
         }
 
         fun onCodeChange(value: String) {
@@ -72,7 +83,13 @@ class VerifyEmailViewModel
             viewModelScope.launch {
                 ui.value =
                     when (val result = repository.requestCode(current.email)) {
-                        is AppResult.Success -> ui.value.copy(resending = false, resent = true, code = "")
+                        is AppResult.Success ->
+                            ui.value.copy(
+                                resending = false,
+                                resent = true,
+                                codeSent = true,
+                                code = "",
+                            )
                         is AppResult.Failure ->
                             ui.value.copy(
                                 resending = false,

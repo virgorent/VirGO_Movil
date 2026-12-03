@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,18 +52,42 @@ data class VerifyEmailActions(
     val onLater: (() -> Unit)? = null,
 )
 
+/** Cómo se abrió la pantalla: después del registro pregunta primero; desde Perfil pide el código. */
+enum class VerifyEntry { AFTER_REGISTER, FROM_PROFILE }
+
 /** `045`: «Verifica tu correo», después del registro o desde Perfil. */
 @Composable
 fun VerifyEmailScreen(
     email: String,
     actions: VerifyEmailActions,
     modifier: Modifier = Modifier,
+    entry: VerifyEntry = VerifyEntry.AFTER_REGISTER,
     viewModel: VerifyEmailViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(email) { viewModel.start(email) }
+    LaunchedEffect(email) { viewModel.start(email, requestCode = entry == VerifyEntry.FROM_PROFILE) }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(state.verified) { if (state.verified) actions.onDone() }
+    var asking by rememberSaveable { mutableStateOf(entry == VerifyEntry.AFTER_REGISTER && actions.onLater != null) }
     VerifyEmailContent(state, actions, viewModel::onCodeChange, viewModel::verify, viewModel::resend, modifier)
+    if (asking) {
+        VerifyNowDialog(state.email, onNow = { asking = false }, onLater = { actions.onLater?.invoke() })
+    }
+}
+
+/** Después del registro: el código ya se mandó; la persona decide si lo escribe ahora o después desde Perfil. */
+@Composable
+private fun VerifyNowDialog(
+    email: String,
+    onNow: () -> Unit,
+    onLater: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onNow,
+        title = { Text(stringResource(R.string.verify_ask_title)) },
+        text = { Text(stringResource(R.string.verify_ask_body, email)) },
+        confirmButton = { TextButton(onClick = onNow) { Text(stringResource(R.string.verify_ask_now)) } },
+        dismissButton = { TextButton(onClick = onLater) { Text(stringResource(R.string.verify_later)) } },
+    )
 }
 
 @Suppress("LongParameterList")
@@ -87,7 +115,7 @@ internal fun VerifyEmailContent(
             Text(stringResource(R.string.verify_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(R.string.verify_lead, state.email),
+                stringResource(if (state.codeSent) R.string.verify_lead else R.string.verify_lead_unsent, state.email),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

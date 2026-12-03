@@ -18,6 +18,7 @@ class VerifyEmailViewModelTest {
     private class FakeRepo : EmailVerificationRepository {
         var verifyResult: AppResult<Unit> = AppResult.Success(Unit)
         var requestResult: AppResult<Unit> = AppResult.Success(Unit)
+        var requests = 0
         val verified = mutableListOf<Pair<String, String>>()
 
         override suspend fun verify(
@@ -28,7 +29,10 @@ class VerifyEmailViewModelTest {
             return verifyResult
         }
 
-        override suspend fun requestCode(email: String): AppResult<Unit> = requestResult
+        override suspend fun requestCode(email: String): AppResult<Unit> {
+            requests++
+            return requestResult
+        }
     }
 
     private val repo = FakeRepo()
@@ -95,5 +99,28 @@ class VerifyEmailViewModelTest {
         vm.resend()
         assertTrue(vm.state.value.resent)
         assertEquals("", vm.state.value.code)
+    }
+
+    @Test
+    fun afterRegisterDoesNotAskForAnotherCode() {
+        val vm = viewModel()
+        assertEquals(0, repo.requests)
+        assertTrue(vm.state.value.codeSent)
+    }
+
+    @Test
+    fun fromProfileAsksForACodeOnOpen() {
+        val vm = VerifyEmailViewModel(repo).apply { start("ana@mail.com", requestCode = true) }
+        assertEquals(1, repo.requests)
+        assertTrue(vm.state.value.codeSent)
+        assertTrue(vm.state.value.resent)
+    }
+
+    @Test
+    fun fromProfileWithoutResendSaysNoCodeWasSent() {
+        repo.requestResult = AppResult.Failure(AppError.NotFound)
+        val vm = VerifyEmailViewModel(repo).apply { start("ana@mail.com", requestCode = true) }
+        assertFalse(vm.state.value.codeSent)
+        assertEquals(VerifyProblem.RESEND_UNAVAILABLE, vm.state.value.problem)
     }
 }

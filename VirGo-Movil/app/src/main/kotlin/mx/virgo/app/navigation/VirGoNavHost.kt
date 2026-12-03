@@ -24,6 +24,7 @@ import mx.virgo.app.ui.venuedetail.VenueDetailActions
 import mx.virgo.app.ui.venuedetail.VenueDetailScreen
 import mx.virgo.app.ui.verify.VerifyEmailActions
 import mx.virgo.app.ui.verify.VerifyEmailScreen
+import mx.virgo.app.ui.verify.VerifyEntry
 import mx.virgo.app.workspace.DemoRole
 import mx.virgo.app.workspace.RoleWorkspace
 
@@ -51,6 +52,10 @@ fun VirGoNavHost(
         navController = navController,
         startDestination = if (session != null) HomeRoute else GuestHomeRoute,
         modifier = modifier,
+        enterTransition = { NavMotion.enter },
+        exitTransition = { NavMotion.exit },
+        popEnterTransition = { NavMotion.popEnter },
+        popExitTransition = { NavMotion.popExit },
     ) {
         guestHomeDestination(
             onLoginClick = { navController.navigate(LoginRoute) },
@@ -161,6 +166,7 @@ private fun NavGraphBuilder.verifyEmailDestination(
         val exit = if (route.fromProfile) back else toLogin
         VerifyEmailScreen(
             email = route.email,
+            entry = if (route.fromProfile) VerifyEntry.FROM_PROFILE else VerifyEntry.AFTER_REGISTER,
             actions = VerifyEmailActions(onBack = exit, onDone = exit, onLater = exit.takeUnless { route.fromProfile }),
         )
     }

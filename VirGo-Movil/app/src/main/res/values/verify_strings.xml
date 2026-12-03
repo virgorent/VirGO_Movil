@@ -7,7 +7,11 @@
     <string name="verify_checking">Verificando…</string>
     <string name="verify_later">Hacerlo después</string>
     <string name="verify_resent">Te mandamos un código nuevo a %1$s.</string>
-    <string name="verify_resend_unavailable">Solicita un código nuevo más tarde.</string>
+    <string name="verify_resend_unavailable">Por ahora no podemos mandarte un código nuevo. Solicítalo más tarde.</string>
+    <string name="verify_lead_unsent">Para verificar %1$s necesitas un código de 6 dígitos que te mandamos por correo.</string>
+    <string name="verify_ask_title">¿Verificas tu correo ahora?</string>
+    <string name="verify_ask_body">Te mandamos un código de 6 dígitos a %1$s. Puedes escribirlo ahora o después desde Perfil.</string>
+    <string name="verify_ask_now">Verificar ahora</string>
     <string name="verify_done">Correo verificado</string>
     <string name="verify_profile_row">Sin verificar · toca para verificar</string>
     <string name="verify_sending">Enviando…</string>
