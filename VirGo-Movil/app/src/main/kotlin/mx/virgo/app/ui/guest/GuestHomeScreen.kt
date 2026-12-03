@@ -50,6 +50,7 @@ import mx.virgo.core.designsystem.theme.VirGoPurple
 import mx.virgo.core.designsystem.theme.VirGoPurpleDark
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.domain.GetVenuesUseCase
+import mx.virgo.core.domain.NearbyQuery
 import mx.virgo.core.domain.Venue
 import mx.virgo.core.domain.VenueRepository
 
@@ -443,5 +444,6 @@ private object PreviewVenueRepository : VenueRepository {
     override suspend fun getVenues(
         zone: String?,
         category: String?,
+        nearby: NearbyQuery?,
     ): AppResult<List<Venue>> = AppResult.Success(emptyList())
 }

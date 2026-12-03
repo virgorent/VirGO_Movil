@@ -11,6 +11,9 @@ interface VenuesApi {
     suspend fun venues(
         @Query("zone") zone: String? = null,
         @Query("category") category: String? = null,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+        @Query("radiusKm") radiusKm: Double? = null,
     ): VenuesResponseDto
 
     /** Backend `024`: público; solo salones publicados (borrador → 404). `price` solo con sesión. */

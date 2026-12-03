@@ -19,6 +19,7 @@ data class VenueDto(
     val photos: List<String> = emptyList(),
     val rating: VenueRatingDto? = null,
     val location: VenueLocationDto? = null,
+    val distanceKm: Double? = null,
 )
 
 @Serializable
