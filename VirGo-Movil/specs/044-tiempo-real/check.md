@@ -5,7 +5,7 @@ Cada estado debe acompañarse de evidencia. No cerrar el módulo con implementac
 | Campo | Valor |
 |---|---|
 | Módulo | `044-tiempo-real` |
-| Estado del spec | En revisión |
+| Estado del spec | Aprobado; implementación autorizada, avisos fuera hasta 041/105 |
 | Revisó | Pendiente |
 | Fecha de cierre | — |
 
@@ -13,12 +13,13 @@ Cada estado debe acompañarse de evidencia. No cerrar el módulo con implementac
 
 | Control | Evidencia | Estado |
 |---|---|---|
-| Spec, plan y tareas aprobados | Pendiente; aprobación documental preliminar no completa T4402 ni habilita código sin inventario aprobado, cierre de 000 y contratos probados | ⏳ |
+| Documentos y exclusiones aprobados | Mensaje de Cesar del 2026-12-02 en esta sesión: «Apruebo los documentos del 044. Catálogo, búsqueda e IA quedan excluidos» | ✅ |
+| Autorización de implementación | Mensaje de Cesar del 2026-12-02: «Difiere avisos… Autorizo implementar». Excepción expresa de 000 registrada en memoria | ✅ |
 | Atomicidad | Una capacidad transversal de actualización de lecturas, no nuevas pantallas | ✅ |
 | Plantillas | Estructura de `.specify/templates/{spec,plan,task,check}.md` | ✅ |
-| Constitución | Tabla del plan; Art. II bloquea implementación hasta resolver base | ⏳ |
-| Worktree propio | `feat/044-tiempo-real` desde `origin/develop`, base `5544faf`; carpeta `virgo-044-tiempo-real` | ✅ |
-| Matriz y preguntas | P-01–P-03 y matriz del plan pendientes de completar/aprobar | ⏳ |
+| Constitución | Tabla del plan; excepción expresa del responsable registrada el 2026-12-02, sin cierre de 000 ni enmienda inferida | ✅ |
+| Worktree propio | `feat/044-tiempo-real` rebasada sobre `origin/feat/mvp-tres-roles`, base `45b73a1`; carpeta `virgo-044-tiempo-real`. Solo se trasladaron documentos propios | ✅ |
+| Matriz y preguntas | Inventario en plan §6.1; P-01–P-04 resueltas por Cesar; avisos se difiere a 041/105 | ✅ |
 | MCP | Sin nuevo MCP; no nueva pantalla/rediseño; sin requerir escritura en Figma | ➖ |
 | Campos y longitudes | No hay campos nuevos; límites existentes sin cambios | ➖ |
 | RF/CA trazados | Matriz de task.md | ✅ |
@@ -27,26 +28,26 @@ Cada estado debe acompañarse de evidencia. No cerrar el módulo con implementac
 
 | CA | Evidencia requerida | Estado |
 |---|---|---|
-| CA-01 | Tests por ViewModel y lifecycle: carga inicial/retorno único; reutilizar lectura vigente de la misma clave sin encolar | ⏳ |
-| CA-02 | Tiempo virtual 9,999/10/20/30 s en cuatro familias | ⏳ |
-| CA-03 | Pausa/salida, 60 s oculto, retorno y reinicio a 10 s | ⏳ |
-| CA-04 | Fake suspendido + disparos simultáneos, máximo 1 petición y cero cola | ⏳ |
-| CA-05 | Compose gesto/acción accesible en lista normal/vacía/error | ⏳ |
-| CA-06 | Fallo conserva datos y siguiente tick tiene éxito | ⏳ |
-| CA-07 | Fake de RefreshTrigger sustituye polling sin cambiar UI | ⏳ |
-| CA-08 | Logout, cambio de cuenta y cambio de recurso dentro de la misma cuenta: respuesta tardía no altera datos ni indicador nuevos | ⏳ |
-| CA-09 | Diff sin catálogo/búsqueda, IA, app/build.gradle.kts ni infraestructura | ⏳ |
-| CA-10 | Matriz final con rutas y pruebas de cada ViewModel/lista | ⏳ |
+| CA-01 | RefreshControllerTest, RefreshLifecycleEffectTest, pruebas por familia; [E-02/E-03](../../docs/evidencia/044-tiempo-real.md) | ✅ |
+| CA-02 | PeriodicFamiliesRefreshTest y RefreshControllerTest; tiempo virtual 9,999/10/20/30 s | ✅ |
+| CA-03 | Ambas suites anteriores y RefreshLifecycleEffectTest; parada y reentrada | ✅ |
+| CA-04 | RefreshControllerTest y lecturas suspendidas de PeriodicFamiliesRefreshTest | ✅ |
+| CA-05 | VirGoRefreshContainerTest (3 casos); wrappers de listas del inventario | ✅ |
+| CA-06 | Pruebas de refresco de familias y ampliaciones UI de datos+error, E-03 | ✅ |
+| CA-07 | RefreshControllerTest.fakeTriggerUsesSameContractAndNonPeriodicDoesNotCollect | ✅ |
+| CA-08 | RefreshControllerTest + pruebas de detalles obsoletos por familia, E-02/E-03 | ✅ |
+| CA-09 | Diff revisado contra rama MVP y git diff --check, E-04 | ✅ |
+| CA-10 | Inventario plan §6.1 y suites por familia, E-02/E-03; avisos expresamente diferido | ✅ |
 
 ## 3. Pruebas
 
 | Tipo | Evidencia | Estado |
 |---|---|---|
-| Unitarias | Trigger, coordinador y ViewModels: ejecución/totales pendientes | ⏳ |
-| Integración | LifecycleRegistry/Robolectric, MockWebServer sin backend real | ⏳ |
-| UI | Gesto, semántica accesible, indicador, recomposición y navegación | ⏳ |
-| Seguridad | Cancelación sesión/identidad, sin datos sensibles en logs | ⏳ |
-| Mutación | Medir Pitest en JVM modificado o justificar módulos no compatibles | ⏳ |
+| Unitarias | Gates locales verdes: 97 suites Android, 644 descubiertas, 643 ejecutadas, 0 fallos/errores, 1 omitida preexistente de 035; E-01 | ✅ |
+| Integración | LifecycleRegistry/Robolectric y regresiones de repositorios MockWebServer en testDebugUnitTest; sin backend real | ✅ |
+| UI | VirGoRefreshContainerTest, RefreshLifecycleEffectTest y ampliaciones de UI por familia; E-02/E-03 | ✅ |
+| Seguridad | Cancelación sesión/identidad y resultados obsoletos en RefreshControllerTest; revisión E-04 | ✅ |
+| Mutación | Solo app/designsystem modificados, sin módulos JVM puros del target Pitest; no se ejecutó ni se atribuye cobertura de mutación a app | ➖ |
 | Validación de longitudes | Sin campos nuevos ni cambios de límites | ➖ |
 | Humo | No autorizado ejecutar emulador/backend; pendiente de permiso y APK publicado | ⏳ |
 
@@ -54,16 +55,16 @@ Cada estado debe acompañarse de evidencia. No cerrar el módulo con implementac
 
 | Control | Evidencia | Estado |
 |---|---|---|
-| Gates locales | `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`: no ejecutados; fase documental | ⏳ |
+| Gates locales | Equivalente Windows con gradlew.bat: BUILD SUCCESSFUL, 2m41s, 340 tareas; E-01 | ✅ |
 | Gitleaks | Enlace a check del PR pendiente | ⏳ |
 | Dependency review | Enlace a check del PR pendiente; sin cambios de dependencias previstos | ⏳ |
 | CodeQL / análisis | Enlaces a checks pendientes | ⏳ |
-| Workflows y permisos | No se modificarán; verificar diff final | ⏳ |
-| Sin credenciales en logs/artefactos | Revisar diff y evidencia final | ⏳ |
+| Workflows y permisos | Sin cambios en diff final | ✅ |
+| Sin credenciales en logs/artefactos | Revisión de diff y evidencia sin datos de sesión; Gitleaks remoto aún pendiente | ✅ |
 
 ## 5. PR e integración continua
 
-- [ ] PR del módulo hacia **develop**, enlace pendiente.
+- [ ] PR del módulo hacia **feat/mvp-tres-roles**, enlace pendiente.
 - [ ] Checks requeridos en verde y revisión humana; agente no aprueba ni fusiona.
 - [ ] Aviso a Karasu y Cesar con evidencia y bloqueos restantes.
 
@@ -74,5 +75,5 @@ La verificación de humo queda pendiente hasta autorización específica; versi�
 
 ## 7. Memoria y aprendizaje
 
-- [ ] Entrada final con resultados reales y decisiones aprobadas.
-- [ ] Mejoras propuestas: sincronizar estado de gobernanza y matriz de pantallas de develop antes de asignar integraciones transversales.
+- [x] Entrada de implementación con resultados reales y decisiones aprobadas; no equivale a cierre publicado.
+- [x] Mejoras propuestas: sincronizar estado de gobernanza y distinguir contratos simulados de pantallas realmente conectadas antes de asignar integraciones transversales.

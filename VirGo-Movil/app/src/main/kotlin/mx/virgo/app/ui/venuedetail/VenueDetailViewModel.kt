@@ -7,7 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.SessionRole
 import mx.virgo.core.common.AppError
@@ -54,6 +54,7 @@ class VenueDetailViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VenueDetailUiState())
         val state: StateFlow<VenueDetailUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         /** Carga el salón; repetir con el mismo `id` no vuelve a pedirlo (rotación). */
         fun load(venueId: String) {
@@ -66,9 +67,16 @@ class VenueDetailViewModel
         }
 
         private fun fetch(venueId: String) {
-            mutableState.value = VenueDetailUiState(venueId = venueId, viewer = viewer())
-            viewModelScope.launch {
+            refreshController.launch(venueId) {
+                val current = mutableState.value
+                mutableState.value =
+                    if (current.venueId == venueId) {
+                        current.copy(loading = current.venue == null, error = null, viewer = viewer())
+                    } else {
+                        VenueDetailUiState(venueId = venueId, viewer = viewer())
+                    }
                 val result = getVenueDetail(venueId)
+                refreshController.ensureCurrent()
                 mutableState.value =
                     when (result) {
                         is AppResult.Success -> mutableState.value.copy(loading = false, venue = result.value)

@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -54,19 +54,33 @@ class BookingsViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(BookingsUiState())
         val state: StateFlow<BookingsUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         init {
             refresh()
         }
 
         fun refresh() {
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = getBookings()) {
+            val receipt = mutableState.value.receipt
+            if (receipt != null) {
+                loadReceipt(receipt.bookingId)
+                return
+            }
+            // An explicit folio lookup is never repeated by polling.
+            if (mutableState.value.searching) {
+                if (refreshController.isRefreshing.value) return
+                mutableState.value = mutableState.value.copy(searching = false)
+            }
+            refreshController.launch("inbox") {
+                mutableState.value = mutableState.value.copy(failed = false)
+                val result = getBookings()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value = mutableState.value.copy(loading = false, bookings = result.value)
                     is AppResult.Failure ->
                         if (!endsSession(result.error)) {
+                            refreshController.ensureCurrent()
                             mutableState.value = mutableState.value.copy(loading = false, failed = true)
                         }
                 }
@@ -74,10 +88,18 @@ class BookingsViewModel
         }
 
         fun open(bookingId: String) {
-            mutableState.value = mutableState.value.copy(receipt = ReceiptState(bookingId))
-            viewModelScope.launch {
+            if (mutableState.value.receipt?.bookingId != bookingId) {
+                mutableState.value = mutableState.value.copy(receipt = ReceiptState(bookingId), searching = false)
+            }
+            loadReceipt(bookingId)
+        }
+
+        private fun loadReceipt(bookingId: String) {
+            refreshController.launch(bookingId) {
+                val result = getBooking(bookingId)
+                refreshController.ensureCurrent()
                 val receipt =
-                    when (val result = getBooking(bookingId)) {
+                    when (result) {
                         is AppResult.Success -> ReceiptState(bookingId, loading = false, booking = result.value)
                         is AppResult.Failure ->
                             if (endsSession(
@@ -86,7 +108,11 @@ class BookingsViewModel
                             ) {
                                 return@launch
                             } else {
-                                ReceiptState(bookingId, false, failed = true)
+                                refreshController.ensureCurrent()
+                                (mutableState.value.receipt ?: ReceiptState(bookingId)).copy(
+                                    loading = false,
+                                    failed = true,
+                                )
                             }
                     }
                 if (mutableState.value.receipt?.bookingId == bookingId) {
@@ -97,21 +123,26 @@ class BookingsViewModel
 
         /** `010` RF-05: borrar el campo quita el error y deja la lista como estaba. */
         fun onFolioChange(value: String) {
-            mutableState.value = mutableState.value.copy(folioQuery = value, folioError = null)
+            if (mutableState.value.searching) {
+                refreshController.launch("folio-input:$value") {}
+            }
+            mutableState.value = mutableState.value.copy(folioQuery = value, folioError = null, searching = false)
         }
 
         /** `010` RF-02–RF-05: valida antes de llamar; un 200 abre el mismo comprobante que la lista. */
         fun searchFolio() {
             val current = mutableState.value
-            if (current.searching) return
+            if (current.searching && refreshController.isRefreshing.value) return
             val folio = BookingFolio.normalize(current.folioQuery)
             if (folio == null) {
                 mutableState.value = current.copy(folioError = FolioError.FORMAT)
                 return
             }
             mutableState.value = current.copy(searching = true, folioError = null)
-            viewModelScope.launch {
-                when (val result = findByFolio(folio)) {
+            refreshController.launch("folio:$folio") {
+                val result = findByFolio(folio)
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> {
                         val booking = result.value
                         mutableState.value =
@@ -127,12 +158,14 @@ class BookingsViewModel
 
         private suspend fun onFolioFailure(error: AppError) {
             if (endsSession(error)) return
+            refreshController.ensureCurrent()
             val reason = if (error == AppError.NotFound) FolioError.NOT_FOUND else FolioError.FAILED
             mutableState.value = mutableState.value.copy(searching = false, folioError = reason)
         }
 
         fun closeReceipt() {
-            mutableState.value = mutableState.value.copy(receipt = null)
+            mutableState.value = mutableState.value.copy(receipt = null, searching = false)
+            refresh()
         }
 
         private suspend fun endsSession(error: AppError): Boolean {

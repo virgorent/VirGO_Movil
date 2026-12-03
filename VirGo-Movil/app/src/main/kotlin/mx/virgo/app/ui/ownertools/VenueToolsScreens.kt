@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.finance.SaveNoticeText
 import mx.virgo.app.ui.finance.cleanDigits
@@ -54,18 +55,20 @@ fun OwnerVenueTool(
     viewModel: VenueToolsViewModel = hiltViewModel(key = "venue-tool-$tool"),
 ) {
     val state by viewModel.state.collectAsState()
-    VenueToolContent(
-        tool,
-        state,
-        VenueToolActions(
-            onVenue = viewModel::select,
-            onPricing = viewModel::editPricing,
-            onSetups = viewModel::editSetups,
-            onSave = if (tool == VenueTool.PRICING) viewModel::savePricing else viewModel::saveSetups,
-            onRetry = viewModel::refresh,
-        ),
-        today = LocalDate.now(),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        VenueToolContent(
+            tool,
+            state,
+            VenueToolActions(
+                onVenue = viewModel::select,
+                onPricing = viewModel::editPricing,
+                onSetups = viewModel::editSetups,
+                onSave = if (tool == VenueTool.PRICING) viewModel::savePricing else viewModel::saveSetups,
+                onRetry = viewModel::refresh,
+            ),
+            today = LocalDate.now(),
+        )
+    }
 }
 
 @Composable
@@ -76,9 +79,16 @@ internal fun VenueToolContent(
     today: LocalDate,
 ) {
     VirGoPageBody {
+        if (state.failed && state.venues.isNotEmpty()) {
+            ErrorBanner(
+                stringResource(R.string.tools_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = actions.onRetry,
+            )
+        }
         when {
             state.loading -> LoadingState()
-            state.failed ->
+            state.failed && state.venues.isEmpty() ->
                 ErrorBanner(
                     stringResource(R.string.tools_error),
                     actionLabel = stringResource(R.string.booking_retry),

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
@@ -29,7 +30,9 @@ import mx.virgo.core.designsystem.components.VirGoRowDivider
 @Composable
 fun ClientFavorites(viewModel: FavoritesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    FavoritesContent(state, onRemove = viewModel::remove, onRetry = viewModel::refresh)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        FavoritesContent(state, onRemove = viewModel::remove, onRetry = viewModel::refresh)
+    }
 }
 
 @Composable
@@ -47,12 +50,14 @@ internal fun FavoritesContent(
                     text = stringResource(R.string.favorites_unavailable_text),
                     iconVector = Icons.Outlined.FavoriteBorder,
                 )
-            FavoritesStatus.FAILED ->
+            FavoritesStatus.FAILED -> {
                 ErrorBanner(
                     stringResource(R.string.tools_error),
                     actionLabel = stringResource(R.string.booking_retry),
                     onAction = onRetry,
                 )
+                if (state.favorites.isNotEmpty()) FavoriteList(state, onRemove)
+            }
             FavoritesStatus.READY ->
                 if (state.favorites.isEmpty()) {
                     EmptyState(

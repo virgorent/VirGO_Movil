@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.quotes.eventTypeLabel
 import mx.virgo.core.designsystem.components.EmptyState
@@ -51,29 +52,31 @@ fun GuestsScreen(
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.guests_share_title)
     val shareText = invitationText(event)
-    GuestsContent(
-        state,
-        event.name,
-        GuestsActions(
-            onAdd = { viewModel.edit(null) },
-            onEdit = { viewModel.edit(it) },
-            onCancel = { viewModel.edit(null, close = true) },
-            onEditor = viewModel::updateEditor,
-            onSave = viewModel::save,
-            onDelete = { viewModel.delete(it) },
-            onConfirmDelete = { viewModel.delete(it, confirm = true) },
-            onRetry = viewModel::refresh,
-            onShare = {
-                val send =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                context.startActivity(Intent.createChooser(send, shareTitle))
-            },
-            onBack = onBack,
-        ),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        GuestsContent(
+            state,
+            event.name,
+            GuestsActions(
+                onAdd = { viewModel.edit(null) },
+                onEdit = { viewModel.edit(it) },
+                onCancel = { viewModel.edit(null, close = true) },
+                onEditor = viewModel::updateEditor,
+                onSave = viewModel::save,
+                onDelete = { viewModel.delete(it) },
+                onConfirmDelete = { viewModel.delete(it, confirm = true) },
+                onRetry = viewModel::refresh,
+                onShare = {
+                    val send =
+                        Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                    context.startActivity(Intent.createChooser(send, shareTitle))
+                },
+                onBack = onBack,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -93,13 +96,20 @@ internal fun GuestsContent(
         when {
             editor != null -> GuestForm(editor, state.saving, actions)
             state.loading && state.guests.isEmpty() -> LoadingState(message = stringResource(R.string.guests_loading))
-            state.failed ->
+            state.failed && state.guests.isEmpty() ->
                 ErrorBanner(
                     message = stringResource(R.string.guests_error),
                     actionLabel = stringResource(R.string.events_retry),
                     onAction = actions.onRetry,
                 )
             else -> GuestList(state, actions)
+        }
+        if (state.failed && state.guests.isNotEmpty()) {
+            ErrorBanner(
+                message = stringResource(R.string.guests_error),
+                actionLabel = stringResource(R.string.events_retry),
+                onAction = actions.onRetry,
+            )
         }
         state.error?.let { ErrorBanner(message = stringResource(eventErrorText(it))) }
         SecondaryAction(stringResource(R.string.event_back), actions.onBack)

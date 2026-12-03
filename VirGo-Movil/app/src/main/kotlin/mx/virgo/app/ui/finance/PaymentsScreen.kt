@@ -25,8 +25,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.venuedetail.formatMxn
+import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -48,10 +50,12 @@ fun ClientPayments(
     viewModel: PaymentsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    PaymentsContent(
-        state,
-        PaymentsActions(viewModel::updateForm, viewModel::add, viewModel::remove, onEvent, viewModel::refresh),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        PaymentsContent(
+            state,
+            PaymentsActions(viewModel::updateForm, viewModel::add, viewModel::remove, onEvent, viewModel::refresh),
+        )
+    }
 }
 
 @Composable
@@ -60,7 +64,20 @@ internal fun PaymentsContent(
     actions: PaymentsActions,
 ) {
     VirGoPageBody {
-        FinanceGate(state.loading, state.failed, state.finance, actions.onEvent, actions.onRetry) { finance ->
+        if (state.failed && state.finance != null) {
+            ErrorBanner(
+                stringResource(R.string.finance_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = actions.onRetry,
+            )
+        }
+        FinanceGate(
+            state.loading,
+            state.failed && state.finance == null,
+            state.finance,
+            actions.onEvent,
+            actions.onRetry,
+        ) { finance ->
             VirGoCard {
                 VirGoRow(
                     stringResource(R.string.payments_notice),

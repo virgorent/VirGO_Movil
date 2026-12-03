@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -56,17 +57,19 @@ class ProviderAgendaActions(
 fun ProviderAgenda(viewModel: ProviderAgendaViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     if (state.form != null) BackHandler(onBack = viewModel::closeForm)
-    ProviderAgendaContent(
-        state,
-        ProviderAgendaActions(
-            onWeek = viewModel::moveWeek,
-            onOpen = viewModel::openForm,
-            onForm = viewModel::editForm,
-            onClose = viewModel::closeForm,
-            onSave = viewModel::save,
-            onRetry = viewModel::refresh,
-        ),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        ProviderAgendaContent(
+            state,
+            ProviderAgendaActions(
+                onWeek = viewModel::moveWeek,
+                onOpen = viewModel::openForm,
+                onForm = viewModel::editForm,
+                onClose = viewModel::closeForm,
+                onSave = viewModel::save,
+                onRetry = viewModel::refresh,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -76,6 +79,7 @@ internal fun ProviderAgendaContent(
 ) {
     VirGoPageBody {
         val form = state.form
+        if (state.notice == GigNotice.FAILED && form == null) RefreshFailure(actions.onRetry)
         when {
             form != null -> GigFormBody(form, state, actions)
             state.load == Load.LOADING -> LoadingState()
@@ -205,10 +209,12 @@ fun ProviderHome(
     viewModel: ProviderHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    ProviderHomeContent(
-        state,
-        ProviderHomeActions(actions.onRequests, actions.onAgenda, actions.onProfile, viewModel::refresh),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        ProviderHomeContent(
+            state,
+            ProviderHomeActions(actions.onRequests, actions.onAgenda, actions.onProfile, viewModel::refresh),
+        )
+    }
 }
 
 @Composable
@@ -217,6 +223,7 @@ internal fun ProviderHomeContent(
     actions: ProviderHomeActions,
 ) {
     VirGoPageBody {
+        if (state.refreshFailed) RefreshFailure(actions.onRetry)
         val dashboard = state.dashboard
         when {
             dashboard != null -> HomeDashboard(dashboard, actions)

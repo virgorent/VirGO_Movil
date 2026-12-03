@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
@@ -52,18 +53,20 @@ fun AccountProfileScreen(
     viewModel: AccountProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    AccountProfileContent(
-        state,
-        identity,
-        onRetry = viewModel::retry,
-        onLogout = onLogout,
-        deleteActions =
-            DeleteAccountActions(
-                onRequest = viewModel::requestDelete,
-                onCancel = viewModel::cancelDelete,
-                onConfirm = viewModel::confirmDelete,
-            ),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        AccountProfileContent(
+            state,
+            identity,
+            onRetry = viewModel::retry,
+            onLogout = onLogout,
+            deleteActions =
+                DeleteAccountActions(
+                    onRequest = viewModel::requestDelete,
+                    onCancel = viewModel::cancelDelete,
+                    onConfirm = viewModel::confirmDelete,
+                ),
+        )
+    }
 }
 
 /** Acciones del borrado de cuenta (`021` RF-01–RF-06). */

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
@@ -55,17 +56,19 @@ import java.time.format.FormatStyle
 fun MessagesInbox(viewModel: MessagesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     if (state.thread != null || state.composing != null) BackHandler(onBack = viewModel::close)
-    MessagesContent(
-        state,
-        MessagesActions(
-            onOpen = viewModel::open,
-            onCompose = { viewModel.compose() },
-            onVenue = viewModel::compose,
-            onInput = viewModel::changeInput,
-            onSend = viewModel::send,
-            onRetry = viewModel::refresh,
-        ),
-    )
+    RefreshableContent(viewModel.refreshController, periodic = true, onRefresh = viewModel::refresh) {
+        MessagesContent(
+            state,
+            MessagesActions(
+                onOpen = viewModel::open,
+                onCompose = { viewModel.compose() },
+                onVenue = viewModel::compose,
+                onInput = viewModel::changeInput,
+                onSend = viewModel::send,
+                onRetry = viewModel::refresh,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -119,9 +122,10 @@ private fun Inbox(
                         ),
                     iconVector = Icons.Outlined.ChatBubbleOutline,
                 )
-            } else {
-                ConversationList(state, actions.onOpen)
             }
+    }
+    if (state.conversations.isNotEmpty()) {
+        ConversationList(state, actions.onOpen)
     }
 }
 
@@ -166,9 +170,15 @@ private fun Thread(
     )
     when {
         thread.loading -> LoadingState()
-        thread.failed -> Text(stringResource(R.string.messages_thread_error), color = MaterialTheme.colorScheme.error)
-        else -> thread.messages.forEach { MessageBubble(it) }
+        thread.failed ->
+            ErrorBanner(
+                message = stringResource(R.string.messages_thread_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = actions.onRetry,
+            )
+        else -> Unit
     }
+    thread.messages.forEach { MessageBubble(it) }
     Composer(state, actions)
 }
 

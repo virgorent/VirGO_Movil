@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
@@ -78,22 +80,32 @@ class OwnerCalendarViewModel
 
         private val ui = MutableStateFlow(OwnerCalendarUiState())
         val state: StateFlow<OwnerCalendarUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var readKey = 0
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value =
-                ui.value.copy(loading = true, failed = false, month = YearMonth.from(today()))
-            viewModelScope.launch {
-                val venues = async { getVenues() }
-                val bookings = async { getBookings() }
-                val venuesResult = venues.await()
-                val bookingsResult = bookings.await()
+            refreshController.launch(readKey) {
+                ui.edit { copy(failed = false) }
+                val (venuesResult, bookingsResult) =
+                    coroutineScope {
+                        val venues = async { getVenues() }
+                        val bookings = async { getBookings() }
+                        val venuesResult = venues.await()
+                        refreshController.ensureCurrent()
+                        val bookingsResult = bookings.await()
+                        refreshController.ensureCurrent()
+                        venuesResult to bookingsResult
+                    }
                 val failure = listOf(venuesResult, bookingsResult).filterIsInstance<AppResult.Failure>().firstOrNull()
                 if (failure != null) {
-                    if (!session.endsSession(failure.error)) ui.edit { copy(loading = false, failed = true) }
+                    if (!session.endsSession(failure.error)) {
+                        refreshController.ensureCurrent()
+                        ui.edit { copy(loading = false, failed = true) }
+                    }
                     return@launch
                 }
                 val published =
@@ -113,13 +125,21 @@ class OwnerCalendarViewModel
 
         fun selectVenue(id: String) {
             if (id == ui.value.venueId) return
-            ui.edit { copy(venueId = id, selected = null, venueDays = emptyList()) }
-            viewModelScope.launch { loadDays() }
+            readKey++
+            ui.edit { copy(venueId = id, selected = null, venueDays = emptyList(), blockForm = null) }
+            refresh()
         }
 
         fun changeMonth(delta: Long) {
-            ui.edit { copy(month = month.plusMonths(delta), selected = null, venueDays = emptyList()) }
-            viewModelScope.launch { loadDays() }
+            if (delta == 0L) {
+                refresh()
+                return
+            }
+            readKey++
+            ui.edit {
+                copy(month = month.plusMonths(delta), selected = null, venueDays = emptyList(), blockForm = null)
+            }
+            refresh()
         }
 
         fun selectDay(date: LocalDate?) = ui.edit { copy(selected = date, blockForm = null, blockError = null) }
@@ -181,8 +201,10 @@ class OwnerCalendarViewModel
             val current = ui.value
             val venueId = current.venueId ?: return
             val month = current.month
-            ui.edit { copy(daysLoading = true, daysFailed = false) }
-            when (val result = getDays(venueId, month)) {
+            ui.edit { copy(daysLoading = venueDays.isEmpty(), daysFailed = false) }
+            val result = getDays(venueId, month)
+            refreshController.ensureCurrent()
+            when (result) {
                 is AppResult.Success ->
                     if (ui.value.venueId == venueId && ui.value.month == month) {
                         ui.edit { copy(daysLoading = false, venueDays = result.value) }
@@ -192,6 +214,7 @@ class OwnerCalendarViewModel
                             result.error,
                         )
                     ) {
+                        refreshController.ensureCurrent()
                         ui.edit { copy(daysLoading = false, daysFailed = true) }
                     }
             }

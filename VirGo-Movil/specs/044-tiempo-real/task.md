@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `044-tiempo-real` |
 | Versión | 0.1.0 |
-| Estado | En revisión. Aprobación documental preliminar posible; ninguna tarea de implementación autorizada. T4402 exige después inventario real aprobado y dependencias acreditadas |
+| Estado | Aprobado por Cesar el 2026-12-02. Implementación autorizada; avisos diferidos a 041/105 |
 | Fecha | 2026-12-02 |
 | Spec / Plan / Check | [spec.md](spec.md) · [plan.md](plan.md) · [check.md](check.md) |
 | Constitución | Global v1.0.0; móvil v1.1.1 vigente |
@@ -12,41 +12,58 @@
 Estados: ⏳ Pendiente · 🔄 En curso · ✅ Hecha con evidencia · ⛔ Bloqueada.
 Cada tarea es una unidad estimada de 30–120 minutos; si el inventario exige más pantallas, desglosar y volver a aprobar antes del código.
 
+Evidencia de implementación y gates (2026-12-02): [E-01–E-04](../../docs/evidencia/044-tiempo-real.md). Los ✅ de código/pruebas remiten a ese informe y sus suites; no implican CI remoto, revisión, humo ni publicación.
+
 ## F0 · Aprobaciones e inventario
 
 | ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
 |---|---|---|---|---|---|---|
-| T4401 | F0 | Resolver P-01–P-03, incorporar matriz de rutas/ViewModels/contratos reales sin cambiar código | Entrega MVP en develop, cierre de 000 y contratos probados | arquitecto-movil + persona | Matriz completa sin archivos prohibidos; evidencia del cierre y URL/JSON probado | ⛔ Faltan pantallas y evidencia de dependencias |
-| T4402 | F0 | Obtener aprobación explícita de spec, plan, matriz y tareas | T4401 | Cesar / Karasu | Mensaje o revisión humana enlazados | ⏳ |
+| T4401 | F0 | Inventariar rutas/ViewModels/repositorios en la base MVP y registrar P-01–P-04 | Base 45b73a1 y autorización de Cesar | arquitecto-movil + persona | Matriz en plan §6.1; avisos sin pantalla confirmado por revisión solo lectura | ✅ Inventario documental completado |
+| T4402 | F0 | Resolver P-04 y confirmar alcance final antes del código | T4401 | Cesar / Karasu | Mensaje del 2026-12-02: «Difiere avisos e implementa el resto del 044… Autorizo implementar» | ✅ |
 
 ## F1 · Infraestructura reutilizable
 
 | ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
 |---|---|---|---|---|---|---|
-| T4403 | F1 | Implementar RefreshTrigger y polling cancelable, vinculación DI y pruebas de reloj | T4402 | dev-android | Primer tick a 10 s, siguientes 20/30; fake sustituible; sin ciclos Gradle | ⏳ |
-| T4404 | F1 | Implementar coordinador por ViewModel con exclusión e identidad | T4403 | dev-android | Carga inicial/retorno/gesto/tick concurrentes: máximo 1; sin cola, bloqueo liberado tras fallo/cancelación | ⏳ |
-| T4405 | F1 | Implementar adaptador lifecycle del destino activo y pruebas | T4404 | dev-android | Retorno único, cero ticks ocultos; reinicio limpio; no jobs desacoplados ni duplicados por recomposición | ⏳ |
-| T4406 | F1 | Implementar contenedor PullToRefreshBox y alternativa accesible | T4402 | ui-designsystem | Tests lista llena/vacía/error; indicador termina; textos en recursos | ⏳ |
+| T4403 | F1 | Implementar RefreshTrigger y polling cancelable con fuente sustituible y pruebas de reloj | T4402 | dev-android | RefreshControllerTest, E-02 | ✅ |
+| T4404 | F1 | Implementar coordinador por ViewModel con exclusión e identidad | T4403 | dev-android | RefreshControllerTest y MutationRefreshRaceTest, E-02 | ✅ |
+| T4405 | F1 | Implementar adaptador lifecycle del destino activo y pruebas | T4404 | dev-android | RefreshLifecycleEffectTest + cancelación inicial, E-02 | ✅ |
+| T4406 | F1 | Implementar contenedor PullToRefreshBox y alternativa accesible | T4402 | ui-designsystem | VirGoRefreshContainerTest, 3 casos, E-02 | ✅ |
 
 ## F2 · Integración por familia
 
 | ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
 |---|---|---|---|---|---|---|
-| T4407 | F2 | Integrar mensajes/chat y sus pruebas de ViewModel | T4405, T4406, pantalla real | dev-android | CA-01–CA-06 y CA-08 con tiempo virtual en ViewModel real | ⛔ No existe en base |
-| T4408 | F2 | Integrar cotizaciones y sus pruebas de ViewModel | T4405, T4406, pantalla real | dev-android | Igual a T4407; no repetir envío/aceptación/rechazo | ⛔ No existe en base |
-| T4409 | F2 | Integrar reservas y sus pruebas de ViewModel | T4405, T4406, pantalla real | dev-android | Igual a T4407; preservar filtros y selección | ⛔ No existe en base |
-| T4410 | F2 | Integrar avisos/notificaciones y sus pruebas de ViewModel | T4405, T4406, pantalla real | dev-android | Igual a T4407; no alterar controlador de catálogo | ⛔ No existe pantalla independiente en base |
-| T4411 | F2 | Integrar retorno y gesto en restantes listas/lecturas de la matriz aprobada | T4405, T4406 | dev-android | Matriz con pruebas por entrada; sin sondeo fuera de cuatro familias | ⛔ Inventario pendiente |
+| T4407 | F2 | Integrar mensajes/chat y sus pruebas de ViewModel | T4405, T4406 | dev-android | PeriodicFamiliesRefreshTest, MutationRefreshRaceTest y MessagesTest, E-02/E-03 | ✅ |
+| T4408 | F2 | Integrar cotizaciones y sus pruebas de ViewModel | T4405, T4406 | dev-android | PeriodicFamiliesRefreshTest, MutationRefreshRaceTest y pruebas UI de cotizaciones, E-02/E-03 | ✅ |
+| T4409 | F2 | Integrar reservas y sus pruebas de ViewModel | T4405, T4406 | dev-android | PeriodicFamiliesRefreshTest y pruebas UI de reservas/calendario, E-02/E-03 | ✅ |
+| T4410 | F2 | Avisos/notificaciones: diferidos a 041/105 | Decisión P-04 | dev-android | No tocar pantalla inexistente ni lector de catálogo; fuera del alcance autorizado | ➖ Diferido expresamente |
+| T4411 | F2 | Verificar cobertura de integración de todas las listas/lecturas incluidas | T4418–T4427 | qa-movil | Inventario plan §6.1, integración y pruebas E-03 | ✅ |
+
+Desglose de integración por familia (cada fila es una unidad independiente; preparación en paralelo sobre contrato común de F1, validación al completar sus dependencias):
+
+| ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
+|---|---|---|---|---|---|---|
+| T4418 | F2 | Retorno y gesto de eventos, invitados y pendientes | T4405, T4406 | dev-android | EventRefreshTest, E-03 | ✅ |
+| T4419 | F2 | Retorno y gesto de finanzas no IA | T4405, T4406 | dev-android | FinanceRefreshTest, diff sin cambios de sugerencias IA, E-03/E-04 | ✅ |
+| T4420 | F2 | Retorno de cuenta y gesto de favoritos | T4405, T4406 | dev-android | AccountProfileViewModelTest y FavoritesTest, E-03 | ✅ |
+| T4421 | F2 | Retorno y gesto del catálogo/detalle de proveedores | T4405, T4406 | dev-android | ProviderRefreshViewModelTest, E-03 | ✅ |
+| T4422 | F2 | Retorno y gesto de agenda, inicio y perfil de proveedor | T4405, T4406 | dev-android | ProviderRefreshViewModelTest, E-03 | ✅ |
+| T4423 | F2 | Sondeo de solicitudes de proveedor y retorno de reseñas/estadísticas | T4405, T4406 | dev-android | OwnerRequests único sondeo; helper perfil no periódico, E-03 | ✅ |
+| T4424 | F2 | Retorno de inicio propietario y gesto de salones propios | T4405, T4406 | dev-android | OwnerHomeRefreshViewModelTest y OwnerVenuesViewModelTest, E-03 | ✅ |
+| T4425 | F2 | Retorno y gesto de herramientas, reseñas e informes de propietario | T4405, T4406 | dev-android | OwnerToolsTest y regresión existente, E-03 | ✅ |
+| T4426 | F2 | Retorno del detalle de salón sin cambiar catálogo | T4405 | dev-android | VenueDetailViewModelTest, E-03 | ✅ |
+| T4427 | F2 | Retorno de auxiliares en formularios de cotización/reserva | T4405 | dev-android | QuoteRequestViewModelTest y BookingConfirmViewModelTest, E-03 | ✅ |
 
 ## F3 · Verificación y entrega
 
 | ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
 |---|---|---|---|---|---|---|
-| T4412 | F3 | Verificar integración lifecycle/red y seguridad de sesión | T4407–T4411 | qa-movil | Robolectric + MockWebServer; logout, cuenta y cambio de recurso en misma cuenta; resultados tardíos no alteran datos ni indicador nuevos; totales en check | ⏳ |
-| T4413 | F3 | Medir mutación aplicable o justificar módulos no compatibles | T4412 | qa-movil | Pitest de JVM modificado; resultados reales o limitación explícita | ⏳ |
-| T4414 | F3 | Ejecutar gates completos y auditar diff excluido | T4413 | qa-movil | `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest` todos verdes; CA-09 | ⏳ |
-| T4415 | F3 | Registrar evidencia, decisiones y compatibilidad contractual en memoria | T4414 | arquitecto-movil | check actualizado; sin cambio de contrato, sin datos sensibles | ⏳ |
-| T4416 | F3 | Crear commits feat(044) citando T44xx y abrir PR hacia develop, avisar a responsables | T4415 | dev-android | PR con base develop y checks; no aprobar ni fusionar | ⏳ |
+| T4412 | F3 | Verificar integración lifecycle/red y seguridad de sesión | T4407–T4411 | qa-movil | Gates completos verdes; E-01–E-04 y totales en check | ✅ |
+| T4413 | F3 | Medir mutación aplicable o justificar módulos no compatibles | T4412 | qa-movil | App fuera del target JVM de Pitest; sin módulos puros modificados, justificado en E-04 | ✅ Justificación, no ejecución |
+| T4414 | F3 | Ejecutar gates completos y auditar diff excluido | T4413 | qa-movil | `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`: BUILD SUCCESSFUL 2m41s; E-01/E-04 | ✅ |
+| T4415 | F3 | Registrar evidencia, decisiones y compatibilidad contractual en memoria | T4414 | arquitecto-movil | check e informe E-01–E-04 actualizados; entrada en memoria | ✅ |
+| T4416 | F3 | Crear commits feat(044) citando T44xx y abrir PR hacia feat/mvp-tres-roles, avisar a responsables | T4415 | dev-android | PR con base feat/mvp-tres-roles y checks; no aprobar ni fusionar | ⏳ |
 | T4417 | F3 | Documentar entrega manual y humo pendientes, sin ejecutarlos | T4416 | qa-movil | Release fuera de alcance; humo requiere permiso específico; módulo no marcado Cerrado | ⏳ |
 
 ## Matriz de trazabilidad
@@ -64,3 +81,4 @@ Cada tarea es una unidad estimada de 30–120 minutos; si el inventario exige m�
 | RNF-04 | T4403, T4405, T4412 |
 | RNF-05, CA-09 | T4401, T4414–T4417 |
 | CA-10 | T4401, T4407–T4412 |
+| RF-01, RF-04, RF-06, RF-08, CA-01, CA-05, CA-06, CA-08, CA-10 | T4418–T4427 |

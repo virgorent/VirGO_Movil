@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `044-tiempo-real` |
 | Versión | 0.1.0 |
-| Estado | En revisión; sin implementación autorizada |
+| Estado | Aprobado por Cesar el 2026-12-02; implementación autorizada con avisos diferidos a 041/105 |
 | Fecha | 2026-12-02 |
 | Constitución | Global v1.0.0; móvil v1.1.1 vigente (v1.2.0 propuesta) |
 | Plan | [plan.md](plan.md) · Tareas: [task.md](task.md) · Verificación: [check.md](check.md) |
@@ -18,7 +18,7 @@ Los cambios hechos por otras personas deben aparecer sin abandonar y reabrir man
 | ID | Historia |
 |---|---|
 | HU-01 | Como usuario de cualquier rol, quiero ver datos actualizados al volver a la app para no actuar sobre información antigua. |
-| HU-02 | Como usuario, quiero ver mensajes, cotizaciones, reservas y avisos recientes mientras los consulto para seguir los cambios de otras personas. |
+| HU-02 | Como usuario, quiero ver mensajes, cotizaciones y reservas recientes mientras los consulto para seguir los cambios de otras personas. |
 | HU-03 | Como usuario, quiero actualizar una lista mediante un gesto o una acción accesible para comprobar los últimos datos. |
 | HT-01 | Como mantenedor, quiero sustituir el origen de los avisos de actualización sin rehacer las pantallas. |
 
@@ -27,7 +27,7 @@ Los cambios hechos por otras personas deben aparecer sin abandonar y reabrir man
 | ID | Requerimiento |
 |---|---|
 | RF-01 | Al entrar o volver a una pantalla visible con lecturas de servidor, solicitar una actualización conservando su cuenta, rol, identificador y filtros activos. Las exclusiones de §7 prevalecen. |
-| RF-02 | En chat/mensajes, cotizaciones, reservas y notificaciones/avisos, solicitar una actualización cada 10 segundos de visibilidad continuada, además de la actualización inicial. |
+| RF-02 | En chat/mensajes, cotizaciones y reservas, solicitar una actualización cada 10 segundos de visibilidad continuada, además de la actualización inicial. Avisos se difiere hasta su pantalla en 041/105. |
 | RF-03 | Detener la actualización periódica al ocultar la pantalla, navegar fuera o enviar la app a segundo plano; al volver, actualizar una vez y reiniciar el intervalo, sin recuperar ticks atrasados. |
 | RF-04 | Todas las listas de servidor incluidas permiten deslizar para actualizar y una alternativa accesible. Funciona también sobre listas vacías y con error. |
 | RF-05 | Una misma lectura lógica no tiene solicitudes simultáneas. Los disparos de entrada, retorno, temporizador y gesto se unifican; los recibidos durante una lectura se descartan, sin cola de refrescos. |
@@ -59,7 +59,7 @@ Los cambios hechos por otras personas deben aparecer sin abandonar y reabrir man
 | CA-07 | Dado un emisor de eventos falso en lugar del periódico, cuando emite una señal, entonces se actualiza por el mismo contrato sin cambiar la pantalla. |
 | CA-08 | Dada una lectura en curso, cuando se cierra sesión, cambia de cuenta o cambia el recurso consultado dentro de la misma cuenta, entonces se cancela el trabajo anterior y su respuesta tardía no modifica datos ni indicador de carga de la nueva identidad/clave. |
 | CA-09 | Dado el diff del módulo, cuando se revisa, entonces no modifica archivos excluidos, contratos remotos, workflows, secretos ni configuración de release. |
-| CA-10 | Dada la matriz de pantallas aprobada, cuando se verifica la entrega, entonces todas las entradas incluidas tienen evidencia de retorno y, si son listas, actualización manual; las cuatro familias tienen pruebas periódicas por ViewModel real. |
+| CA-10 | Dada la matriz de pantallas aprobada, cuando se verifica la entrega, entonces todas las entradas incluidas tienen evidencia de retorno y, si son listas, actualización manual; las tres familias tienen pruebas periódicas por ViewModel real. |
 
 ## 6. Seguridad y privacidad
 
@@ -75,6 +75,7 @@ No hay campos de entrada nuevos ni cambios a sus límites.
 ## 7. Fuera de alcance
 
 - WebSockets, SSE, servicios persistentes, push/FCM (spec 105), cambios del backend o nuevos endpoints.
+- Avisos/notificaciones: diferidos por Cesar el 2026-12-02 hasta que exista su pantalla, que se realizará con 041/105. No añadir pantalla ni sondear el contador del catálogo.
 - Crear pantallas de negocio faltantes, rediseñar, paginar o alterar sus mutaciones.
 - Catálogo y búsqueda de salones, incluidos `BetaCatalogScreen`, `VenuesApi`, `VenueDtos` y sus controladores: no adaptar su carga ni su gesto en este módulo sin coordinación posterior.
 - IA (`ui/studio`, `ui/assistant`, `AiDtos`, `ContractCall.kt`).
@@ -91,14 +92,16 @@ No hay campos de entrada nuevos ni cambios a sus límites.
 
 **Dependencias**
 
-- Base solicitada: `origin/develop` = `5544faf`, verificada el 2026-12-02. No contiene los ViewModels de chat, cotizaciones, reservas y avisos del MVP; el workspace actual es local y no debe convertirse en una API ficticia.
-- Art. II.2: la gobernanza de esta base aún registra `000` sin cierre. Se puede especificar; implementar requiere evidencia del cierre de `000`, entrega de URL y JSON probado de los endpoints consumidos y aprobación del módulo. Una aprobación ordinaria de `044` no dispensa ese artículo.
-- Entrega de pantallas y contratos reales en `develop` por sus responsables; no traer otras ramas por cuenta propia.
+- Base corregida por Cesar el 2026-12-02: `origin/feat/mvp-tres-roles` = `45b73a1`. Worktree propio y rama `feat/044-tiempo-real`; PR hacia `feat/mvp-tres-roles`, no develop ni main.
+- Excepción explícita del responsable, Cesar, el 2026-12-02: autoriza ejecutar `044` con `000` en 38/40; T014 (TalkBack manual) y T036 (cierre documental) siguen pendientes. Se registra en memoria sin modificar la constitución ni declarar cerrado `000`. La autorización se limita a este módulo.
+- No se integran endpoints nuevos. Reutilizar repositorios y pruebas del MVP como contrato; distinguir evidencia simulada de verificación contra producción.
+- El inventario confirma chat, cotizaciones y reservas conectados. Avisos tiene API/repositorio/pruebas, pero no pantalla remota: queda fuera por decisión de Cesar, sin bloquear el resto.
 
 **Preguntas abiertas**
 
 | # | Pregunta | Responsable |
 |---|---|---|
-| P-01 | ¿Cuándo se integran las pantallas del MVP en `develop` y se entrega evidencia del cierre de `000` y de los contratos probados? Hasta entonces la implementación queda bloqueada. | Karasu / Cesar |
-| P-02 | ¿Se aprueba excluir catálogo/búsqueda e IA también del retorno y gesto genéricos, para respetar el NO TOCAR? | Cesar |
-| P-03 | ¿Se aprueba la matriz final de pantallas tras recibir el MVP, sin ampliar este alcance? | Cesar / arquitecto-movil |
+| P-01 | Resuelta: usar base/destino `feat/mvp-tres-roles`, excepción expresa de `000` y contratos existentes; autorización de Cesar del 2026-12-02. | Cesar |
+| P-02 | Resuelta: catálogo, búsqueda e IA quedan excluidos, confirmado por Cesar el 2026-12-02. | Cesar |
+| P-03 | Resuelta: inventario completado y autorización final recibida tras resolver P-04, el 2026-12-02. | Cesar / arquitecto-movil |
+| P-04 | Resuelta: diferir avisos a 041/105, implementar el resto de 044 sin pantalla nueva, decisión expresa de Cesar el 2026-12-02. | Cesar |

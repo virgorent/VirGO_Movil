@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.quotes.eventTypeLabel
 import mx.virgo.core.designsystem.components.EmptyState
@@ -91,21 +90,24 @@ fun ClientEvents(
                 BackHandler(onBack = back)
                 tasks(detail.eventId, back)
             }
-            detail != null -> {
-                BackHandler(onBack = viewModel::closeDetail)
-                EventDetailStep(detail, viewModel) { step = it }
-            }
             else ->
-                EventsListContent(
-                    state,
-                    onOpen = {
-                        viewModel.open(it)
-                        step = openStep
-                    },
-                    onCreate = { step = EventStep.CREATE },
-                    onRetry = viewModel::refresh,
-                    shortcuts = shortcuts,
-                )
+                RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+                    if (detail != null) {
+                        BackHandler(onBack = viewModel::closeDetail)
+                        EventDetailStep(detail, viewModel) { step = it }
+                    } else {
+                        EventsListContent(
+                            state,
+                            onOpen = {
+                                viewModel.open(it)
+                                step = openStep
+                            },
+                            onCreate = { step = EventStep.CREATE },
+                            onRetry = viewModel::refresh,
+                            shortcuts = shortcuts,
+                        )
+                    }
+                }
         }
     }
 }
@@ -141,7 +143,6 @@ private fun EventDetailStep(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EventsListContent(
     state: EventsUiState,
@@ -150,35 +151,34 @@ internal fun EventsListContent(
     onRetry: () -> Unit,
     shortcuts: List<EventShortcut> = emptyList(),
 ) {
-    PullToRefreshBox(isRefreshing = state.loading && state.events.isNotEmpty(), onRefresh = onRetry) {
-        VirGoPageBody {
-            when {
-                state.loading && state.events.isEmpty() ->
-                    LoadingState(
-                        message = stringResource(R.string.events_loading),
-                    )
-                state.failed ->
-                    ErrorBanner(
-                        message = stringResource(R.string.events_error),
-                        actionLabel = stringResource(R.string.events_retry),
-                        onAction = onRetry,
-                    )
-                state.events.isEmpty() ->
-                    VirGoCard {
-                        EmptyState(
-                            title = stringResource(R.string.events_empty),
-                            text = stringResource(R.string.events_empty_hint),
-                            iconVector = Icons.Outlined.Celebration,
-                            action = { VirGoButton(onClick = onCreate, text = stringResource(R.string.events_create)) },
-                        )
-                    }
-                else -> {
-                    EventList(state.events, onOpen)
-                    VirGoButton(onClick = onCreate, text = stringResource(R.string.events_create))
-                }
-            }
-            if (!state.failed && !(state.loading && state.events.isEmpty())) EventShortcuts(shortcuts)
+    VirGoPageBody {
+        if (state.failed) {
+            ErrorBanner(
+                message = stringResource(R.string.events_error),
+                actionLabel = stringResource(R.string.events_retry),
+                onAction = onRetry,
+            )
         }
+        when {
+            state.loading && state.events.isEmpty() ->
+                LoadingState(
+                    message = stringResource(R.string.events_loading),
+                )
+            state.events.isNotEmpty() -> {
+                EventList(state.events, onOpen)
+                VirGoButton(onClick = onCreate, text = stringResource(R.string.events_create))
+            }
+            !state.failed ->
+                VirGoCard {
+                    EmptyState(
+                        title = stringResource(R.string.events_empty),
+                        text = stringResource(R.string.events_empty_hint),
+                        iconVector = Icons.Outlined.Celebration,
+                        action = { VirGoButton(onClick = onCreate, text = stringResource(R.string.events_create)) },
+                    )
+                }
+        }
+        if (!state.failed && !(state.loading && state.events.isEmpty())) EventShortcuts(shortcuts)
     }
 }
 

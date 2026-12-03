@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.SessionRole
@@ -41,6 +42,7 @@ class AccountProfileViewModel
         private val deleteAccount: DeleteAccountUseCase,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
         private val mutableState =
             MutableStateFlow(
                 AccountProfileUiState(
@@ -55,7 +57,9 @@ class AccountProfileViewModel
             load()
         }
 
-        fun retry() = load()
+        fun refresh() = load()
+
+        fun retry() = refresh()
 
         /** `021` RF-02: abre la confirmación; no envía nada todavía. */
         fun requestDelete() {
@@ -89,9 +93,11 @@ class AccountProfileViewModel
         }
 
         private fun load() {
-            mutableState.value = mutableState.value.copy(loading = true, outdated = false)
-            viewModelScope.launch {
-                when (val result = getProfile()) {
+            refreshController.launch {
+                mutableState.value = mutableState.value.copy(outdated = false)
+                val result = getProfile()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> accept(result.value)
                     is AppResult.Failure -> reject(result.error)
                 }
@@ -112,7 +118,7 @@ class AccountProfileViewModel
             when (error) {
                 AppError.Unauthorized -> session.invalidate(SessionEndReason.REVOKED)
                 AppError.NotFound -> session.invalidate(SessionEndReason.ACCOUNT_UNAVAILABLE)
-                else -> mutableState.value = mutableState.value.copy(loading = false, profile = null, outdated = true)
+                else -> mutableState.value = mutableState.value.copy(loading = false, outdated = true)
             }
         }
     }

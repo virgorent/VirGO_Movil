@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
@@ -37,14 +38,16 @@ fun ClientBookings(
 ) {
     val state by viewModel.state.collectAsState()
     if (state.receipt != null) BackHandler(onBack = viewModel::closeReceipt)
-    BookingsContent(
-        state,
-        onOpen = viewModel::open,
-        onRetry = viewModel::refresh,
-        onRetryReceipt = viewModel::open,
-        folioActions = FolioSearchActions(onChange = viewModel::onFolioChange, onSearch = viewModel::searchFolio),
-        reviewSlot = reviewSlot,
-    )
+    RefreshableContent(viewModel.refreshController, periodic = true, onRefresh = viewModel::refresh) {
+        BookingsContent(
+            state,
+            onOpen = viewModel::open,
+            onRetry = viewModel::refresh,
+            onRetryReceipt = viewModel::open,
+            folioActions = FolioSearchActions(onChange = viewModel::onFolioChange, onSearch = viewModel::searchFolio),
+            reviewSlot = reviewSlot,
+        )
+    }
 }
 
 @Composable
@@ -62,6 +65,13 @@ internal fun BookingsContent(
         if (receipt == null && !(state.loading && state.bookings.isEmpty())) {
             FolioSearch(state, folioActions)
         }
+        if (receipt == null && state.failed && state.bookings.isNotEmpty()) {
+            ErrorBanner(
+                message = stringResource(R.string.bookings_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = onRetry,
+            )
+        }
         when {
             receipt != null ->
                 ReceiptFromList(
@@ -72,7 +82,7 @@ internal fun BookingsContent(
                 LoadingState(
                     message = stringResource(R.string.bookings_loading),
                 )
-            state.failed ->
+            state.failed && state.bookings.isEmpty() ->
                 ErrorBanner(
                     message = stringResource(R.string.bookings_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -96,6 +106,13 @@ private fun ReceiptFromList(
     reviewSlot: @Composable (Booking) -> Unit,
 ) {
     val booking = receipt.booking
+    if (receipt.failed && booking != null) {
+        ErrorBanner(
+            message = stringResource(R.string.bookings_receipt_error),
+            actionLabel = stringResource(R.string.booking_retry),
+            onAction = { onRetry(receipt.bookingId) },
+        )
+    }
     when {
         booking != null -> {
             BookingReceiptBody(booking, onMyBookings = null, onCatalog = null)

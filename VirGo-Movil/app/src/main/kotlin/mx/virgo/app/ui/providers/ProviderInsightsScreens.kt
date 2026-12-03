@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +30,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshController
+import mx.virgo.app.refresh.RefreshLifecycleEffect
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.ui.ownerrequests.AnswerForm
 import mx.virgo.app.ui.ownerrequests.OwnerRequests
@@ -67,6 +70,7 @@ data class ProviderInsightsUiState(
     val stats: List<ProviderMonthStats> = emptyList(),
     val statsLoad: Load = Load.LOADING,
     val months: Int = THREE_MONTHS,
+    val refreshFailed: Boolean = false,
 )
 
 const val THREE_MONTHS = 3
@@ -83,6 +87,7 @@ class ProviderInsightsViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderInsightsUiState())
         val state: StateFlow<ProviderInsightsUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         /** Reloj inyectable en pruebas. */
         internal var today: () -> LocalDate = { LocalDate.now() }
@@ -93,16 +98,26 @@ class ProviderInsightsViewModel
         }
 
         fun refresh() {
-            ui.value = ProviderInsightsUiState(months = ui.value.months)
-            viewModelScope.launch {
+            refreshController.launch {
+                ui.value = ui.value.copy(refreshFailed = false)
                 loadProfile()
-                when (val result = quotes.list()) {
+                refreshController.ensureCurrent()
+                val result = quotes.list()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> {
                         allQuotes = result.value
                         ui.value = ui.value.copy(statsLoad = Load.READY, stats = stats(ui.value.months))
                     }
                     is AppResult.Failure ->
-                        session.loadFor(result.error)?.let { ui.value = ui.value.copy(statsLoad = it) }
+                        session.loadFor(result.error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value =
+                                ui.value.copy(
+                                    statsLoad = if (ui.value.statsLoad == Load.READY) Load.READY else it,
+                                    refreshFailed = true,
+                                )
+                        }
                 }
             }
         }
@@ -112,9 +127,19 @@ class ProviderInsightsViewModel
         }
 
         private suspend fun loadProfile() {
-            when (val mine = providers.mine()) {
+            val mine = providers.mine()
+            refreshController.ensureCurrent()
+            when (mine) {
                 is AppResult.Failure ->
-                    session.loadFor(mine.error)?.let { ui.value = ui.value.copy(load = it, reviewsLoad = it) }
+                    session.loadFor(mine.error)?.let {
+                        refreshController.ensureCurrent()
+                        ui.value =
+                            ui.value.copy(
+                                load = if (ui.value.load == Load.READY) Load.READY else it,
+                                reviewsLoad = if (ui.value.reviewsLoad == Load.READY) Load.READY else it,
+                                refreshFailed = true,
+                            )
+                    }
                 is AppResult.Success -> {
                     val provider = mine.value
                     ui.value = ui.value.copy(load = Load.READY, packages = provider?.packages.orEmpty())
@@ -130,10 +155,19 @@ class ProviderInsightsViewModel
         }
 
         private suspend fun loadReviews(providerId: String) {
-            when (val reviews = providers.reviews(providerId)) {
+            val reviews = providers.reviews(providerId)
+            refreshController.ensureCurrent()
+            when (reviews) {
                 is AppResult.Success -> ui.value = ui.value.copy(reviewsLoad = Load.READY, reviews = reviews.value)
                 is AppResult.Failure ->
-                    session.loadFor(reviews.error)?.let { ui.value = ui.value.copy(reviewsLoad = it) }
+                    session.loadFor(reviews.error)?.let {
+                        refreshController.ensureCurrent()
+                        ui.value =
+                            ui.value.copy(
+                                reviewsLoad = if (ui.value.reviewsLoad == Load.READY) Load.READY else it,
+                                refreshFailed = true,
+                            )
+                    }
             }
         }
 
@@ -142,9 +176,11 @@ class ProviderInsightsViewModel
 
 /** Solicitudes del proveedor (`028`): las del propietario (`024`) más los conceptos de sus paquetes. */
 @Composable
-fun ProviderRequests(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
+fun ProviderRequests(viewModel: ProviderProfileViewModel = hiltViewModel(key = "provider-request-packages")) {
     val state by viewModel.state.collectAsState()
-    OwnerRequests(answerHelper = { form, onForm -> ConceptsCard(state.packages, form, onForm) })
+    // Only refresh the helper's packages on return. OwnerRequests owns quotes, polling and pull.
+    RefreshLifecycleEffect(viewModel.refreshController, onRefresh = viewModel::refresh)
+    OwnerRequests(answerHelper = { form, onForm -> ConceptsCard(state.provider?.packages.orEmpty(), form, onForm) })
 }
 
 /** Conceptos precargados con los paquetes; «Usar este total» llena el total y el desglose (`028` RF-02, RF-03). */
@@ -154,16 +190,29 @@ internal fun ConceptsCard(
     form: AnswerForm,
     onForm: (AnswerForm) -> Unit,
 ) {
-    var concepts by remember(packages) { mutableStateOf(QuoteConcepts.fromPackages(packages)) }
+    var concepts by remember { mutableStateOf(QuoteConcepts.fromPackages(packages)) }
+    var edited by remember { mutableStateOf(false) }
+    LaunchedEffect(packages) {
+        if (!edited) concepts = QuoteConcepts.fromPackages(packages)
+    }
     VirGoSection(title = stringResource(R.string.provider_concepts)) {
         concepts.forEachIndexed { index, concept ->
             ConceptRow(
                 concept,
-                onChange = { changed -> concepts = concepts.mapIndexed { i, old -> if (i == index) changed else old } },
-                onRemove = { concepts = concepts.filterIndexed { i, _ -> i != index } },
+                onChange = { changed ->
+                    edited = true
+                    concepts = concepts.mapIndexed { i, old -> if (i == index) changed else old }
+                },
+                onRemove = {
+                    edited = true
+                    concepts = concepts.filterIndexed { i, _ -> i != index }
+                },
             )
         }
-        TextButton(onClick = { concepts = concepts + QuoteConcept() }) {
+        TextButton(onClick = {
+            edited = true
+            concepts = concepts + QuoteConcept()
+        }) {
             Text(stringResource(R.string.provider_concept_add))
         }
         val total = QuoteConcepts.total(concepts)
@@ -225,17 +274,20 @@ private fun SmallNumber(
 @Composable
 fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    VirGoPageBody {
-        when (state.reviewsLoad) {
-            Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.provider_reviews_unavailable)
-            Load.FAILED ->
-                ErrorBanner(
-                    stringResource(R.string.providers_error),
-                    actionLabel = stringResource(R.string.booking_retry),
-                    onAction = viewModel::refresh,
-                )
-            Load.READY -> ReviewsSection(state.reviews)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        VirGoPageBody {
+            if (state.refreshFailed && state.reviewsLoad == Load.READY) RefreshFailure(viewModel::refresh)
+            when (state.reviewsLoad) {
+                Load.LOADING -> LoadingState()
+                Load.UNAVAILABLE -> ComingSoon(R.string.provider_reviews_unavailable)
+                Load.FAILED ->
+                    ErrorBanner(
+                        stringResource(R.string.providers_error),
+                        actionLabel = stringResource(R.string.booking_retry),
+                        onAction = viewModel::refresh,
+                    )
+                Load.READY -> ReviewsSection(state.reviews)
+            }
         }
     }
 }
@@ -243,7 +295,9 @@ fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
 @Composable
 fun ProviderStats(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    ProviderStatsContent(state, viewModel::selectMonths, viewModel::refresh)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        ProviderStatsContent(state, viewModel::selectMonths, viewModel::refresh)
+    }
 }
 
 @Composable
@@ -253,6 +307,7 @@ internal fun ProviderStatsContent(
     onRetry: () -> Unit,
 ) {
     VirGoPageBody {
+        if (state.refreshFailed && state.statsLoad == Load.READY) RefreshFailure(onRetry)
         when (state.statsLoad) {
             Load.LOADING -> LoadingState()
             Load.UNAVAILABLE -> ComingSoon(R.string.provider_stats_unavailable)

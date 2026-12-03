@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.RequestQuote
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.quotes.QuoteStatusBadge
 import mx.virgo.core.designsystem.components.EmptyState
@@ -44,21 +43,22 @@ fun OwnerRequests(
 ) {
     val state by viewModel.state.collectAsState()
     if (state.detail != null) BackHandler(onBack = viewModel::closeDetail)
-    OwnerRequestsContent(
-        state,
-        OwnerRequestsActions(
-            onTab = viewModel::selectTab,
-            onOpen = { viewModel.open(it) },
-            onRetry = viewModel::refresh,
-            onRetryDetail = { viewModel.open(it) },
-            onForm = viewModel::updateForm,
-            onSend = viewModel::send,
-        ),
-        answerHelper,
-    )
+    RefreshableContent(viewModel.refreshController, periodic = true, onRefresh = viewModel::refresh) {
+        OwnerRequestsContent(
+            state,
+            OwnerRequestsActions(
+                onTab = viewModel::selectTab,
+                onOpen = { viewModel.open(it) },
+                onRetry = viewModel::refresh,
+                onRetryDetail = { viewModel.open(it) },
+                onForm = viewModel::updateForm,
+                onSend = viewModel::send,
+            ),
+            answerHelper,
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun OwnerRequestsContent(
     state: OwnerRequestsUiState,
@@ -70,28 +70,28 @@ internal fun OwnerRequestsContent(
         VirGoPageBody { RequestDetail(detail, actions, answerHelper) }
         return
     }
-    PullToRefreshBox(isRefreshing = state.loading && state.quotes.isNotEmpty(), onRefresh = actions.onRetry) {
-        VirGoPageBody {
-            Tabs(state.tab, actions.onTab)
-            when {
-                state.loading && state.quotes.isEmpty() ->
-                    LoadingState(message = stringResource(R.string.requests_loading))
-                state.failed ->
-                    ErrorBanner(
-                        message = stringResource(R.string.requests_error),
-                        actionLabel = stringResource(R.string.requests_retry),
-                        onAction = actions.onRetry,
+    VirGoPageBody {
+        Tabs(state.tab, actions.onTab)
+        if (state.failed) {
+            ErrorBanner(
+                message = stringResource(R.string.requests_error),
+                actionLabel = stringResource(R.string.requests_retry),
+                onAction = actions.onRetry,
+            )
+        }
+        when {
+            state.loading && state.quotes.isEmpty() ->
+                LoadingState(message = stringResource(R.string.requests_loading))
+            state.failed && state.quotes.isEmpty() -> Unit
+            state.visible.isEmpty() ->
+                VirGoCard {
+                    EmptyState(
+                        title = stringResource(emptyTitle(state.tab)),
+                        text = stringResource(R.string.requests_empty_hint),
+                        iconVector = Icons.Outlined.Inbox,
                     )
-                state.visible.isEmpty() ->
-                    VirGoCard {
-                        EmptyState(
-                            title = stringResource(emptyTitle(state.tab)),
-                            text = stringResource(R.string.requests_empty_hint),
-                            iconVector = Icons.Outlined.Inbox,
-                        )
-                    }
-                else -> RequestList(state.visible, actions.onOpen)
-            }
+                }
+            else -> RequestList(state.visible, actions.onOpen)
         }
     }
 }
@@ -154,6 +154,13 @@ private fun RequestDetail(
     answerHelper: (@Composable (AnswerForm, (AnswerForm) -> Unit) -> Unit)?,
 ) {
     val quote = detail.quote
+    if (detail.failed && quote != null) {
+        ErrorBanner(
+            message = stringResource(R.string.requests_detail_error),
+            actionLabel = stringResource(R.string.requests_retry),
+            onAction = { actions.onRetryDetail(detail.quoteId) },
+        )
+    }
     when {
         quote != null -> AnswerSection(quote, detail, actions, answerHelper)
         detail.failed ->

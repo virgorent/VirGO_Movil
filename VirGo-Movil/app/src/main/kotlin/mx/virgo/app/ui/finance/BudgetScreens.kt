@@ -30,8 +30,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.studio.AiLabel
 import mx.virgo.app.ui.venuedetail.formatMxn
+import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
@@ -53,7 +55,9 @@ fun ClientBudget(
     viewModel: BudgetViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    BudgetContent(state, links, onRetry = viewModel::refresh)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        BudgetContent(state, links, onRetry = viewModel::refresh)
+    }
 }
 
 @Composable
@@ -63,7 +67,20 @@ internal fun BudgetContent(
     onRetry: () -> Unit,
 ) {
     VirGoPageBody {
-        FinanceGate(state.loading, state.failed, state.finance, links.onEvent, onRetry) { finance ->
+        if (state.failed && state.finance != null) {
+            ErrorBanner(
+                stringResource(R.string.finance_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = onRetry,
+            )
+        }
+        FinanceGate(
+            state.loading,
+            state.failed && state.finance == null,
+            state.finance,
+            links.onEvent,
+            onRetry,
+        ) { finance ->
             BudgetSummary(finance)
             PlanSection(finance)
             VirGoRow(

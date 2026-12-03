@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -50,6 +50,7 @@ class QuotesViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(QuotesUiState())
         val state: StateFlow<QuotesUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         init {
             refresh()
@@ -57,13 +58,21 @@ class QuotesViewModel
 
         /** También lo usa «tirar para actualizar» (008 RF-09). */
         fun refresh() {
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = getQuotes()) {
+            val detail = mutableState.value.detail
+            if (detail != null) {
+                loadDetail(detail.quoteId)
+                return
+            }
+            refreshController.launch("inbox") {
+                mutableState.value = mutableState.value.copy(failed = false)
+                val result = getQuotes()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value = mutableState.value.copy(loading = false, quotes = result.value)
                     is AppResult.Failure ->
                         if (!endsSession(result.error)) {
+                            refreshController.ensureCurrent()
                             mutableState.value = mutableState.value.copy(loading = false, failed = true)
                         }
                 }
@@ -71,14 +80,26 @@ class QuotesViewModel
         }
 
         fun open(quoteId: String) {
-            mutableState.value = mutableState.value.copy(detail = QuoteDetailState(quoteId))
-            viewModelScope.launch {
+            if (mutableState.value.detail?.quoteId != quoteId) {
+                mutableState.value = mutableState.value.copy(detail = QuoteDetailState(quoteId))
+            }
+            loadDetail(quoteId)
+        }
+
+        private fun loadDetail(quoteId: String) {
+            refreshController.launch(quoteId) {
                 val result = getQuote(quoteId)
+                refreshController.ensureCurrent()
                 if (result is AppResult.Failure && endsSession(result.error)) return@launch
+                refreshController.ensureCurrent()
                 val detail =
                     when (result) {
                         is AppResult.Success -> QuoteDetailState(quoteId, loading = false, quote = result.value)
-                        is AppResult.Failure -> QuoteDetailState(quoteId, loading = false, failed = true)
+                        is AppResult.Failure ->
+                            (mutableState.value.detail ?: QuoteDetailState(quoteId)).copy(
+                                loading = false,
+                                failed = true,
+                            )
                     }
                 if (mutableState.value.detail?.quoteId == quoteId) {
                     mutableState.value = mutableState.value.copy(detail = detail)
@@ -88,6 +109,7 @@ class QuotesViewModel
 
         fun closeDetail() {
             mutableState.value = mutableState.value.copy(detail = null)
+            refresh()
         }
 
         private suspend fun endsSession(error: AppError): Boolean {

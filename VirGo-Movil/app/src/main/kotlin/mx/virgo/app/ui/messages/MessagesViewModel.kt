@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.SessionRole
 import mx.virgo.app.session.endsSession
@@ -74,28 +75,78 @@ class MessagesViewModel
                 ),
             )
         val state: StateFlow<MessagesUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var readVersion = 0
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(status = InboxStatus.LOADING)
-            viewModelScope.launch {
-                ui.value =
-                    when (val result = repository.list()) {
-                        is AppResult.Success -> ui.value.copy(status = InboxStatus.READY, conversations = result.value)
-                        is AppResult.Failure -> ui.value.copy(status = inboxProblem(result.error) ?: return@launch)
+            val current = ui.value
+            when {
+                current.thread != null -> loadThread(current.thread.conversation)
+                current.composing != null ->
+                    refreshController.launch("compose" to readVersion) {
+                        val result = getQuotes()
+                        refreshController.ensureCurrent()
+                        if (result is AppResult.Failure && session.endsSession(result.error)) return@launch
+                        refreshController.ensureCurrent()
+                        if (result !is AppResult.Success) return@launch
+                        val venues =
+                            result.value
+                                .mapNotNull { quote -> quote.venueId?.let { it to quote.venueName } }
+                                .distinctBy { it.first }
+                        ui.value = ui.value.copy(composing = ui.value.composing?.copy(venues = venues))
+                    }
+                else ->
+                    refreshController.launch("inbox" to readVersion) {
+                        val result = repository.list()
+                        refreshController.ensureCurrent()
+                        when (result) {
+                            is AppResult.Success ->
+                                ui.value = ui.value.copy(status = InboxStatus.READY, conversations = result.value)
+                            is AppResult.Failure -> {
+                                if (session.endsSession(result.error)) return@launch
+                                refreshController.ensureCurrent()
+                                val problem =
+                                    if (result.error ==
+                                        AppError.NotFound
+                                    ) {
+                                        InboxStatus.UNAVAILABLE
+                                    } else {
+                                        InboxStatus.FAILED
+                                    }
+                                ui.value = ui.value.copy(status = problem)
+                            }
+                        }
                     }
             }
         }
 
         fun open(conversation: Conversation) {
-            ui.value =
-                ui.value.copy(thread = ThreadState(conversation), composing = null, input = "", sendFailed = false)
-            viewModelScope.launch {
+            if (ui.value.thread
+                    ?.conversation
+                    ?.id != conversation.id
+            ) {
+                ui.value =
+                    ui.value.copy(
+                        thread = ThreadState(conversation),
+                        composing = null,
+                        input = "",
+                        sendFailed = false,
+                        sending = false,
+                    )
+            }
+            loadThread(conversation)
+        }
+
+        private fun loadThread(conversation: Conversation) {
+            refreshController.launch(conversation.id to readVersion) {
+                val result = repository.messages(conversation.id)
+                refreshController.ensureCurrent()
                 val loaded =
-                    when (val result = repository.messages(conversation.id)) {
+                    when (result) {
                         is AppResult.Success -> ThreadState(conversation, result.value, loading = false)
                         is AppResult.Failure ->
                             if (session.endsSession(
@@ -104,7 +155,8 @@ class MessagesViewModel
                             ) {
                                 return@launch
                             } else {
-                                ThreadState(conversation, loading = false, failed = true)
+                                refreshController.ensureCurrent()
+                                (ui.value.thread ?: ThreadState(conversation)).copy(loading = false, failed = true)
                             }
                     }
                 if (ui.value.thread
@@ -118,7 +170,7 @@ class MessagesViewModel
 
         /** Cierra la conversación o el nuevo mensaje y vuelve a la bandeja. */
         fun close() {
-            ui.value = ui.value.copy(thread = null, composing = null, input = "", sendFailed = false)
+            ui.value = ui.value.copy(thread = null, composing = null, input = "", sendFailed = false, sending = false)
             refresh()
         }
 
@@ -128,16 +180,8 @@ class MessagesViewModel
                 ui.value = ui.value.copy(composing = current.copy(venueId = venueId))
                 return
             }
-            ui.value = ui.value.copy(composing = NewConversation(), thread = null, input = "")
-            viewModelScope.launch {
-                val venues =
-                    (getQuotes() as? AppResult.Success)
-                        ?.value
-                        ?.mapNotNull { quote -> quote.venueId?.let { it to quote.venueName } }
-                        ?.distinctBy { it.first }
-                        .orEmpty()
-                ui.value = ui.value.copy(composing = ui.value.composing?.copy(venues = venues))
-            }
+            ui.value = ui.value.copy(composing = NewConversation(), thread = null, input = "", sending = false)
+            refresh()
         }
 
         fun changeInput(text: String) {
@@ -151,27 +195,42 @@ class MessagesViewModel
             ui.value = current.copy(sending = true, sendFailed = false)
             viewModelScope.launch {
                 val thread = current.thread
-                if (thread != null) deliver(thread, text) else start(requireNotNull(current.composing?.venueId), text)
+                if (thread != null) {
+                    deliver(thread, text, current.input)
+                } else {
+                    start(requireNotNull(current.composing?.venueId), text)
+                }
             }
         }
 
         private suspend fun deliver(
             thread: ThreadState,
             text: String,
+            originalInput: String,
         ) {
             when (val result = repository.send(thread.conversation.id, text)) {
-                is AppResult.Success ->
+                is AppResult.Success -> {
+                    val current = ui.value
+                    val active = current.thread?.takeIf { it.conversation.id == thread.conversation.id } ?: return
+                    readVersion++
                     ui.value =
-                        ui.value.copy(
+                        current.copy(
                             sending = false,
-                            input = "",
+                            input = current.input.takeUnless { it == originalInput }.orEmpty(),
                             thread =
-                                thread.copy(
-                                    messages =
-                                        thread.messages + result.value,
+                                active.copy(
+                                    messages = (active.messages + result.value).distinctBy { it.id },
                                 ),
                         )
-                is AppResult.Failure -> sendFailed(result.error)
+                    refresh()
+                }
+                is AppResult.Failure ->
+                    if (ui.value.thread
+                            ?.conversation
+                            ?.id == thread.conversation.id
+                    ) {
+                        sendFailed(result.error)
+                    }
             }
         }
 
@@ -192,11 +251,4 @@ class MessagesViewModel
             if (session.endsSession(error)) return
             ui.value = ui.value.copy(sending = false, sendFailed = true)
         }
-
-        private suspend fun inboxProblem(error: AppError): InboxStatus? =
-            when {
-                session.endsSession(error) -> null
-                error == AppError.NotFound -> InboxStatus.UNAVAILABLE
-                else -> InboxStatus.FAILED
-            }
     }

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
@@ -60,22 +61,24 @@ fun OwnerCalendar(
     viewModel: OwnerCalendarViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    OwnerCalendarContent(
-        state,
-        OwnerCalendarActions(
-            onRetry = viewModel::refresh,
-            onVenue = viewModel::selectVenue,
-            onMonth = viewModel::changeMonth,
-            onDay = viewModel::selectDay,
-            onOpenBlock = viewModel::openBlock,
-            onBlockForm = viewModel::updateBlock,
-            onCancelBlock = { viewModel.updateBlock(null) },
-            onConfirmBlock = viewModel::confirmBlock,
-            onUnblock = viewModel::unblock,
-            onVenues = onVenues,
-        ),
-        today = viewModel.today(),
-    )
+    RefreshableContent(viewModel.refreshController, periodic = true, onRefresh = viewModel::refresh) {
+        OwnerCalendarContent(
+            state,
+            OwnerCalendarActions(
+                onRetry = viewModel::refresh,
+                onVenue = viewModel::selectVenue,
+                onMonth = viewModel::changeMonth,
+                onDay = viewModel::selectDay,
+                onOpenBlock = viewModel::openBlock,
+                onBlockForm = viewModel::updateBlock,
+                onCancelBlock = { viewModel.updateBlock(null) },
+                onConfirmBlock = viewModel::confirmBlock,
+                onUnblock = viewModel::unblock,
+                onVenues = onVenues,
+            ),
+            today = viewModel.today(),
+        )
+    }
 }
 
 @Composable
@@ -85,12 +88,19 @@ internal fun OwnerCalendarContent(
     today: java.time.LocalDate,
 ) {
     VirGoPageBody {
+        if (state.failed && state.venues.isNotEmpty()) {
+            ErrorBanner(
+                message = stringResource(R.string.owner_calendar_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = actions.onRetry,
+            )
+        }
         when {
             state.loading && state.venues.isEmpty() ->
                 LoadingState(
                     message = stringResource(R.string.owner_calendar_loading),
                 )
-            state.failed ->
+            state.failed && state.venues.isEmpty() ->
                 ErrorBanner(
                     message = stringResource(R.string.owner_calendar_error),
                     actionLabel = stringResource(R.string.booking_retry),
