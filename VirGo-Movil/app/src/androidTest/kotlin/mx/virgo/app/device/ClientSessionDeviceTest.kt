@@ -54,7 +54,7 @@ class ClientSessionDeviceTest {
         openTab(R.string.demo_title_profile)
 
         // Cerrar sesión llama a POST /api/v1/auth/logout y vuelve al inicio de visitante.
-        compose.onNodeWithText(text(R.string.profile_logout)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.beta_local_logout)).performScrollTo().performClick()
         compose.waitForText(text(R.string.guest_login), NETWORK_TIMEOUT_MS)
     }
 
