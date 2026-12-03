@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
@@ -51,6 +52,7 @@ class BudgetViewModel
         private val repository: EventFinanceRepository,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
         private val ui = MutableStateFlow(BudgetUiState())
         val state: StateFlow<BudgetUiState> = ui.asStateFlow()
 
@@ -59,9 +61,12 @@ class BudgetViewModel
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = repository.current()) {
+            if (ui.value.saving) return
+            refreshController.launch {
+                ui.value = ui.value.copy(failed = false)
+                val result = repository.current()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> ui.value = ui.value.copy(loading = false, finance = result.value)
                     is AppResult.Failure ->
                         if (!session.endsSession(result.error)) ui.value = ui.value.copy(loading = false, failed = true)

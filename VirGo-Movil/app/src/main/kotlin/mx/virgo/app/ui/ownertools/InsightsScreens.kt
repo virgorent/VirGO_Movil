@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.BookingStatusBadge
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.app.ui.finance.Stat
@@ -37,7 +38,14 @@ fun OwnerInsights(
     viewModel: OwnerInsightsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    InsightsContent(insight, state, onMonths = viewModel::selectMonths, onRetry = viewModel::refresh)
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        InsightsContent(
+            insight,
+            state,
+            onMonths = viewModel::selectMonths,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
+    }
 }
 
 @Composable
@@ -48,10 +56,17 @@ internal fun InsightsContent(
     onRetry: () -> Unit,
 ) {
     VirGoPageBody {
+        if (state.failed && state.payments != null) {
+            ErrorBanner(
+                stringResource(R.string.tools_error),
+                actionLabel = stringResource(R.string.booking_retry),
+                onAction = onRetry,
+            )
+        }
         val payments = state.payments
         when {
             state.loading && payments == null -> LoadingState()
-            state.failed ->
+            state.failed && payments == null ->
                 ErrorBanner(
                     stringResource(R.string.tools_error),
                     actionLabel = stringResource(R.string.booking_retry),

@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
@@ -43,6 +43,7 @@ data class ProvidersUiState(
     val query: String = "",
     val compare: List<String> = emptyList(),
     val comparing: Boolean = false,
+    val refreshFailed: Boolean = false,
 ) {
     /** Solo publicados de la categoría y con el nombre buscado (`011` RF-01). */
     val visible: List<Provider>
@@ -66,17 +67,28 @@ class ProvidersViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProvidersUiState())
         val state: StateFlow<ProvidersUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var loaded = false
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(load = Load.LOADING)
-            viewModelScope.launch {
-                when (val result = repository.catalog()) {
-                    is AppResult.Success -> ui.value = ui.value.copy(load = Load.READY, providers = result.value)
-                    is AppResult.Failure -> session.loadFor(result.error)?.let { ui.value = ui.value.copy(load = it) }
+            refreshController.launch {
+                ui.value = ui.value.copy(refreshFailed = false)
+                val result = repository.catalog()
+                refreshController.ensureCurrent()
+                when (result) {
+                    is AppResult.Success -> {
+                        loaded = true
+                        ui.value = ui.value.copy(load = Load.READY, providers = result.value)
+                    }
+                    is AppResult.Failure ->
+                        session.loadFor(result.error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value = ui.value.copy(load = if (loaded) Load.READY else it, refreshFailed = loaded)
+                        }
                 }
             }
         }
@@ -110,6 +122,7 @@ data class ProviderDetailUiState(
     val load: Load = Load.LOADING,
     val provider: Provider? = null,
     val reviews: VenueReviews? = null,
+    val refreshFailed: Boolean = false,
 )
 
 /** Detalle del proveedor con sus reseñas (`011` RF-03). */
@@ -122,30 +135,47 @@ class ProviderDetailViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderDetailUiState())
         val state: StateFlow<ProviderDetailUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
         private var providerId: String? = null
 
         fun open(id: String) {
-            if (id == providerId && ui.value.load == Load.READY) return
+            val changed = id != providerId
             providerId = id
-            ui.value = ProviderDetailUiState()
-            viewModelScope.launch {
-                when (val result = repository.provider(id)) {
+            if (changed) ui.value = ProviderDetailUiState()
+            refreshController.launch(id) {
+                ui.value = ui.value.copy(refreshFailed = false)
+                val result = repository.provider(id)
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> {
                         ui.value = ui.value.copy(load = Load.READY, provider = result.value)
                         // Las reseñas son opcionales: si fallan, el detalle sigue.
-                        (repository.reviews(id) as? AppResult.Success)?.let {
-                            ui.value =
-                                ui.value.copy(reviews = it.value)
+                        val reviews = repository.reviews(id)
+                        refreshController.ensureCurrent()
+                        when (reviews) {
+                            is AppResult.Success -> ui.value = ui.value.copy(reviews = reviews.value)
+                            is AppResult.Failure ->
+                                session.loadFor(reviews.error)?.let {
+                                    refreshController.ensureCurrent()
+                                    ui.value = ui.value.copy(refreshFailed = true)
+                                }
                         }
                     }
-                    is AppResult.Failure -> session.loadFor(result.error)?.let { ui.value = ui.value.copy(load = it) }
+                    is AppResult.Failure ->
+                        session.loadFor(result.error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value =
+                                ui.value.copy(
+                                    load = if (ui.value.provider != null) Load.READY else it,
+                                    refreshFailed = ui.value.provider != null,
+                                )
+                        }
                 }
             }
         }
 
         fun retry() {
             val id = providerId ?: return
-            providerId = null
             open(id)
         }
     }

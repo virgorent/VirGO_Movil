@@ -49,6 +49,29 @@ class OwnerScreensTest {
     }
 
     @Test
+    fun failedCalendarAndDaysRefreshKeepCalendarVisible() {
+        val state =
+            OwnerCalendarUiState(
+                loading = false,
+                failed = true,
+                venues = listOf(venue),
+                venueId = venue.id,
+                month = YearMonth.of(2027, 5),
+                bookings = listOf(sampleBooking()),
+                venueDays = listOf(VenueDay(LocalDate.parse("2027-05-25"), blocked = true)),
+                daysFailed = true,
+            )
+        show { OwnerCalendarContent(state, OwnerCalendarActions(), today) }
+        compose.onNodeWithText("No pudimos cargar tu calendario.", substring = true).assertIsDisplayed()
+        compose
+            .onNodeWithText("No pudimos cargar los días bloqueados de este mes.")
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithContentDescription("15 de mayo, Reservado").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("25 de mayo, Bloqueado").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun homeShowsNumbersAndNextBookings() {
         var calendar = false
         val dashboard = OwnerDashboard(1, 2, 3, 1, listOf(sampleBooking()))

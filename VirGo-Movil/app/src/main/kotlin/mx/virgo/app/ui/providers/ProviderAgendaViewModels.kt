@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Gig
@@ -94,17 +96,27 @@ class ProviderAgendaViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderAgendaUiState())
         val state: StateFlow<ProviderAgendaUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var loaded = false
 
         init {
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(load = Load.LOADING)
-            viewModelScope.launch {
-                when (val result = repository.gigs()) {
-                    is AppResult.Success -> ui.value = ui.value.copy(load = Load.READY, gigs = result.value)
-                    is AppResult.Failure -> session.loadFor(result.error)?.let { ui.value = ui.value.copy(load = it) }
+            refreshController.launch {
+                val result = repository.gigs()
+                refreshController.ensureCurrent()
+                when (result) {
+                    is AppResult.Success -> {
+                        loaded = true
+                        ui.value = ui.value.copy(load = Load.READY, gigs = result.value)
+                    }
+                    is AppResult.Failure ->
+                        session.loadFor(result.error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value = ui.value.copy(load = if (loaded) Load.READY else it, notice = GigNotice.FAILED)
+                        }
                 }
             }
         }
@@ -158,6 +170,7 @@ class ProviderAgendaViewModel
 data class ProviderHomeUiState(
     val load: Load = Load.LOADING,
     val dashboard: ProviderDashboard? = null,
+    val refreshFailed: Boolean = false,
 )
 
 /** Inicio del proveedor (`027` RF-01): cotizaciones y agenda; si falta una, cuenta con cero. */
@@ -171,6 +184,7 @@ class ProviderHomeViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderHomeUiState())
         val state: StateFlow<ProviderHomeUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         /** Reloj inyectable en pruebas. */
         internal var today: () -> LocalDate = { LocalDate.now() }
@@ -180,21 +194,34 @@ class ProviderHomeViewModel
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(load = Load.LOADING)
-            viewModelScope.launch {
-                val quoteCall = async { quotes.list() }
-                val gigCall = async { providers.gigs() }
-                val quoteResult = quoteCall.await()
-                val gigResult = gigCall.await()
-                val failures = listOf(quoteResult, gigResult).filterIsInstance<AppResult.Failure>()
-                if (failures.size == 2) {
-                    session.loadFor(failures.first().error)?.let { ui.value = ui.value.copy(load = it) }
-                    return@launch
+            refreshController.launch {
+                ui.value = ui.value.copy(refreshFailed = false)
+                coroutineScope {
+                    val quoteCall = async { quotes.list() }
+                    val gigCall = async { providers.gigs() }
+                    val quoteResult = quoteCall.await()
+                    val gigResult = gigCall.await()
+                    refreshController.ensureCurrent()
+                    val failures = listOf(quoteResult, gigResult).filterIsInstance<AppResult.Failure>()
+                    if (failures.isNotEmpty() && ui.value.dashboard != null) {
+                        failures.forEach { session.loadFor(it.error) }
+                        refreshController.ensureCurrent()
+                        ui.value = ui.value.copy(refreshFailed = true)
+                        return@coroutineScope
+                    }
+                    if (failures.size == 2) {
+                        session.loadFor(failures.first().error)?.let {
+                            refreshController.ensureCurrent()
+                            ui.value = ui.value.copy(load = it)
+                        }
+                        return@coroutineScope
+                    }
+                    failures.forEach { if (session.loadFor(it.error) == null) return@coroutineScope }
+                    refreshController.ensureCurrent()
+                    val quoteList = (quoteResult as? AppResult.Success)?.value.orEmpty()
+                    val gigList = (gigResult as? AppResult.Success)?.value.orEmpty()
+                    ui.value = ProviderHomeUiState(Load.READY, ProviderDashboard.from(quoteList, gigList, today()))
                 }
-                failures.forEach { if (session.loadFor(it.error) == null) return@launch }
-                val quoteList = (quoteResult as? AppResult.Success)?.value.orEmpty()
-                val gigList = (gigResult as? AppResult.Success)?.value.orEmpty()
-                ui.value = ProviderHomeUiState(Load.READY, ProviderDashboard.from(quoteList, gigList, today()))
             }
         }
     }

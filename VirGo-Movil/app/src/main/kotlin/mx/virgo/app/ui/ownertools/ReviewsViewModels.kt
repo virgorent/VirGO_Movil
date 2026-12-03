@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
@@ -48,14 +49,26 @@ class OwnerReviewsViewModel
     ) : ViewModel() {
         private val ui = MutableStateFlow(OwnerReviewsUiState())
         val state: StateFlow<OwnerReviewsUiState> = ui.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         init {
-            viewModelScope.launch {
-                when (val result = getVenues()) {
+            refresh()
+        }
+
+        fun refresh() {
+            val selected = ui.value.venueId
+            refreshController.launch(selected) {
+                val result = getVenues()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> {
                         val published = result.value.filter { it.status == VenueStatus.PUBLISHED }
                         ui.value = ui.value.copy(venues = published)
-                        published.firstOrNull()?.let { select(it.id) }
+                        val id = selected ?: published.firstOrNull()?.id
+                        id?.let {
+                            ui.value = ui.value.copy(venueId = it)
+                            loadReviews(it)
+                        }
                             ?: run { ui.value = ui.value.copy(status = ReviewsStatus.READY) }
                     }
                     is AppResult.Failure -> fail(result.error)
@@ -64,17 +77,24 @@ class OwnerReviewsViewModel
         }
 
         fun select(venueId: String) {
-            ui.value = ui.value.copy(venueId = venueId, status = ReviewsStatus.LOADING, reviews = null, replying = null)
-            viewModelScope.launch {
-                when (val result = repository.venueReviews(venueId)) {
-                    is AppResult.Success ->
-                        if (ui.value.venueId ==
-                            venueId
-                        ) {
-                            ui.value = ui.value.copy(status = ReviewsStatus.READY, reviews = result.value)
-                        }
-                    is AppResult.Failure -> fail(result.error)
-                }
+            if (venueId != ui.value.venueId) {
+                ui.value =
+                    ui.value.copy(venueId = venueId, status = ReviewsStatus.LOADING, reviews = null, replying = null)
+            }
+            refreshController.launch(venueId) { loadReviews(venueId) }
+        }
+
+        private suspend fun loadReviews(venueId: String) {
+            val result = repository.venueReviews(venueId)
+            refreshController.ensureCurrent()
+            when (result) {
+                is AppResult.Success ->
+                    if (ui.value.venueId ==
+                        venueId
+                    ) {
+                        ui.value = ui.value.copy(status = ReviewsStatus.READY, reviews = result.value)
+                    }
+                is AppResult.Failure -> fail(result.error)
             }
         }
 
@@ -122,6 +142,7 @@ class OwnerReviewsViewModel
 
         private suspend fun fail(error: AppError) {
             if (session.endsSession(error)) return
+            refreshController.ensureCurrent()
             ui.value =
                 ui.value.copy(
                     status =

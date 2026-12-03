@@ -47,6 +47,36 @@ class QuotesScreensTest {
         )
 
     @Test
+    fun failedListRefreshKeepsQuotesVisible() {
+        compose.setContent {
+            VirGoTheme {
+                QuotesContent(
+                    QuotesUiState(loading = false, failed = true, quotes = listOf(sampleQuote())),
+                    QuotesActions(),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos cargar tus cotizaciones.").assertIsDisplayed()
+        compose.onNodeWithText("Salón Las Palmas").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun failedDetailRefreshKeepsQuoteVisible() {
+        compose.setContent {
+            VirGoTheme {
+                QuotesContent(
+                    QuotesUiState(
+                        detail = QuoteDetailState(sampleQuote().id, false, sampleQuote(), failed = true),
+                    ),
+                    QuotesActions(),
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos abrir la cotización.").assertIsDisplayed()
+        compose.onNodeWithText("El salón aún no responde.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun requestShowsTheVenueFieldsAndSends() {
         val events = mutableListOf<String>()
         compose.setContent {

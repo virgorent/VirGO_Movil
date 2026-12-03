@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.bookings.EventDateField
 import mx.virgo.app.ui.quotes.eventTypeLabel
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -38,15 +40,19 @@ fun EventFormScreen(
     LaunchedEffect(eventId) { viewModel.start(eventId) }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
-    EventFormContent(
-        state,
-        EventFormActions(
-            onForm = viewModel::update,
-            onSave = viewModel::save,
-            onRetry = { eventId?.let(viewModel::load) },
-            onBack = onBack,
-        ),
-    )
+    key(eventId) {
+        RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+            EventFormContent(
+                state,
+                EventFormActions(
+                    onForm = viewModel::update,
+                    onSave = viewModel::save,
+                    onRetry = { viewModel.refreshController.manualRefresh { eventId?.let(viewModel::load) } },
+                    onBack = onBack,
+                ),
+            )
+        }
+    }
 }
 
 @Composable

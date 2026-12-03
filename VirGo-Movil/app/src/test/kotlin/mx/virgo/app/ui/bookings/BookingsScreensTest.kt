@@ -41,6 +41,38 @@ class BookingsScreensTest {
         )
 
     @Test
+    fun failedListRefreshKeepsBookingsVisible() {
+        compose.setContent {
+            VirGoTheme {
+                BookingsContent(
+                    BookingsUiState(loading = false, failed = true, bookings = listOf(sampleBooking())),
+                    onOpen = {},
+                    onRetry = {},
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos cargar tus reservaciones.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Salón Las Palmas").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun failedReceiptRefreshKeepsReceiptVisible() {
+        compose.setContent {
+            VirGoTheme {
+                BookingsContent(
+                    BookingsUiState(
+                        receipt = ReceiptState(sampleBooking().id, false, sampleBooking(), failed = true),
+                    ),
+                    onOpen = {},
+                    onRetry = {},
+                )
+            }
+        }
+        compose.onNodeWithText("No pudimos abrir el comprobante.").assertIsDisplayed()
+        compose.onNodeWithText("Folio VG-2027-0001").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun confirmShowsTheNoChargeNoticeAndSends() {
         var confirmed = 0
         compose.setContent {

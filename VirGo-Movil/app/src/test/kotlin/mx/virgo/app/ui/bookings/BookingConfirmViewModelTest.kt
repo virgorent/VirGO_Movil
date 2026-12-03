@@ -51,6 +51,16 @@ class BookingConfirmViewModelTest {
     }
 
     @Test
+    fun refreshingVenuePreservesDraftAndDoesNotCreateABooking() {
+        val vm = viewModel().ready()
+        val draft = vm.state.value.draft
+        vm.loadVenue()
+        assertEquals(draft, vm.state.value.draft)
+        assertTrue(bookings.requests.isEmpty())
+        assertFalse(vm.refreshController.isRefreshing.value)
+    }
+
+    @Test
     fun confirmCreatesOneBookingWithoutDepositAndShowsTheServerFolio() {
         val vm = viewModel().ready()
         vm.confirm()
