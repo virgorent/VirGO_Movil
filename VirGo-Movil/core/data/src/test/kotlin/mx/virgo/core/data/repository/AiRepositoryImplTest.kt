@@ -69,7 +69,16 @@ class AiRepositoryImplTest {
             assertEquals(AppResult.Failure(AppError.NotFound), repository.ideas(request))
             assertEquals(AppResult.Failure(AppError.NotFound), repository.ideas(request))
             assertEquals(AppResult.Failure(AppError.RateLimited), repository.ideas(request))
-            assertTrue((repository.ideas(request) as AppResult.Failure).error is AppError.Server)
+            assertEquals(AppResult.Failure(AppError.NotFound), repository.ideas(request))
+        }
+
+    @Test
+    fun assistantOffOrOutOfQuotaShowsAsUnavailable() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(503))
+            server.enqueue(MockResponse().setResponseCode(500))
+            assertEquals(AppResult.Failure(AppError.NotFound), repository.ask("Hola", null, emptyList()))
+            assertTrue((repository.ask("Hola", null, emptyList()) as AppResult.Failure).error is AppError.Server)
         }
 
     @Test
