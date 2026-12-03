@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import mx.virgo.app.R
-import mx.virgo.app.demo.DemoRole
-import mx.virgo.app.demo.RoleWorkspace
 import mx.virgo.app.ui.account.AccountProfileContent
 import mx.virgo.app.ui.account.AccountProfileUiState
 import mx.virgo.app.ui.account.SessionIdentity
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.RoleWorkspace
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.domain.Venue
 import mx.virgo.core.testing.sampleUserProfile

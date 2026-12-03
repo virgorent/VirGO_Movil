@@ -29,6 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoBottomNavigation
+import mx.virgo.app.workspace.DemoDestinations
+import mx.virgo.app.workspace.DemoMetrics
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.pushDemoRoute
 
 @Composable
 fun VisualDemoApp(onExit: () -> Unit) {
@@ -135,16 +140,6 @@ private fun PreviewBody(
         else -> DemoRoleContent(role, history.substringAfterLast("|"), navigate, notice)
     }
 }
-
-internal fun pushDemoRoute(
-    history: String,
-    target: String,
-): String {
-    if (history.substringAfterLast("|") == target) return history
-    return (history.split("|") + target).takeLast(DEMO_HISTORY_LIMIT).joinToString("|")
-}
-
-private const val DEMO_HISTORY_LIMIT = 50
 
 @Composable
 private fun DemoToolbar(

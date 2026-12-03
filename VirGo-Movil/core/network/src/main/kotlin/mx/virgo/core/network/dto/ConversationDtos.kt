@@ -4,7 +4,7 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
-/** `type` siempre se envía: el servidor lo exige aunque la app solo hable con salones. */
+/** `type` siempre se envía (`venue` o `provider`): el servidor lo exige. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ConversationTargetDto(

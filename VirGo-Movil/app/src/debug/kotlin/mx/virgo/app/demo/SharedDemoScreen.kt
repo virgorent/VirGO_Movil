@@ -9,6 +9,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoDestinations
+import mx.virgo.app.workspace.DemoRole
 
 @Composable
 internal fun SharedDemoScreen(

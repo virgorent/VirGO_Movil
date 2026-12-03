@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoMetrics
 
 internal const val SHEET_MONTH_DAYS = 30
 internal const val SHEET_WEEK_DAYS = 7

@@ -1,4 +1,4 @@
-package mx.virgo.app.demo
+package mx.virgo.app.workspace
 
 import androidx.annotation.StringRes
 import mx.virgo.app.R

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoRole
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
