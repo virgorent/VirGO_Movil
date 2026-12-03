@@ -42,8 +42,8 @@ fun ClientBookings(
         BookingsContent(
             state,
             onOpen = viewModel::open,
-            onRetry = viewModel::refresh,
-            onRetryReceipt = viewModel::open,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+            onRetryReceipt = { id -> viewModel.refreshController.manualRefresh { viewModel.open(id) } },
             folioActions = FolioSearchActions(onChange = viewModel::onFolioChange, onSearch = viewModel::searchFolio),
             reviewSlot = reviewSlot,
         )

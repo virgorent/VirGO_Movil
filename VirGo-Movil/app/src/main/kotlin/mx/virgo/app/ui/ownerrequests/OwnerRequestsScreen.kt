@@ -49,8 +49,8 @@ fun OwnerRequests(
             OwnerRequestsActions(
                 onTab = viewModel::selectTab,
                 onOpen = { viewModel.open(it) },
-                onRetry = viewModel::refresh,
-                onRetryDetail = { viewModel.open(it) },
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                onRetryDetail = { id -> viewModel.refreshController.manualRefresh { viewModel.open(id) } },
                 onForm = viewModel::updateForm,
                 onSend = viewModel::send,
             ),

@@ -66,7 +66,7 @@ fun ProviderAgenda(viewModel: ProviderAgendaViewModel = hiltViewModel()) {
                 onForm = viewModel::editForm,
                 onClose = viewModel::closeForm,
                 onSave = viewModel::save,
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
             ),
         )
     }
@@ -212,7 +212,12 @@ fun ProviderHome(
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
         ProviderHomeContent(
             state,
-            ProviderHomeActions(actions.onRequests, actions.onAgenda, actions.onProfile, viewModel::refresh),
+            ProviderHomeActions(
+                actions.onRequests,
+                actions.onAgenda,
+                actions.onProfile,
+                { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+            ),
         )
     }
 }

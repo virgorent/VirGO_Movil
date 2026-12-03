@@ -76,8 +76,8 @@ fun ClientQuotes(
                 state,
                 QuotesActions(
                     onOpen = viewModel::open,
-                    onRetry = viewModel::refresh,
-                    onRetryDetail = viewModel::open,
+                    onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                    onRetryDetail = { id -> viewModel.refreshController.manualRefresh { viewModel.open(id) } },
                     onCatalog = onCatalog,
                     onBook = { booking = true },
                 ),

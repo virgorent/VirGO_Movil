@@ -40,5 +40,5 @@ fun RefreshableContent(
 ) {
     RefreshLifecycleEffect(controller, periodic, onRefresh)
     val refreshing by controller.isRefreshing.collectAsStateWithLifecycle()
-    VirGoRefreshContainer(refreshing, onRefresh, content)
+    VirGoRefreshContainer(refreshing, { controller.manualRefresh(onRefresh) }, content)
 }

@@ -8,16 +8,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
-import androidx.compose.ui.unit.dp
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,17 +49,17 @@ class VirGoRefreshContainerTest {
         }
         listOf("Lista cargada", "", "No se pudo cargar").forEach { state ->
             compose.runOnIdle { content.value = state }
-            compose
-                .onNodeWithText("Actualizar")
-                .assertIsDisplayed()
-                .assertHeightIsAtLeast(48.dp)
-                .performClick()
+            compose.onNodeWithText("Actualizar").assertDoesNotExist()
+            compose.onNodeWithText("Actualizando").assertDoesNotExist()
+            val actions = customActions()
+            assertEquals("Actualizar", actions.single().label)
+            assertTrue(actions.single().action())
         }
         compose.runOnIdle { assertEquals(3, refreshes) }
     }
 
     @Test
-    fun refreshingDisablesAlternativeUntilSuccessFailureOrCancellationClearsState() {
+    fun refreshingKeepsContentWithoutVisibleButtonAndRestoresAccessibleActionWhenFinished() {
         val refreshing = mutableStateOf(true)
         var refreshes = 0
         compose.setContent {
@@ -68,12 +67,20 @@ class VirGoRefreshContainerTest {
                 VirGoRefreshContainer(refreshing.value, { refreshes++ }) { Text("Contenido anterior") }
             }
         }
-        compose.onNodeWithText("Actualizando").assertIsNotEnabled()
+        compose.onNodeWithText("Actualizar").assertDoesNotExist()
+        compose.onNodeWithText("Actualizando").assertDoesNotExist()
+        assertTrue(customActions().isEmpty())
         compose.onNodeWithText("Contenido anterior").assertIsDisplayed()
         compose.runOnIdle { refreshing.value = false }
-        compose.onNodeWithText("Actualizar").performClick()
+        customActions().single().action()
         compose.runOnIdle { assertEquals(1, refreshes) }
     }
+
+    private fun customActions(): List<CustomAccessibilityAction> =
+        compose
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            .fetchSemanticsNode()
+            .config[SemanticsActions.CustomActions]
 
     @Test
     fun gestureUsesExistingPageScrollWithLoadedEmptyAndErrorContent() {

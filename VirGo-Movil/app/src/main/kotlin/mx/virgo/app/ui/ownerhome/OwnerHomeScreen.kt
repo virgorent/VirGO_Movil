@@ -49,7 +49,12 @@ fun OwnerHome(
 ) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        OwnerHomeContent(state, name, actions, onRetry = viewModel::refresh)
+        OwnerHomeContent(
+            state,
+            name,
+            actions,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
     }
 }
 

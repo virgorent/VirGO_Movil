@@ -103,7 +103,7 @@ fun ClientProviders(
                             onCompareToggle = viewModel::toggleCompare,
                             onCompare = { viewModel.showCompare(true) },
                             onOpen = { openId = it },
-                            onRetry = viewModel::refresh,
+                            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                         ),
                     )
                 }
@@ -305,7 +305,9 @@ private fun ProviderDetailRoute(
                     backContentDescription = stringResource(R.string.demo_back),
                 )
                 VirGoPageBody {
-                    if (state.refreshFailed) RefreshFailure(viewModel::retry)
+                    if (state.refreshFailed) {
+                        RefreshFailure { viewModel.refreshController.manualRefresh { viewModel.retry() } }
+                    }
                     val provider = state.provider
                     when {
                         provider != null -> ProviderDetailBody(provider, state.reviews, onQuote, onMessage)
@@ -314,7 +316,7 @@ private fun ProviderDetailRoute(
                             ErrorBanner(
                                 stringResource(R.string.providers_error),
                                 actionLabel = stringResource(R.string.booking_retry),
-                                onAction = viewModel::retry,
+                                onAction = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
                             )
                         else -> LoadingState()
                     }

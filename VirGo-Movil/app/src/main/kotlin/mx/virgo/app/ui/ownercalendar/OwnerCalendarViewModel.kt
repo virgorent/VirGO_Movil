@@ -82,6 +82,7 @@ class OwnerCalendarViewModel
         val state: StateFlow<OwnerCalendarUiState> = ui.asStateFlow()
         val refreshController = RefreshController(viewModelScope, session)
         private var readKey = 0
+        private var daysRequestedFor: Pair<String, YearMonth>? = null
 
         init {
             refresh()
@@ -201,7 +202,10 @@ class OwnerCalendarViewModel
             val current = ui.value
             val venueId = current.venueId ?: return
             val month = current.month
-            ui.edit { copy(daysLoading = venueDays.isEmpty(), daysFailed = false) }
+            val period = venueId to month
+            // Solo un cambio de salón o mes muestra la carga de días; el sondeo y el retorno son silenciosos.
+            ui.edit { copy(daysLoading = daysLoading || daysRequestedFor != period, daysFailed = false) }
+            daysRequestedFor = period
             val result = getDays(venueId, month)
             refreshController.ensureCurrent()
             when (result) {

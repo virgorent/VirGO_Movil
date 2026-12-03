@@ -56,7 +56,7 @@ fun ClientBudget(
 ) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        BudgetContent(state, links, onRetry = viewModel::refresh)
+        BudgetContent(state, links, onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } })
     }
 }
 

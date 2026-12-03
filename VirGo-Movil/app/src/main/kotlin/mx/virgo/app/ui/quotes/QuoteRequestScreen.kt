@@ -63,7 +63,7 @@ fun QuoteRequestScreen(
             onGuests = viewModel::setGuests,
             onMessage = viewModel::setMessage,
             onSend = viewModel::send,
-            onRetryVenue = viewModel::loadVenue,
+            onRetryVenue = { viewModel.refreshController.manualRefresh { viewModel.loadVenue() } },
         ),
     )
 }

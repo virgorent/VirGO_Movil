@@ -276,7 +276,9 @@ fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
         VirGoPageBody {
-            if (state.refreshFailed && state.reviewsLoad == Load.READY) RefreshFailure(viewModel::refresh)
+            if (state.refreshFailed && state.reviewsLoad == Load.READY) {
+                RefreshFailure { viewModel.refreshController.manualRefresh { viewModel.refresh() } }
+            }
             when (state.reviewsLoad) {
                 Load.LOADING -> LoadingState()
                 Load.UNAVAILABLE -> ComingSoon(R.string.provider_reviews_unavailable)
@@ -284,7 +286,7 @@ fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
                     ErrorBanner(
                         stringResource(R.string.providers_error),
                         actionLabel = stringResource(R.string.booking_retry),
-                        onAction = viewModel::refresh,
+                        onAction = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                     )
                 Load.READY -> ReviewsSection(state.reviews)
             }
@@ -296,7 +298,11 @@ fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
 fun ProviderStats(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        ProviderStatsContent(state, viewModel::selectMonths, viewModel::refresh)
+        ProviderStatsContent(
+            state,
+            viewModel::selectMonths,
+            { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
     }
 }
 

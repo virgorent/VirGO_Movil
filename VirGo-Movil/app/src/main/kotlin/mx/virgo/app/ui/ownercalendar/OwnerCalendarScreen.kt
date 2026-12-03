@@ -65,7 +65,7 @@ fun OwnerCalendar(
         OwnerCalendarContent(
             state,
             OwnerCalendarActions(
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                 onVenue = viewModel::selectVenue,
                 onMonth = viewModel::changeMonth,
                 onDay = viewModel::selectDay,

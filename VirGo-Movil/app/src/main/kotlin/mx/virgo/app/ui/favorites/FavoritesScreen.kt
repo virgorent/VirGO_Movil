@@ -31,7 +31,11 @@ import mx.virgo.core.designsystem.components.VirGoRowDivider
 fun ClientFavorites(viewModel: FavoritesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        FavoritesContent(state, onRemove = viewModel::remove, onRetry = viewModel::refresh)
+        FavoritesContent(
+            state,
+            onRemove = viewModel::remove,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
     }
 }
 

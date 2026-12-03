@@ -53,7 +53,7 @@ fun OwnerVenuesRoute(
         RefreshableContent(listViewModel.refreshController, onRefresh = { listViewModel.refresh() }) {
             OwnerVenuesContent(
                 state = listState,
-                onRetry = { listViewModel.refresh() },
+                onRetry = { listViewModel.refreshController.manualRefresh { listViewModel.refresh() } },
                 onRegister = { openKey = "new-${System.currentTimeMillis()}" },
                 onOpen = { venue -> openKey = "edit-${venue.id}-${System.currentTimeMillis()}" },
             )

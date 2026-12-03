@@ -62,7 +62,7 @@ fun BookingConfirmScreen(
             onDate = viewModel::setDate,
             onHours = viewModel::setHours,
             onConfirm = viewModel::confirm,
-            onRetryVenue = viewModel::loadVenue,
+            onRetryVenue = { viewModel.refreshController.manualRefresh { viewModel.loadVenue() } },
         ),
     )
 }

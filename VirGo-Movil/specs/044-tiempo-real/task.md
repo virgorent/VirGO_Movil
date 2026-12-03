@@ -12,7 +12,7 @@
 Estados: ⏳ Pendiente · 🔄 En curso · ✅ Hecha con evidencia · ⛔ Bloqueada.
 Cada tarea es una unidad estimada de 30–120 minutos; si el inventario exige más pantallas, desglosar y volver a aprobar antes del código.
 
-Evidencia de implementación y gates (2026-12-02): [E-01–E-04](../../docs/evidencia/044-tiempo-real.md). Los ✅ de código/pruebas remiten a ese informe y sus suites; no implican CI remoto, revisión, humo ni publicación.
+Evidencia de implementación y gates (2026-12-02): [E-01–E-05](../../docs/evidencia/044-tiempo-real.md). Los ✅ de código/pruebas remiten a ese informe y sus suites; no implican CI remoto, revisión, humo ni publicación.
 
 ## F0 · Aprobaciones e inventario
 
@@ -68,6 +68,14 @@ Desglose de integración por familia (cada fila es una unidad independiente; pre
 
 ## Matriz de trazabilidad
 
+### Revisión del PR #61 autorizada por Cesar
+
+| ID | Fase | Tarea | Depende de | Responsable (rol) | Verificación | Estado |
+|---|---|---|---|---|---|---|
+| T4428 | Revisión | Quitar botón visible, conservar customAction y adaptar pruebas UI | Revisión explícita del PR #61 | ui-designsystem | CA-12 y gesto con estados lleno/vacío/error; VirGoRefreshContainerTest 3/3 | ✅ |
+| T4429 | Revisión | Separar solicitud en curso de indicador manual; retorno/polling silenciosos y Reintentar explícito | T4428 | dev-android | CA-11; trigger periódico con lectura suspendida no emite `isRefreshing=true`; Reintentar marcado manual en pantallas incluidas | ✅ |
+| T4430 | Revisión | Reejecutar cuatro gates y actualizar evidencia, memoria y PR sin fusionar | T4429 | qa-movil | Gates verdes 2m1s; 97 suites, 649 descubiertas, 648 ejecutadas, 0 fallos/errores; PR actualizado sin fusión | ✅ |
+
 | Requerimiento / Criterio | Tareas |
 |---|---|
 | HU-01, RF-01, CA-01 | T4405, T4407–T4412 |
@@ -82,3 +90,5 @@ Desglose de integración por familia (cada fila es una unidad independiente; pre
 | RNF-05, CA-09 | T4401, T4414–T4417 |
 | CA-10 | T4401, T4407–T4412 |
 | RF-01, RF-04, RF-06, RF-08, CA-01, CA-05, CA-06, CA-08, CA-10 | T4418–T4427 |
+| RF-04, CA-12 | T4428, T4430 |
+| RF-09, CA-11 | T4429, T4430 |

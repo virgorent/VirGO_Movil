@@ -39,7 +39,12 @@ fun OwnerInsights(
 ) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        InsightsContent(insight, state, onMonths = viewModel::selectMonths, onRetry = viewModel::refresh)
+        InsightsContent(
+            insight,
+            state,
+            onMonths = viewModel::selectMonths,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+        )
     }
 }
 

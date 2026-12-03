@@ -55,13 +55,15 @@ class EventRefreshTest {
                     }
                 }
             val vm = EventsViewModel(repository, session)
-            vm.refresh()
-            vm.refresh()
+            vm.refreshController.manualRefresh { vm.refresh() }
+            vm.refreshController.manualRefresh { vm.refresh() }
             assertEquals(1, calls)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
             assertTrue(vm.refreshController.isRefreshing.value)
             gate.complete(Unit)
             runCurrent()
             assertEquals(1, calls)
+            assertFalse(vm.refreshController.isRequestInFlight.value)
             assertFalse(vm.refreshController.isRefreshing.value)
             vm.refresh()
             assertEquals(2, calls)

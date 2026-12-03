@@ -256,7 +256,8 @@ class PeriodicFamiliesRefreshTest {
                 vm.state.value.detail
                     ?.quote,
             )
-            assertTrue(vm.refreshController.isRefreshing.value)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
+            assertFalse(vm.refreshController.isRefreshing.value)
             next.complete(Unit)
             runCurrent()
             assertEquals(
@@ -297,7 +298,8 @@ class PeriodicFamiliesRefreshTest {
                     .messages
                     .isEmpty(),
             )
-            assertTrue(vm.refreshController.isRefreshing.value)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
+            assertFalse(vm.refreshController.isRefreshing.value)
             late.next.complete(Unit)
             runCurrent()
             assertEquals(
@@ -343,7 +345,8 @@ class PeriodicFamiliesRefreshTest {
                 vm.state.value.receipt
                     ?.booking,
             )
-            assertTrue(vm.refreshController.isRefreshing.value)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
+            assertFalse(vm.refreshController.isRefreshing.value)
             late.next.complete(Unit)
             runCurrent()
             assertEquals(
@@ -389,7 +392,8 @@ class PeriodicFamiliesRefreshTest {
                 vm.state.value.detail
                     ?.quote,
             )
-            assertTrue(vm.refreshController.isRefreshing.value)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
+            assertFalse(vm.refreshController.isRefreshing.value)
             late.next.complete(Unit)
             runCurrent()
             assertEquals(
@@ -453,7 +457,8 @@ class PeriodicFamiliesRefreshTest {
                 vm.state.value.venueDays
                     .isEmpty(),
             )
-            assertTrue(vm.refreshController.isRefreshing.value)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
+            assertFalse(vm.refreshController.isRefreshing.value)
             late.next.complete(Unit)
             runCurrent()
             assertEquals(
@@ -462,6 +467,7 @@ class PeriodicFamiliesRefreshTest {
                     .single()
                     .date,
             )
+            assertFalse(vm.refreshController.isRequestInFlight.value)
             assertFalse(vm.refreshController.isRefreshing.value)
             vm.refreshController.stop()
         }
@@ -493,6 +499,7 @@ class PeriodicFamiliesRefreshTest {
         probe.failed = true
         advanceTimeBy(10_000)
         runCurrent()
+        assertFalse(controller.isRequestInFlight.value)
         assertFalse(controller.isRefreshing.value)
         assertPreserved()
         probe.failed = false
@@ -534,7 +541,9 @@ class PeriodicFamiliesRefreshTest {
         refresh()
         runCurrent()
         val suspended = probe.calls
-        assertTrue(controller.isRefreshing.value)
+        // El disparo periódico mantiene la petición en curso sin activar el indicador manual.
+        assertTrue(controller.isRequestInFlight.value)
+        assertFalse(controller.isRefreshing.value)
         repeat(3) {
             refresh()
             onBusy()
@@ -547,6 +556,7 @@ class PeriodicFamiliesRefreshTest {
         runCurrent()
         probe.gate = null
         assertEquals(suspended, probe.calls)
+        assertFalse(controller.isRequestInFlight.value)
         assertFalse(controller.isRefreshing.value)
     }
 

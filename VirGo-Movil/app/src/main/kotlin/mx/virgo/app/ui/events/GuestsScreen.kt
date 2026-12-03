@@ -64,7 +64,7 @@ fun GuestsScreen(
                 onSave = viewModel::save,
                 onDelete = { viewModel.delete(it) },
                 onConfirmDelete = { viewModel.delete(it, confirm = true) },
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                 onShare = {
                     val send =
                         Intent(Intent.ACTION_SEND).apply {

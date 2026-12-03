@@ -47,7 +47,7 @@ fun ProviderProfile(viewModel: ProviderProfileViewModel = hiltViewModel()) {
                 onRemovePackage = viewModel::removePackage,
                 onPackage = viewModel::editPackage,
                 onSubmit = { publish -> if (publish) viewModel.publish() else viewModel.save() },
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
             ),
         )
     }

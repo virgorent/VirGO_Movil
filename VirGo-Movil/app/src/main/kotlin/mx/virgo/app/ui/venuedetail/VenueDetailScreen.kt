@@ -40,7 +40,10 @@ fun VenueDetailScreen(
     LaunchedEffect(venueId) { viewModel.load(venueId) }
     val state by viewModel.state.collectAsState()
     RefreshLifecycleEffect(viewModel.refreshController, onRefresh = viewModel::retry)
-    VenueDetailContent(state, actions.copy(onRetry = viewModel::retry))
+    VenueDetailContent(
+        state,
+        actions.copy(onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } }),
+    )
 }
 
 @Composable

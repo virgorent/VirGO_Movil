@@ -61,7 +61,7 @@ fun TasksScreen(
                 onToggle = viewModel::toggle,
                 onDelete = { viewModel.delete(it) },
                 onConfirmDelete = { viewModel.delete(it, confirm = true) },
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                 onBack = onBack,
             ),
         )

@@ -57,7 +57,7 @@ fun AccountProfileScreen(
         AccountProfileContent(
             state,
             identity,
-            onRetry = viewModel::retry,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
             onLogout = onLogout,
             deleteActions =
                 DeleteAccountActions(

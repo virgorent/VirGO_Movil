@@ -29,11 +29,12 @@ Los cambios hechos por otras personas deben aparecer sin abandonar y reabrir man
 | RF-01 | Al entrar o volver a una pantalla visible con lecturas de servidor, solicitar una actualización conservando su cuenta, rol, identificador y filtros activos. Las exclusiones de §7 prevalecen. |
 | RF-02 | En chat/mensajes, cotizaciones y reservas, solicitar una actualización cada 10 segundos de visibilidad continuada, además de la actualización inicial. Avisos se difiere hasta su pantalla en 041/105. |
 | RF-03 | Detener la actualización periódica al ocultar la pantalla, navegar fuera o enviar la app a segundo plano; al volver, actualizar una vez y reiniciar el intervalo, sin recuperar ticks atrasados. |
-| RF-04 | Todas las listas de servidor incluidas permiten deslizar para actualizar y una alternativa accesible. Funciona también sobre listas vacías y con error. |
+| RF-04 | Todas las listas de servidor incluidas permiten deslizar para actualizar y una customAction de accesibilidad sin botón visible adicional. Funciona también sobre listas vacías y con error. |
 | RF-05 | Una misma lectura lógica no tiene solicitudes simultáneas. Los disparos de entrada, retorno, temporizador y gesto se unifican; los recibidos durante una lectura se descartan, sin cola de refrescos. |
 | RF-06 | Conservar datos visibles y selecciones durante el refresco y los fallos; mostrar fin de carga y error recuperable. Un fallo no desactiva los siguientes refrescos. |
 | RF-07 | Poder sustituir la fuente periódica por una fuente de eventos futura sin cambiar el contrato de actualización de las pantallas. No implementar esa fuente futura aquí. |
 | RF-08 | Al cerrar sesión, cambiar de cuenta o cambiar la identidad consultada, cancelar el trabajo anterior y evitar que una respuesta tardía sobrescriba el estado nuevo. |
+| RF-09 | Los refrescos automáticos (retorno y periódicos) son silenciosos: no activan el indicador del gesto ni vuelven a estado de carga. Solo gesto, acción accesible o Reintentar pueden activar ese indicador. La carga inicial de un destino nuevo mantiene su estado de carga propio, separado de la actualización manual. |
 
 ## 4. Requerimientos no funcionales
 
@@ -60,6 +61,8 @@ Los cambios hechos por otras personas deben aparecer sin abandonar y reabrir man
 | CA-08 | Dada una lectura en curso, cuando se cierra sesión, cambia de cuenta o cambia el recurso consultado dentro de la misma cuenta, entonces se cancela el trabajo anterior y su respuesta tardía no modifica datos ni indicador de carga de la nueva identidad/clave. |
 | CA-09 | Dado el diff del módulo, cuando se revisa, entonces no modifica archivos excluidos, contratos remotos, workflows, secretos ni configuración de release. |
 | CA-10 | Dada la matriz de pantallas aprobada, cuando se verifica la entrega, entonces todas las entradas incluidas tienen evidencia de retorno y, si son listas, actualización manual; las tres familias tienen pruebas periódicas por ViewModel real. |
+| CA-11 | Dado un refresco automático con respuesta suspendida, cuando entra una señal periódica o retorna la pantalla, entonces la petición queda en curso sin que isRefreshing pase a true ni se reinicie el estado de carga; gesto/Reintentar sí activa el indicador hasta completar, fallar o cancelar. |
+| CA-12 | Dado el contenedor de actualización, cuando se muestra en reposo o durante actualización, entonces no aparecen botones ni textos «Actualizar/Actualizando» añadidos, y TalkBack conserva su customAction. |
 
 ## 6. Seguridad y privacidad
 

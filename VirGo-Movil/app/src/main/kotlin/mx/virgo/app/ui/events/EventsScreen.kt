@@ -103,7 +103,7 @@ fun ClientEvents(
                                 step = openStep
                             },
                             onCreate = { step = EventStep.CREATE },
-                            onRetry = viewModel::refresh,
+                            onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
                             shortcuts = shortcuts,
                         )
                     }
@@ -136,7 +136,7 @@ private fun EventDetailStep(
                 onEdit = { onStep(EventStep.EDIT) },
                 onGuests = { onStep(EventStep.GUESTS) },
                 onTasks = { onStep(EventStep.TASKS) },
-                onRetry = { viewModel.open(detail.eventId) },
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.open(detail.eventId) } },
                 onBack = viewModel::closeDetail,
             ),
         )

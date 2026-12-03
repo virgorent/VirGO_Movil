@@ -64,7 +64,7 @@ fun OwnerVenueTool(
                 onPricing = viewModel::editPricing,
                 onSetups = viewModel::editSetups,
                 onSave = if (tool == VenueTool.PRICING) viewModel::savePricing else viewModel::saveSetups,
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
             ),
             today = LocalDate.now(),
         )

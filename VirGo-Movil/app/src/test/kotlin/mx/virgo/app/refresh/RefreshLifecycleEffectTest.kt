@@ -31,6 +31,8 @@ class RefreshLifecycleEffectTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private var reads = 0
+
     @Test
     fun pausedDestinationHasNoCollectorAndResumeRefreshesOnceWithLatestCallback() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -39,7 +41,6 @@ class RefreshLifecycleEffectTest {
         val owner = DestinationOwner()
         val multiplier = mutableStateOf(1)
         val visible = mutableStateOf(true)
-        var reads = 0
         compose.setContent {
             if (visible.value) {
                 val increment = multiplier.value
@@ -66,12 +67,7 @@ class RefreshLifecycleEffectTest {
                 assertEquals(1, reads)
                 assertTrue(signals.tryEmit(Unit))
             }
-            compose.runOnIdle {
-                assertEquals(11, reads)
-                controller.launch { awaitCancellation() }
-                assertTrue(controller.isRefreshing.value)
-                owner.registry.currentState = Lifecycle.State.STARTED
-            }
+            suspendReadAndPause(controller, owner)
             assertPausedDestination(controller, signals, owner)
             compose.runOnIdle {
                 assertEquals(11, reads)
@@ -84,11 +80,24 @@ class RefreshLifecycleEffectTest {
             }
             compose.runOnIdle {
                 assertEquals(0, signals.subscriptionCount.value)
+                assertFalse(controller.isRequestInFlight.value)
                 assertFalse(controller.isRefreshing.value)
                 owner.registry.currentState = Lifecycle.State.DESTROYED
             }
         } finally {
             scope.cancel()
+        }
+    }
+
+    private fun suspendReadAndPause(
+        controller: RefreshController,
+        owner: DestinationOwner,
+    ) {
+        compose.runOnIdle {
+            controller.launch { awaitCancellation() }
+            assertTrue(controller.isRequestInFlight.value)
+            assertFalse(controller.isRefreshing.value)
+            owner.registry.currentState = Lifecycle.State.STARTED
         }
     }
 
@@ -99,6 +108,7 @@ class RefreshLifecycleEffectTest {
     ) {
         compose.runOnIdle {
             assertEquals(0, signals.subscriptionCount.value)
+            assertFalse(controller.isRequestInFlight.value)
             assertFalse(controller.isRefreshing.value)
             assertTrue(signals.tryEmit(Unit))
             owner.registry.currentState = Lifecycle.State.CREATED

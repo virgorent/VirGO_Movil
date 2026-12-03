@@ -28,6 +28,9 @@ class RefreshController(
     private val lock = Any()
     private val refreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = refreshing.asStateFlow()
+    private val requestInFlight = MutableStateFlow(false)
+    val isRequestInFlight: StateFlow<Boolean> = requestInFlight.asStateFlow()
+    private var manualRequested = false
     private var generation = 0L
     private var request: Job? = null
     private var requestKey: Any? = Unit
@@ -55,12 +58,31 @@ class RefreshController(
         }
     }
 
+    /**
+     * Ejecuta el callback de la persona (gesto, acción accesible o Reintentar).
+     * Si admite una lectura, o reutiliza una en curso de la misma clave, enciende el indicador manual;
+     * el retorno y el sondeo llaman a [launch] directamente y permanecen silenciosos.
+     */
+    fun manualRefresh(action: () -> Unit) {
+        synchronized(lock) {
+            val previous = manualRequested
+            manualRequested = true
+            try {
+                action()
+            } finally {
+                manualRequested = previous
+            }
+        }
+    }
+
     fun launch(
         key: Any? = Unit,
         block: suspend () -> Unit,
     ): Job? {
         val job =
             synchronized(lock) {
+                val manual = manualRequested
+                manualRequested = false
                 val nextIdentity = currentIdentity()
                 if (nextIdentity != identity) {
                     identity = nextIdentity
@@ -68,32 +90,50 @@ class RefreshController(
                     stopObservationLocked()
                     stopLocked()
                 }
-                val sessionEnded = nextIdentity == null && sessionChanged
-                val sameKeyInFlight = request != null && requestKey == key
-                if (sessionEnded || sameKeyInFlight) return null
-                if (request != null) stopLocked()
-                requestKey = key
-                requested = true
-                val ticket = Ticket(this, generation, key, nextIdentity)
-                refreshing.value = true
-                scope
-                    .launch(ticket, start = CoroutineStart.LAZY) {
-                        ensureCurrent()
-                        block()
-                    }.also { admitted ->
-                        request = admitted
-                        admitted.invokeOnCompletion {
-                            synchronized(lock) {
-                                if (request === admitted) {
-                                    request = null
-                                    refreshing.value = false
-                                }
-                            }
-                        }
+                when {
+                    nextIdentity == null && sessionChanged -> null
+                    request != null && requestKey == key -> {
+                        // Una acción manual sobre la misma clave reaprovecha la lectura en curso.
+                        if (manual) refreshing.value = true
+                        null
                     }
+                    else -> {
+                        if (request != null) stopLocked()
+                        admitLocked(key, manual, block)
+                    }
+                }
             }
-        job.start()
+        job?.start()
         return job
+    }
+
+    /** Debe llamarse con [lock] tomado; registra la petición y su limpieza al completar. */
+    private fun admitLocked(
+        key: Any?,
+        manual: Boolean,
+        block: suspend () -> Unit,
+    ): Job {
+        requestKey = key
+        requested = true
+        val ticket = Ticket(this, generation, key, identity)
+        requestInFlight.value = true
+        refreshing.value = manual
+        val admitted =
+            scope.launch(ticket, start = CoroutineStart.LAZY) {
+                ensureCurrent()
+                block()
+            }
+        request = admitted
+        admitted.invokeOnCompletion {
+            synchronized(lock) {
+                if (request === admitted) {
+                    request = null
+                    requestInFlight.value = false
+                    refreshing.value = false
+                }
+            }
+        }
+        return admitted
     }
 
     /** Se llama inmediatamente después de cada lectura suspendida y antes de publicar datos. */
@@ -162,6 +202,7 @@ class RefreshController(
         if (!observed) requested = false
         val previous = request
         request = null
+        requestInFlight.value = false
         refreshing.value = false
         previous?.cancel()
     }

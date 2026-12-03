@@ -47,7 +47,7 @@ fun EventFormScreen(
                 EventFormActions(
                     onForm = viewModel::update,
                     onSave = viewModel::save,
-                    onRetry = { eventId?.let(viewModel::load) },
+                    onRetry = { viewModel.refreshController.manualRefresh { eventId?.let(viewModel::load) } },
                     onBack = onBack,
                 ),
             )

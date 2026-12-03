@@ -16,6 +16,7 @@
 - Un adaptador Compose reutilizable conecta `Lifecycle ON_RESUME` y `repeatOnLifecycle(STARTED)` al ciclo de vida de la entrada de navegación activa.
 - El ViewModel recibe los eventos, decide la lectura y publica el estado; la UI no invoca repositorios.
 - Un componente de `:core:designsystem` envuelve `PullToRefreshBox` de Material 3 y ofrece alternativa accesible.
+- Revisión aprobada por Cesar el 2026-12-02: sin botón visible de actualización; customAction de semantics. Estado de petición en curso separado del indicador exclusivamente manual; retorno y polling silenciosos.
 - Autorización final de Cesar el 2026-12-02: implementar el resto de 044 y diferir avisos a 041/105 sin crear destinos ni contratos.
 
 ## 2. Contexto técnico
@@ -129,7 +130,8 @@ La exclusión es por lectura lógica y ViewModel propietario. Evitar múltiples 
 
 ### 6.3 UI y seguridad
 
-- `VirGoRefreshContainer` usa `PullToRefreshBox(isRefreshing, onRefresh)` y delega todo al ViewModel. Permite scroll/gesto con contenido vacío o error y acción accesible de actualizar con texto en recursos.
+- `VirGoRefreshContainer` usa `PullToRefreshBox(isRefreshing, onRefresh)` y delega todo al ViewModel. Permite scroll/gesto con contenido vacío o error y customAction accesible con texto en recursos, sin TextButton ni rótulo visible añadido.
+- Las lecturas son silenciosas por defecto. El contenedor y callbacks Reintentar marcan explícitamente la solicitud como manual mediante el coordinador; el lifecycle conserva el callback silencioso. La exclusión de red no depende del indicador visual; una lectura automática suspendida no publica `isRefreshing=true` ni reinicia `loading`.
 - Datos previos, filtros y borradores permanecen; usar `isRefreshing` separado del estado de primera carga cuando proceda.
 - La UI solo conecta el efecto reutilizable y el contenedor; no crea temporizadores ni llamadas Retrofit.
 - Hilt conserva los repositorios y sesión existentes. `RefreshController` acepta `RefreshTrigger` por constructor y un fake emite señales en pruebas. El futuro push decide cuándo invalidar, pero no altera las pantallas ni elimina la actualización manual.

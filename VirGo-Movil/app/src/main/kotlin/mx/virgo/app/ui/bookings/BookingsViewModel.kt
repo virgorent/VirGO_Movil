@@ -68,7 +68,7 @@ class BookingsViewModel
             }
             // An explicit folio lookup is never repeated by polling.
             if (mutableState.value.searching) {
-                if (refreshController.isRefreshing.value) return
+                if (refreshController.isRequestInFlight.value) return
                 mutableState.value = mutableState.value.copy(searching = false)
             }
             refreshController.launch("inbox") {
@@ -132,7 +132,7 @@ class BookingsViewModel
         /** `010` RF-02–RF-05: valida antes de llamar; un 200 abre el mismo comprobante que la lista. */
         fun searchFolio() {
             val current = mutableState.value
-            if (current.searching && refreshController.isRefreshing.value) return
+            if (current.searching && refreshController.isRequestInFlight.value) return
             val folio = BookingFolio.normalize(current.folioQuery)
             if (folio == null) {
                 mutableState.value = current.copy(folioError = FolioError.FORMAT)

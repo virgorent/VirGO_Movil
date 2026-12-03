@@ -65,7 +65,7 @@ fun MessagesInbox(viewModel: MessagesViewModel = hiltViewModel()) {
                 onVenue = viewModel::compose,
                 onInput = viewModel::changeInput,
                 onSend = viewModel::send,
-                onRetry = viewModel::refresh,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
             ),
         )
     }

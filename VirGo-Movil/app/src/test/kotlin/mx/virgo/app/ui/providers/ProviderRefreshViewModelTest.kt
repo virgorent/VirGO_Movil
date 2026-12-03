@@ -82,7 +82,7 @@ class ProviderRefreshViewModelTest {
         }
 
     @Test
-    fun insightsDiscardManualRefreshDuringSlowReadWithoutAQueue() =
+    fun insightsDiscardRefreshDuringSlowReadWithoutAQueue() =
         runTest(main.testDispatcher) {
             val quotes = CountingQuotes().apply { gate = CompletableDeferred() }
             val vm = insights(quotes)
@@ -91,13 +91,15 @@ class ProviderRefreshViewModelTest {
             repeat(3) {
                 advanceTimeBy(10_000)
                 runCurrent()
-                vm.refresh()
+                vm.refreshController.manualRefresh { vm.refresh() }
             }
             assertEquals(1, quotes.calls)
+            assertTrue(vm.refreshController.isRequestInFlight.value)
             assertTrue(vm.refreshController.isRefreshing.value)
             quotes.gate!!.complete(Unit)
             runCurrent()
             assertEquals(1, quotes.calls)
+            assertFalse(vm.refreshController.isRequestInFlight.value)
             assertFalse(vm.refreshController.isRefreshing.value)
             advanceTimeBy(10_000)
             runCurrent()

@@ -53,7 +53,13 @@ fun ClientPayments(
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
         PaymentsContent(
             state,
-            PaymentsActions(viewModel::updateForm, viewModel::add, viewModel::remove, onEvent, viewModel::refresh),
+            PaymentsActions(
+                viewModel::updateForm,
+                viewModel::add,
+                viewModel::remove,
+                onEvent,
+                { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+            ),
         )
     }
 }
