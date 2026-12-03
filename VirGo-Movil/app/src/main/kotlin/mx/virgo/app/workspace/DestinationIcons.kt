@@ -1,4 +1,4 @@
-package mx.virgo.app.demo
+package mx.virgo.app.workspace
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat

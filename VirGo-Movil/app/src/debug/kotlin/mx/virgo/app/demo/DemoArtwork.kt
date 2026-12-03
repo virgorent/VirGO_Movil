@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
 import mx.virgo.app.ui.guest.GuestMap
 import mx.virgo.app.ui.guest.VenueSamples
+import mx.virgo.app.workspace.DemoMetrics
 
 /** Original geometric illustrations: no remote photographs, permissions or image loader. */
 @Composable

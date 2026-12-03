@@ -165,6 +165,21 @@ class AccountRepositoryImplTest {
 
             assertEquals(AppResult.Failure(AppError.Network), repository.deleteAccount())
         }
+
+    @Test
+    fun deleteAccountConflictCarriesServerTitle() =
+        runTest {
+            server.enqueue(
+                MockResponse().setResponseCode(409).setBody(
+                    """{"title":"Tienes reservas activas. Cancélalas antes de borrar tu cuenta.","status":409}""",
+                ),
+            )
+
+            assertEquals(
+                AppResult.Failure(AppError.Refused("Tienes reservas activas. Cancélalas antes de borrar tu cuenta.")),
+                repository.deleteAccount(),
+            )
+        }
 }
 
 private const val TOKEN = "header.payload.signature"

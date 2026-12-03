@@ -1,4 +1,4 @@
-package mx.virgo.app.demo
+package mx.virgo.app.workspace
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.WindowInsets

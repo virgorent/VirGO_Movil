@@ -94,6 +94,7 @@ class MessagesViewModel
             ui.value =
                 ui.value.copy(thread = ThreadState(conversation), composing = null, input = "", sendFailed = false)
             viewModelScope.launch {
+                repository.markRead(conversation.id)
                 val loaded =
                     when (val result = repository.messages(conversation.id)) {
                         is AppResult.Success -> ThreadState(conversation, result.value, loading = false)

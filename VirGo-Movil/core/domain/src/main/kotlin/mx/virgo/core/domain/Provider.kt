@@ -70,6 +70,8 @@ data class ProviderDraft(
     val responseTime: String = "",
     val packages: List<ProviderPackage> = emptyList(),
     val zones: Set<String> = emptySet(),
+    /** URLs de la galería en orden; se reenvían para no perderlas al editar. */
+    val gallery: List<String> = emptyList(),
 )
 
 enum class ProviderField {
@@ -104,7 +106,7 @@ object ProviderValidator {
 }
 
 fun Provider.toDraft(): ProviderDraft =
-    ProviderDraft(businessName, category, description, pricing, responseTime, packages, zones.toSet())
+    ProviderDraft(businessName, category, description, pricing, responseTime, packages, zones.toSet(), gallery)
 
 /** Servicio en la agenda del proveedor (esquema `gigs`). */
 data class Gig(

@@ -140,4 +140,17 @@ class AccountProfileScreenTest {
         compose.onNodeWithText("No se pudo borrar tu cuenta", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Borrar mi cuenta").performScrollTo().assertIsEnabled()
     }
+
+    @Test
+    fun refusedDeleteShowsServerTitle() {
+        show(
+            AccountProfileUiState(
+                loading = false,
+                canDeleteAccount = true,
+                deleteFailed = true,
+                deleteRefusal = "Tienes reservas activas",
+            ),
+        )
+        compose.onNodeWithText("Tienes reservas activas").performScrollTo().assertIsDisplayed()
+    }
 }

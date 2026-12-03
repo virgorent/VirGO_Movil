@@ -81,7 +81,7 @@
     <string name="register_role_provider">Soy proveedor</string>
     <string name="register_role_group">Tipo de cuenta</string>
     <string name="register_role_note_owner">Podrás registrar tus salones y responder las solicitudes de cotización de los clientes.</string>
-    <string name="register_role_note_provider">Tu espacio de proveedor está en beta: algunas secciones todavía dicen «Próximamente».</string>
+    <string name="register_role_note_provider">Podrás publicar tu perfil y tus paquetes, y responder solicitudes de cotización.</string>
     <string name="register_benefit_prices">Precios</string>
     <string name="register_benefit_ai">Simulación IA</string>
     <string name="register_benefit_event">Tu evento</string>

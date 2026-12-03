@@ -1,6 +1,7 @@
 package mx.virgo.app.demo
 
 import androidx.annotation.StringRes
+import mx.virgo.app.workspace.DemoRole
 
 data class DemoSheetDefinition(
     val id: String,

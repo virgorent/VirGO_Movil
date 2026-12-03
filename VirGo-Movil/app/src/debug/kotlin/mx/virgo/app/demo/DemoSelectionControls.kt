@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import mx.virgo.app.workspace.DemoMetrics
 
 /** Selection is a field, not a primary action. Values are supplied by the caller. */
 @Composable

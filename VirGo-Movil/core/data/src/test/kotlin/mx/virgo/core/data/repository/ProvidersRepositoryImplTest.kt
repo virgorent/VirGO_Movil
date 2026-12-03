@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mx.virgo.core.common.AppError
@@ -11,6 +12,7 @@ import mx.virgo.core.common.AppResult
 import mx.virgo.core.common.AuthTokenProvider
 import mx.virgo.core.domain.Gig
 import mx.virgo.core.domain.ProviderCategory
+import mx.virgo.core.domain.ProviderDraft
 import mx.virgo.core.domain.ProviderPricing
 import mx.virgo.core.network.createOkHttpClient
 import mx.virgo.core.network.createProvidersApi
@@ -94,6 +96,23 @@ class ProvidersRepositoryImplTest {
             val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
             assertEquals(setOf("status"), body.keys)
             assertEquals("published", body["status"]!!.jsonPrimitive.content)
+        }
+
+    @Test
+    fun editingTheProfileKeepsTheGalleryInOrder() =
+        runTest {
+            server.enqueue(MockResponse().setBody(PROVIDER))
+            repository().update(
+                ProviderDraft(businessName = "DJ", gallery = listOf("https://f.mx/a.jpg", "https://f.mx/b.jpg")),
+            )
+
+            val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+            val gallery = body["gallery"]!!.jsonArray.map { it.jsonObject }
+            assertEquals(
+                listOf("https://f.mx/a.jpg", "https://f.mx/b.jpg"),
+                gallery.map { it["url"]!!.jsonPrimitive.content },
+            )
+            assertEquals(listOf("0", "1"), gallery.map { it["order"]!!.jsonPrimitive.content })
         }
 
     @Test

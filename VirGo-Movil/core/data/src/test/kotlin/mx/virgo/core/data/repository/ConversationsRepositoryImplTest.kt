@@ -6,6 +6,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.ConversationTarget
 import mx.virgo.core.network.createConversationsApi
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -88,5 +89,28 @@ class ConversationsRepositoryImplTest {
         runTest {
             server.enqueue(MockResponse().setResponseCode(501))
             assertEquals(AppResult.Failure(AppError.NotFound), repository.list())
+        }
+
+    @Test
+    fun startWithAProviderSendsTheProviderTarget() =
+        runTest {
+            server.enqueue(
+                MockResponse().setResponseCode(201).setBody("""{"id":"c","target":{"type":"provider","id":"p1"}}"""),
+            )
+            repository.start("p1", "Hola", ConversationTarget.PROVIDER)
+            val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+            val target = body["target"]?.jsonObject
+            assertEquals("provider", target?.get("type")?.jsonPrimitive?.content)
+            assertEquals("p1", target?.get("id")?.jsonPrimitive?.content)
+        }
+
+    @Test
+    fun markReadPatchesTheConversation() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(204))
+            assertTrue(repository.markRead("c-9") is AppResult.Success)
+            val request = server.takeRequest()
+            assertEquals("PATCH", request.method)
+            assertEquals("/api/v1/conversations/c-9/read", request.path)
         }
 }

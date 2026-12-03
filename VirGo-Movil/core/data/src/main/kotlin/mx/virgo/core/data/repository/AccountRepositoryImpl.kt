@@ -1,6 +1,7 @@
 package mx.virgo.core.data.repository
 
 import kotlinx.coroutines.CancellationException
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.AccountRepository
 import mx.virgo.core.domain.UserProfile
@@ -22,7 +23,16 @@ class AccountRepositoryImpl
 
         override suspend fun logout(): AppResult<Unit> = safeCall { authApi.logout().toUnitResult() }
 
-        override suspend fun deleteAccount(): AppResult<Unit> = safeCall { usersApi.deleteMe().toUnitResult() }
+        /** `409` trae el motivo en `title` (reservas activas, etc.); se muestra tal cual. */
+        override suspend fun deleteAccount(): AppResult<Unit> =
+            safeCall {
+                val response = usersApi.deleteMe()
+                if (response.code() == HTTP_CONFLICT) {
+                    AppResult.Failure(AppError.Refused(response.problemTitle()))
+                } else {
+                    response.toUnitResult()
+                }
+            }
 
         private fun Response<Unit>.toUnitResult(): AppResult<Unit> =
             if (isSuccessful) AppResult.Success(Unit) else AppResult.Failure(HttpException(this).toAppError())
@@ -47,3 +57,5 @@ internal fun UserProfileDto.toUserProfile(): UserProfile =
         role = role,
         isVerified = isVerified,
     )
+
+private const val HTTP_CONFLICT = 409
