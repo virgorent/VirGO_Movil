@@ -159,4 +159,18 @@ class BetaCatalogViewModelTest {
         assertEquals(listOf(all), model.state.value.venues)
         assertEquals(null, repository.nearbyRequests.last())
     }
+
+    @Test
+    fun backendWithoutDistancesIsNotTreatedAsNearby() {
+        val repository =
+            FakeVenueRepository().apply {
+                result = AppResult.Success(listOf(all))
+                nearbyResult = AppResult.Success(listOf(all))
+            }
+        val model = BetaCatalogViewModel(GetVenuesUseCase(repository)) { Coordinates(20.0, -100.0) }
+        model.onLocationPermission(granted = true)
+        assertEquals(NearbyStatus.UNAVAILABLE, model.state.value.nearby)
+        assertEquals(listOf(all), model.state.value.venues)
+        assertEquals(null, model.state.value.userLocation)
+    }
 }
