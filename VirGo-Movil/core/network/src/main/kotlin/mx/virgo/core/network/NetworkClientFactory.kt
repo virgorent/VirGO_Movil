@@ -8,6 +8,7 @@ import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
+import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
 import mx.virgo.core.network.interceptor.AuthInterceptor
@@ -52,6 +53,11 @@ fun createContactApi(
     baseUrl: String,
     client: OkHttpClient = defaultOkHttpClient(),
 ): ContactApi = createRetrofit(baseUrl, client).create(ContactApi::class.java)
+
+fun createUploadsApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): UploadsApi = createRetrofit(baseUrl, client).create(UploadsApi::class.java)
 
 fun createNoticesApi(
     baseUrl: String,

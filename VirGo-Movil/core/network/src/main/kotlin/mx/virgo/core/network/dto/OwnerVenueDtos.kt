@@ -23,6 +23,32 @@ data class OwnerVenueDto(
     val amenities: List<String> = emptyList(),
     val status: String? = null,
     val photos: List<String> = emptyList(),
+    val location: VenueLocationDto? = null,
+)
+
+/** `048`: solo ubicación o solo fotos; `null` se omite. */
+@Serializable
+data class PatchVenueMediaRequestDto(
+    val location: VenueLocationRequestDto? = null,
+    val photos: List<VenuePhotoRequestDto>? = null,
+)
+
+/** Sin valor por omisión en `type`: así siempre se envía `"Point"` (el serializador omite los valores por omisión). */
+@Serializable
+data class VenueLocationRequestDto(
+    val type: String,
+    val coordinates: List<Double>,
+)
+
+@Serializable
+data class VenuePhotoRequestDto(
+    val url: String,
+    val order: Int,
+)
+
+@Serializable
+data class UploadResponseDto(
+    val url: String,
 )
 
 /** Precio de la petición: `base`, `unit` (`hour`/`day`) y `minHours`. */
