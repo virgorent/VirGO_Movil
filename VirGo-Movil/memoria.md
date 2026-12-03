@@ -1172,3 +1172,10 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+
+### 2026-12-01 · Borrador del spec 041 (notificaciones push)
+
+- **Autor:** ccabrera-dev8 + Claude Code, a pedido de Karasu (líder).
+- **Qué:** borrador de `041-notificaciones-push` alineado al contrato backend `105-push-fcm` (PR #66 del backend): registrar el token con `POST /devices` al iniciar o restaurar sesión, retirarlo con `DELETE /devices/{deviceId}` al cerrar, permiso en Android 13+, deep link `{type, id}` y paso del secreto `GOOGLE_SERVICES_JSON` en el CI que se salta si viene vacío.
+- **Hallazgo:** Firebase tiene `mx.virgo.app.debug`, pero el build de debug usa `mx.virgo.app` (pregunta P-01).
+- **Pendiente:** aprobación de Karasu, respuestas P-01 a P-03 y `POST /devices` desplegado. No se escribió código.
