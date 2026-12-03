@@ -119,7 +119,8 @@ class BetaCatalogViewModel
                 viewModelScope.launch {
                     mutableState.value =
                         when (val result = getVenues(nearby = query)) {
-                            // Un backend sin `111` ignora la ubicación y no manda distancias: no es una búsqueda cercana.
+                            // Un backend sin `111` ignora la ubicación y no manda distancias:
+                            // no es una búsqueda cercana.
                             is AppResult.Success if result.value.isNotEmpty() &&
                                 result.value.all { it.distanceKm == null } ->
                                 mutableState.value.copy(
