@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import mx.virgo.app.R
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -57,6 +59,8 @@ fun AccountProfileScreen(
     viewModel: AccountProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    // `045`: al volver de verificar el correo, el perfil se vuelve a leer.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     AccountProfileContent(
         state,
         identity,

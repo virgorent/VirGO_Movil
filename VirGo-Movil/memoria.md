@@ -1172,3 +1172,13 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+
+### 2026-12-02 · `045`–`050` Cierre de pantallas de la app
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («tu termina, todo lo de la app… haz las pantallas») y, para `045`, «veo que en ningún momento me pide la verificación de correo».
+- **Qué incluye:** `045` verificar correo (después del registro y desde Perfil); `046` avisos con marcar leído y enlace a la pantalla de cada rol; `047` ayuda con preguntas frecuentes y formulario de contacto; `048` ubicación (GPS) y fotos del salón en el editor; `049` galería del proveedor y rutas internas que ya no abren «Próximamente»; `050` aceptar o rechazar cotización.
+- **Pulido:** Perfil se recarga al volver de verificar el correo.
+- **Backend pendiente:** `auth/email/verify/request`, avisos (`090`–`092`), contacto (`096`), `POST /uploads`, proveedores con `gallery`, `location` en respuestas de salones. Mientras no existan, cada pantalla dice que llega pronto. Contratos en `docs/contrato-apis-pendientes.md`.
+- **Verificación:** ktlint, detekt, lint y pruebas unitarias en verde; APK de prueba contra producción. Sin revisión en emulador ni aceptación visual todavía.
+- **2026-12-03, rama `feat/045-050-cierre`:** a pedido de Karasu se rehízo encima de #54 (`feat/mvp-tres-roles`) sin el rediseño `042` ni `043`, que siguen en pausa.
