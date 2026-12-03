@@ -10,4 +10,8 @@
     <string name="verify_resend_unavailable">Solicita un código nuevo más tarde.</string>
     <string name="verify_done">Correo verificado</string>
     <string name="verify_profile_row">Sin verificar · toca para verificar</string>
+    <string name="verify_sending">Enviando…</string>
+    <string name="verify_error_network">Sin conexión. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="verify_error_server">No pudimos verificar ahora. Inténtalo más tarde.</string>
+    <string name="verify_back">Volver</string>
 </resources>

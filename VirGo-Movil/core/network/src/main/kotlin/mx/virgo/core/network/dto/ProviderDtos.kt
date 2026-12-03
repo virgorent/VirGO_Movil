@@ -54,7 +54,6 @@ data class ProviderRequestDto(
     val zones: List<String>? = null,
     val gallery: List<ProviderPhotoDto>? = null,
     val status: String? = null,
-    val gallery: List<VenuePhotoRequestDto>? = null,
 )
 
 @Serializable

@@ -43,6 +43,5 @@ class VenueMediaRepositoryImpl
         override suspend fun upload(
             image: ImageUpload,
             purpose: String,
-        ): AppResult<String> =
-            contractCall { AppResult.Success(uploader.upload(image.bytes, image.mimeType, purpose)) }
+        ): AppResult<String> = contractCall { AppResult.Success(uploader.upload(image.bytes, image.mimeType, purpose)) }
     }

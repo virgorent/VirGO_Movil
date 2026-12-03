@@ -10,9 +10,9 @@ import mx.virgo.core.network.api.AuthApi
 import mx.virgo.core.network.api.ContactApi
 import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
+import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
-import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
@@ -29,6 +29,8 @@ import mx.virgo.core.network.createVenuesApi
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
+// Un proveedor por API del contrato; separarlos solo movería la lista.
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {

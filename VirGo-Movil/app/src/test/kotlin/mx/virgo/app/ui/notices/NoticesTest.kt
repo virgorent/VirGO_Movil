@@ -1,9 +1,9 @@
 package mx.virgo.app.ui.notices
 
-import mx.virgo.app.demo.DemoRole
-import mx.virgo.app.demo.noticeRoute
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.noticeRoute
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Notice

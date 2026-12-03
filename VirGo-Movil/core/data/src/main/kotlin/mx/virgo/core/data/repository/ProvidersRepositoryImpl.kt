@@ -16,7 +16,6 @@ import mx.virgo.core.network.dto.ProviderDto
 import mx.virgo.core.network.dto.ProviderPackageDto
 import mx.virgo.core.network.dto.ProviderPhotoDto
 import mx.virgo.core.network.dto.ProviderRequestDto
-import mx.virgo.core.network.dto.VenuePhotoRequestDto
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -58,7 +57,7 @@ class ProvidersRepositoryImpl
 
         override suspend fun setGallery(urls: List<String>): AppResult<Provider> =
             contractCall {
-                val gallery = urls.mapIndexed { index, url -> VenuePhotoRequestDto(url, index) }
+                val gallery = urls.mapIndexed { index, url -> ProviderPhotoDto(url, index) }
                 AppResult.Success(api.update(ProviderRequestDto(gallery = gallery)).toProvider())
             }
 

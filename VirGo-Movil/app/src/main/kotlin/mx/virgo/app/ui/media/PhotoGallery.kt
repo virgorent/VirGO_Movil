@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -126,8 +127,7 @@ private fun PhotoTile(
         VirGoPhoto(
             url = url,
             contentDescription = stringResource(R.string.venue_media_photo, number),
-            modifier = Modifier.size(PHOTO_DP.dp),
-            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.size(PHOTO_DP.dp).clip(RoundedCornerShape(12.dp)),
         )
         Surface(
             color = MaterialTheme.colorScheme.surface.copy(alpha = CHIP_ALPHA),

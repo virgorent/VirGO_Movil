@@ -33,7 +33,13 @@ class VenueMediaRepositoryImplTest {
             OkHttpClient
                 .Builder()
                 .addInterceptor { chain ->
-                    chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer t").build())
+                    chain.proceed(
+                        chain
+                            .request()
+                            .newBuilder()
+                            .header("Authorization", "Bearer t")
+                            .build(),
+                    )
                 }.build()
         repository =
             VenueMediaRepositoryImpl(

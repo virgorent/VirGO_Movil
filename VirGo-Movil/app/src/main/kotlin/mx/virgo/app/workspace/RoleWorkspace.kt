@@ -424,43 +424,6 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
 /** Pantallas iguales para los tres roles (`046` avisos, `047` ayuda). */
 private val SHARED_SCREENS = mapOf("notifications" to WorkspaceScreen.NOTICES, "help" to WorkspaceScreen.HELP)
 
-/**
- * Pasos que viven dentro de otra pantalla conectada: navegar a ellos abre esa pantalla (nunca «Próximamente»)
- * y no se listan en «Más secciones».
- */
-private val ROUTE_ALIASES: Map<DemoRole, Map<String, String>> =
-    mapOf(
-        DemoRole.CLIENT to
-            mapOf(
-                "venue" to "explore",
-                "recommended" to "explore",
-                "venueReviews" to "explore",
-                "quoteNew" to "quotes",
-                "quote" to "quotes",
-                "booking" to "bookings",
-                "payment" to "bookings",
-                "receipt" to "bookings",
-                "manageBooking" to "bookings",
-                "review" to "bookings",
-                "timeline" to "tasks",
-                "reminders" to "tasks",
-                "share" to "guests",
-                "invitation" to "guests",
-            ),
-        DemoRole.OWNER to mapOf("venueEditor" to "ownerVenues", "ownerRequest" to "ownerRequests"),
-        DemoRole.PROVIDER to emptyMap(),
-    )
-
-internal fun resolveRoute(
-    role: DemoRole,
-    route: String,
-): String = ROUTE_ALIASES[role]?.get(route) ?: route
-
-internal fun isRouteAlias(
-    role: DemoRole,
-    route: String,
-): Boolean = ROUTE_ALIASES[role]?.containsKey(route) == true
-
 /** Una sola fuente para el menú «Secciones» y el ruteo: lo conectado no lleva «Próximamente». */
 internal fun isConnectedRoute(
     role: DemoRole,
@@ -477,39 +440,3 @@ private fun workspaceScreen(
     SHARED_SCREENS[route]
         ?: CONNECTED_SCREENS[role]?.get(route)
         ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.SECTION
-
-/** Primer tramo del `link` de un aviso (`/quotes/…`) → pantalla del rol; `null` si no hay una. */
-private val NOTICE_LINKS: Map<DemoRole, Map<String, String>> =
-    mapOf(
-        DemoRole.CLIENT to
-            mapOf(
-                "quotes" to "quotes",
-                "bookings" to "bookings",
-                "conversations" to "messages",
-                "events" to "event",
-                "payments" to "payments",
-            ),
-        DemoRole.OWNER to
-            mapOf(
-                "quotes" to "ownerRequests",
-                "bookings" to "ownerCalendar",
-                "conversations" to "messages",
-                "reviews" to "ownerReviews",
-                "payments" to "ownerPayments",
-            ),
-        DemoRole.PROVIDER to
-            mapOf(
-                "quotes" to "providerRequests",
-                "bookings" to "providerAgenda",
-                "conversations" to "messages",
-                "reviews" to "providerReviews",
-            ),
-    )
-
-internal fun noticeRoute(
-    role: DemoRole,
-    link: String,
-): String? {
-    val section = link.removePrefix("/").substringBefore('/').substringBefore('?')
-    return NOTICE_LINKS[role]?.get(section)?.takeIf { DemoDestinations.allows(role, it) }
-}

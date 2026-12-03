@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,8 +36,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
-import mx.virgo.app.ui.auth.AuthHero
-import mx.virgo.app.ui.auth.AuthSheet
 import mx.virgo.app.ui.auth.AuthTextField
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.theme.pageBackground
@@ -77,13 +80,18 @@ internal fun VerifyEmailContent(
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
-        AuthHero(
-            title = stringResource(R.string.verify_title),
-            body = stringResource(R.string.verify_lead, state.email),
-            onBack = actions.onBack,
-            showLogo = false,
-        )
-        AuthSheet {
+        IconButton(onClick = actions.onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.verify_back))
+        }
+        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+            Text(stringResource(R.string.verify_title), style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.verify_lead, state.email),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
             AuthTextField(
                 value = state.code,
                 onValueChange = onCodeChange,
@@ -112,7 +120,7 @@ internal fun VerifyEmailContent(
                 enabled = !state.resending,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text(stringResource(if (state.resending) R.string.recover_sending else R.string.recover_resend))
+                Text(stringResource(if (state.resending) R.string.verify_sending else R.string.recover_resend))
             }
             actions.onLater?.let { later ->
                 TextButton(onClick = later, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
@@ -128,8 +136,8 @@ private fun VerifyMessage(state: VerifyEmailUiState) {
     val (text, isError) =
         when (state.problem) {
             VerifyProblem.WRONG_CODE -> stringResource(R.string.recover_error_wrong_code) to true
-            VerifyProblem.NETWORK -> stringResource(R.string.recover_error_network) to true
-            VerifyProblem.SERVER -> stringResource(R.string.recover_error_server) to true
+            VerifyProblem.NETWORK -> stringResource(R.string.verify_error_network) to true
+            VerifyProblem.SERVER -> stringResource(R.string.verify_error_server) to true
             VerifyProblem.RESEND_UNAVAILABLE -> stringResource(R.string.verify_resend_unavailable) to true
             null -> if (state.resent) stringResource(R.string.verify_resent, state.email) to false else return
         }

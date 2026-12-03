@@ -27,6 +27,7 @@ import mx.virgo.app.ui.verify.VerifyEmailScreen
 import mx.virgo.app.workspace.DemoRole
 import mx.virgo.app.workspace.RoleWorkspace
 
+@Suppress("LongMethod")
 @Composable
 fun VirGoNavHost(
     navController: NavHostController,
