@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package mx.virgo.app.demo
 
 import androidx.activity.compose.BackHandler
@@ -12,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -21,10 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
 import mx.virgo.app.ui.account.AccountProfileScreen
+import mx.virgo.app.ui.account.LocalProfileSections
 import mx.virgo.app.ui.account.SessionIdentity
 import mx.virgo.app.ui.assistant.ClientAssistant
 import mx.virgo.app.ui.beta.BetaSectionScreen
 import mx.virgo.app.ui.beta.BetaSectionsMenu
+import mx.virgo.app.ui.beta.LocalAccountName
+import mx.virgo.app.ui.beta.ProfileSections
 import mx.virgo.app.ui.beta.betaTitle
 import mx.virgo.app.ui.bookings.ClientBookings
 import mx.virgo.app.ui.events.ClientEvents
@@ -98,26 +104,22 @@ private fun BetaWorkspace(
     owner: OwnerSlots,
 ) {
     var history by rememberSaveable(role) { mutableStateOf(role.home) }
-    var sections by rememberSaveable { mutableStateOf(false) }
     val route = history.substringAfterLast("|")
     val navigate: (String) -> Unit = {
         check(DemoDestinations.allows(role, it))
         history = pushDemoRoute(history, it)
-        sections = false
     }
-    val back: () -> Unit = {
-        if (sections) sections = false else history = history.substringBeforeLast("|", role.home)
-    }
-    BackHandler(enabled = sections || history.contains("|"), onBack = back)
+    val back: () -> Unit = { history = history.substringBeforeLast("|", role.home) }
+    BackHandler(enabled = history.contains("|"), onBack = back)
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             // El catálogo y las cotizaciones tienen su propio encabezado (035 RF-08); el resto usa el del espacio.
-            if (sections || !(role == DemoRole.CLIENT && route in OWN_HEADER_ROUTES)) {
+            if (!drawsOwnHeader(role, route)) {
                 VirGoPageHeader(
-                    title = stringResource(if (sections) R.string.beta_sections else betaTitle(role, route)),
+                    title = stringResource(betaTitle(role, route)),
                     kicker = stringResource(role.label),
-                    onBack = if (sections || history.contains("|")) back else null,
+                    onBack = if (history.contains("|")) back else null,
                     backContentDescription = stringResource(R.string.demo_back),
                 )
             }
@@ -127,9 +129,8 @@ private fun BetaWorkspace(
                 role,
                 route,
                 navigate,
-                onIndex = { sections = !sections },
+                onIndex = null,
                 systemInsets = false,
-                indexLabel = R.string.beta_sections,
             )
         },
     ) { padding ->
@@ -138,17 +139,19 @@ private fun BetaWorkspace(
             color = pageBackground(),
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            WorkspaceBody(
-                screen = if (sections) WorkspaceScreen.SECTIONS else workspaceScreen(role, route),
-                role = role,
-                route = route,
-                navigate = navigate,
-                identity = SessionIdentity(accountName, accountEmail, role.label),
-                onLogout = onLogout,
-                accountScreen = accountScreen,
-                owner = owner,
-                back = back,
-            )
+            CompositionLocalProvider(LocalAccountName provides accountName) {
+                WorkspaceBody(
+                    screen = workspaceScreen(role, route),
+                    role = role,
+                    route = route,
+                    navigate = navigate,
+                    identity = SessionIdentity(accountName, accountEmail, role.label),
+                    onLogout = onLogout,
+                    accountScreen = accountScreen,
+                    owner = owner,
+                    back = back,
+                )
+            }
         }
     }
 }
@@ -159,6 +162,14 @@ private val EVENT_ROUTES = EVENT_STEPS.keys
 
 /** Catálogo, detalle y comparación de proveedores (`011`) viven en una sola pantalla con pasos. */
 private val PROVIDER_CATALOG_ROUTES = setOf("providers", "provider", "compare")
+
+private fun drawsOwnHeader(
+    role: DemoRole,
+    route: String,
+): Boolean = route in HERO_ROUTES || role == DemoRole.CLIENT && route in OWN_HEADER_ROUTES
+
+/** 042 RF-23: pantallas con encabezado de degradado propio para todos los roles. */
+private val HERO_ROUTES = setOf("profile", "ownerHome")
 
 /** Pantallas del cliente que dibujan su propio encabezado con pasos internos. */
 private val OWN_HEADER_ROUTES = setOf("explore", "quotes") + EVENT_ROUTES + PROVIDER_CATALOG_ROUTES
@@ -215,7 +226,10 @@ private fun WorkspaceBody(
 ) {
     when (screen) {
         WorkspaceScreen.SECTIONS -> BetaSectionsMenu(role, navigate)
-        WorkspaceScreen.ACCOUNT -> accountScreen(identity, onLogout)
+        WorkspaceScreen.ACCOUNT ->
+            CompositionLocalProvider(LocalProfileSections provides { ProfileSections(role, navigate) }) {
+                accountScreen(identity, onLogout)
+            }
         WorkspaceScreen.SECTION -> BetaSectionScreen(role, route, identity.name, identity.email)
         in OWNER_SCREENS -> OwnerScreen(screen, identity.name, navigate, owner)
         in PROVIDER_SCREENS -> ProviderScreen(screen, navigate, owner.providerHome)

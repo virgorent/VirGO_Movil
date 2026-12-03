@@ -2,24 +2,29 @@ package mx.virgo.app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import mx.virgo.app.R
 import mx.virgo.app.demo.DemoRole
 import mx.virgo.app.demo.RoleWorkspace
 import mx.virgo.app.session.ActiveSession
 import mx.virgo.app.session.SessionRole
 import mx.virgo.app.ui.beta.BetaCatalogScreen
-import mx.virgo.app.ui.beta.BetaUnavailableScreen
 import mx.virgo.app.ui.login.LoginScreen
+import mx.virgo.app.ui.recover.RecoverScreen
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.venuedetail.VenueDetailActions
 import mx.virgo.app.ui.venuedetail.VenueDetailScreen
+import mx.virgo.app.ui.welcome.OnboardingPrefs
+import mx.virgo.app.ui.welcome.TourScreen
+import mx.virgo.app.ui.welcome.WelcomeScreen
 
+@Suppress("LongMethod")
 @Composable
 fun VirGoNavHost(
     navController: NavHostController,
@@ -28,7 +33,10 @@ fun VirGoNavHost(
     onSessionRefresh: () -> Unit = {},
     onLogout: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val onboarded = remember { OnboardingPrefs.seen(context) }
     LaunchedEffect(session) {
+        if (session != null) OnboardingPrefs.markSeen(context)
         val currentRoute = navController.currentDestination?.route
         when {
             session != null && currentRoute != HomeRoute::class.qualifiedName -> navController.navigateToHome()
@@ -41,9 +49,15 @@ fun VirGoNavHost(
     }
     NavHost(
         navController = navController,
-        startDestination = if (session != null) HomeRoute else GuestHomeRoute,
+        startDestination =
+            when {
+                session != null -> HomeRoute
+                onboarded -> GuestHomeRoute
+                else -> WelcomeRoute
+            },
         modifier = modifier,
     ) {
+        firstTimeDestinations(navController) { OnboardingPrefs.markSeen(context) }
         guestHomeDestination(
             onLoginClick = { navController.navigate(LoginRoute) },
             onRegisterClick = { navController.navigate(RegisterRoute()) },
@@ -91,6 +105,29 @@ private fun NavHostController.navigateToHome() {
             launchSingleTop = true
         },
     )
+}
+
+/** 042 RF-24/RF-25: bienvenida y recorrido; al terminar el recorrido se marca como visto. */
+private fun NavGraphBuilder.firstTimeDestinations(
+    navController: NavHostController,
+    onSeen: () -> Unit,
+) {
+    composable<WelcomeRoute> {
+        WelcomeScreen(
+            onRegister = { navController.navigate(RegisterRoute()) },
+            onLogin = { navController.navigate(LoginRoute) },
+            onBrowse = { navController.navigate(TourRoute) },
+        )
+    }
+    composable<TourRoute> {
+        TourScreen(onDone = {
+            onSeen()
+            navController.navigate(GuestHomeRoute) {
+                popUpTo(navController.graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        })
+    }
 }
 
 private fun NavGraphBuilder.guestHomeDestination(
@@ -148,7 +185,8 @@ private fun NavGraphBuilder.registerDestination(
 
 private fun NavGraphBuilder.recoverDestination(onBackClick: () -> Unit) {
     composable<RecoverRoute> {
-        BetaUnavailableScreen(title = R.string.beta_recovery, onBack = onBackClick)
+        // 004 T405: recuperación conectada a `password/forgot` y `password/reset`; al terminar vuelve al login.
+        RecoverScreen(onDone = onBackClick, onBackClick = onBackClick)
     }
 }
 

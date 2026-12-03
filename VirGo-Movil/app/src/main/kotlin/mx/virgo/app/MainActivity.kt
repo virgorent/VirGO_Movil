@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         // 042 RF-07: la barra de estado va sobre la franja índigo, con íconos claros.
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
         setContent {
             VirGoApp()
         }

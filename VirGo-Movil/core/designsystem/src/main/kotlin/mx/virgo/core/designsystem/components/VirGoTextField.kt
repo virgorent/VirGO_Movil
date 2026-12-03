@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +20,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import mx.virgo.core.designsystem.R
+import mx.virgo.core.designsystem.theme.VirGoFieldLine
 import mx.virgo.core.designsystem.theme.VirGoTheme
+import mx.virgo.core.designsystem.theme.isDarkScheme
 
 @Composable
 fun VirGoTextField(
@@ -52,15 +55,15 @@ fun VirGoTextField(
         keyboardActions = keyboardActions,
         singleLine = singleLine,
         isError = isError,
-        shape = MaterialTheme.shapes.small,
+        shape = FieldShape,
         colors =
             OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                errorContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                errorContainerColor = MaterialTheme.colorScheme.surface,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                unfocusedBorderColor = if (isDarkScheme()) MaterialTheme.colorScheme.outline else VirGoFieldLine,
                 errorBorderColor = MaterialTheme.colorScheme.error,
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -101,3 +104,6 @@ internal fun VirGoTextFieldPreview() {
         }
     }
 }
+
+/** 042 RF-21: campos blancos con esquinas de 14 dp y borde lila suave. */
+private val FieldShape = RoundedCornerShape(14.dp)

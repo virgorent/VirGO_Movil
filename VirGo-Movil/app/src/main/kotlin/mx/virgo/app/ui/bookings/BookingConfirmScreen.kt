@@ -29,10 +29,10 @@ import mx.virgo.app.ui.venuedetail.priceText
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
-import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoPageHeader
+import mx.virgo.core.designsystem.components.VirGoPartyButton
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.designsystem.theme.VirGoTone
@@ -140,7 +140,7 @@ private fun ConfirmForm(
         )
     }
     state.error?.let { ErrorBanner(message = stringResource(bookingErrorText(it))) }
-    VirGoButton(
+    VirGoPartyButton(
         onClick = actions.onConfirm,
         enabled = !state.sending,
         text = stringResource(if (state.sending) R.string.booking_sending else R.string.booking_confirm),

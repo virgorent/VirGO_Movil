@@ -1,7 +1,6 @@
 package mx.virgo.core.designsystem.components
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,17 +28,17 @@ fun VirGoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        // 042 RF-08: esquinas de 20 dp y sombra suave en lugar de borde.
-        shape = RoundedCornerShape(20.dp),
+        // 042 RF-23: tarjeta blanca, esquinas de 22 dp y sombra lila suave, sin borde.
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA)),
-        modifier = modifier,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        modifier = modifier.shadow(8.dp, CardShape, ambientColor = CardShadow, spotColor = CardShadow),
         content = content,
     )
 }
 
-private const val CARD_BORDER_ALPHA = 0.5f
+private val CardShape = RoundedCornerShape(22.dp)
+private val CardShadow = Color(0x553C2C9E)
 
 @Preview(name = "Claro", widthDp = 393)
 @Preview(name = "Oscuro", widthDp = 393, uiMode = Configuration.UI_MODE_NIGHT_YES)

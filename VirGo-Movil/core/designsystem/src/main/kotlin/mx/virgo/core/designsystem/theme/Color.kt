@@ -5,6 +5,11 @@ import androidx.compose.ui.graphics.Color
 // 042 «Listón»: paleta viva. Los tonos «Strong» son los que llevan texto blanco encima (AA 4.5:1).
 val VirGoIndigo = Color(0xFF3B2FE0)
 val VirGoLilac = Color(0xFF8F7BFF)
+val VirGoViolet = Color(0xFF7B5CFF)
+val VirGoLilacSoft = Color(0xFFEDE9FF)
+val VirGoPageSoft = Color(0xFFF6F5FB)
+val VirGoFieldLine = Color(0xFFE4E1F2)
+val VirGoMutedInk = Color(0xFF6C6888)
 val VirGoPink = Color(0xFFFF3D6E)
 val VirGoPinkStrong = Color(0xFFE11D5A)
 val VirGoSun = Color(0xFFFFC531)

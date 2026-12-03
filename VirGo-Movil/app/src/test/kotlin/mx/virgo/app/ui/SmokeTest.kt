@@ -19,15 +19,17 @@ import mx.virgo.app.ui.recover.RecoverViewModel
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.register.RegisterViewModel
 import mx.virgo.core.designsystem.theme.VirGoTheme
-import mx.virgo.core.domain.GenerateRecoveryCodeUseCase
+import mx.virgo.core.domain.ForgotPasswordUseCase
 import mx.virgo.core.domain.GetVenuesUseCase
 import mx.virgo.core.domain.LoginUseCase
 import mx.virgo.core.domain.RegisterUseCase
+import mx.virgo.core.domain.ResetPasswordUseCase
 import mx.virgo.core.domain.ValidateEmailUseCase
 import mx.virgo.core.domain.ValidateLoginFormUseCase
 import mx.virgo.core.domain.ValidateRecoveryUseCase
 import mx.virgo.core.domain.ValidateRegisterFormUseCase
 import mx.virgo.core.testing.FakeAuthRepository
+import mx.virgo.core.testing.FakeRecoveryRepository
 import mx.virgo.core.testing.FakeVenueRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -121,7 +123,8 @@ class SmokeTest {
         val vm =
             RecoverViewModel(
                 ValidateEmailUseCase(),
-                GenerateRecoveryCodeUseCase(),
+                ForgotPasswordUseCase(FakeRecoveryRepository()),
+                ResetPasswordUseCase(FakeRecoveryRepository()),
                 ValidateRecoveryUseCase(),
             )
         compose.setContent {

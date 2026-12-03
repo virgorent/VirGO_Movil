@@ -20,5 +20,5 @@
 | T4210 | Propietario y proveedor | B5 | Capturas | ⬜ |
 | T4211 | Modo oscuro y barrido de contraste | B6 | CA-03 | ⬜ |
 | T4212 | Pipeline completo y tamaño del APK | B6 | CA-07 | ⬜ |
-| T4213 | Aceptación visual de `ccabrera-dev8` por bloque | B1–B6 | CA-08 | ⬜ |
+| T4213 | Aceptación visual de `ccabrera-dev8` por bloque | B1–B6 | CA-08 | ✅ 2026-12-02, «Sí, apruebo 042» (capturas de login, registro, recuperar, catálogo, inicio del dueño y perfil) |
 | T4214 | Registrar en `memoria.md` | — | Entrada | ⬜ |

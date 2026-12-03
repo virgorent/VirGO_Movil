@@ -87,12 +87,13 @@ class RecoveryRepositoryImplTest {
         runTest {
             server.enqueue(MockResponse().setResponseCode(200))
 
-            val result = repository.resetPassword("123456", "password1")
+            val result = repository.resetPassword("ana@ejemplo.mx", "123456", "password1")
 
             assertEquals(AppResult.Success(Unit), result)
             val request = server.takeRequest()
             assertEquals("/api/v1/auth/password/reset", request.path)
             val body = request.body.readUtf8()
+            assertTrue(body.contains(""""email":"ana@ejemplo.mx""""))
             assertTrue(body.contains(""""code":"123456""""))
             assertTrue(body.contains(""""password":"password1""""))
         }
@@ -102,7 +103,7 @@ class RecoveryRepositoryImplTest {
         runTest {
             server.enqueue(MockResponse().setResponseCode(400).setBody(PROBLEM_400_GENERIC))
 
-            val result = repository.resetPassword("000000", "password1")
+            val result = repository.resetPassword("ana@ejemplo.mx", "000000", "password1")
 
             assertEquals(AppError.Validation(emptyMap()), (result as AppResult.Failure).error)
         }
@@ -112,7 +113,7 @@ class RecoveryRepositoryImplTest {
         runTest {
             server.shutdown()
 
-            val result = repository.resetPassword("123456", "password1")
+            val result = repository.resetPassword("ana@ejemplo.mx", "123456", "password1")
 
             assertEquals(AppError.Network, (result as AppResult.Failure).error)
         }

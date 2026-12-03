@@ -21,6 +21,7 @@
     <string name="login_kicker">VIRGO</string>
     <string name="login_hero_title">Salones cerca de ti</string>
     <string name="login_title">Qué gusto verte</string>
+    <string name="login_hero_body">Entra para cotizar, reservar y guardar tus salones.</string>
     <string name="login_submit">Entrar</string>
     <string name="login_forgot">¿Olvidaste tu contraseña?</string>
     <string name="login_error_generic">Correo o contraseña incorrectos</string>
@@ -74,11 +75,15 @@
     <!-- Registro (A2/A4) -->
     <string name="register_kicker">VIRGO</string>
     <string name="register_title">Tu evento empieza aquí</string>
+    <string name="register_hero_body">Elige cómo vas a usar VirGo y llena tus datos.</string>
     <string name="register_hero_title">Salones cerca de ti</string>
     <string name="register_step_label">ESTÁS A UN PASO DE VERLO</string>
     <string name="register_role_client">Organizo un evento</string>
     <string name="register_role_owner">Tengo un salón</string>
     <string name="register_role_provider">Soy proveedor</string>
+    <string name="register_role_client_hint">Busco salón y proveedores</string>
+    <string name="register_role_owner_hint">Publico y recibo solicitudes</string>
+    <string name="register_role_provider_hint">Banquete, música, foto…</string>
     <string name="register_role_group">Tipo de cuenta</string>
     <string name="register_role_note_owner">Podrás registrar tus salones y responder las solicitudes de cotización de los clientes.</string>
     <string name="register_role_note_provider">Tu espacio de proveedor está en beta: algunas secciones todavía dicen «Próximamente».</string>
@@ -113,11 +118,16 @@
     <string name="recover_save">Guardar contraseña</string>
     <string name="recover_resend">Reenviar código</string>
     <string name="recover_error_expired">El código venció. Pide uno nuevo.</string>
-    <string name="recover_error_wrong_code">El código no es correcto.</string>
-    <string name="recover_error_password">La contraseña debe tener al menos 8 caracteres.</string>
+    <string name="recover_error_wrong_code">El código no es válido o ya venció.</string>
+    <string name="recover_error_password">La contraseña debe tener entre 8 y 128 caracteres.</string>
     <string name="recover_error_mismatch">Las contraseñas no coinciden.</string>
-    <string name="recover_sent_toast">Código enviado a tu correo</string>
-    <string name="recover_sent_demo">Demostración: tu código es %1$s</string>
+    <string name="recover_sent">Si %1$s tiene cuenta, te llegará un código. Revisa también spam.</string>
+    <string name="recover_code_lead">Escribe el código que enviamos a %1$s y tu contraseña nueva.</string>
+    <string name="recover_sending">Enviando…</string>
+    <string name="recover_saving">Guardando…</string>
+    <string name="recover_error_network">Sin conexión. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="recover_error_rate">Demasiados intentos. Espera unos minutos e inténtalo de nuevo.</string>
+    <string name="recover_error_server">No pudimos completar la solicitud. Inténtalo más tarde.</string>
     <string name="recover_success_title">Contraseña actualizada</string>
     <string name="recover_success_body">Ya puedes iniciar sesión</string>
 

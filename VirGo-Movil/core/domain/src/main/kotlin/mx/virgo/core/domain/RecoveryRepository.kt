@@ -6,6 +6,7 @@ interface RecoveryRepository {
     suspend fun forgotPassword(email: String): AppResult<Unit>
 
     suspend fun resetPassword(
+        email: String,
         code: String,
         password: String,
     ): AppResult<Unit>

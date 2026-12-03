@@ -34,6 +34,7 @@ data class ForgotPasswordRequestDto(
 
 @Serializable
 data class ResetPasswordRequestDto(
+    val email: String,
     val code: String,
     val password: String,
 )

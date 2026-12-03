@@ -35,6 +35,7 @@ import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoPageHeader
+import mx.virgo.core.designsystem.components.VirGoPartyButton
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.designsystem.theme.VirGoTone
@@ -151,7 +152,7 @@ private fun RequestForm(
     )
     if (state.rejected) ErrorBanner(message = stringResource(R.string.quote_error_rejected))
     state.error?.let { ErrorBanner(message = stringResource(quoteErrorText(it))) }
-    VirGoButton(
+    VirGoPartyButton(
         onClick = actions.onSend,
         enabled = !state.sending,
         text = stringResource(if (state.sending) R.string.quote_sending else R.string.quote_send),

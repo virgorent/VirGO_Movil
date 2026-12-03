@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `042-rediseno-liston` |
-| Versión | 0.1.0 |
-| Estado | Aprobado por ccabrera-dev8 (2026-12-02, «Apruebo, empieza B1») |
+| Versión | 0.2.0 |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-02, «Apruebo, empieza B1»); enmienda 0.2.0 aprobada el 2026-12-02 («dale candela y que quede igualito») |
 | Fecha | 2026-12-02 |
 | Constitución | v1.2.0 |
 | Rol | Todos |
@@ -98,3 +98,25 @@ Objetivo: que VirGo se sienta como una app de fiesta, viva y actual, sin perder 
 |---|---|---|
 | P-01 | ¿El confeti del splash sale en cada apertura o solo la primera del día? Se toma la propuesta (primera del día) mientras no se diga otra cosa. | `ccabrera-dev8` |
 | P-02 | ¿Confirmamos el número `042` con Karasu (renumera un spec local)? | Karasu |
+
+## 9. Enmienda 0.2.0 — diseño visual aprobado (2026-12-02)
+
+Tras revisar B1–B3 en el emulador, ccabrera-dev8 rechazó el resultado y aprobó la
+página de ejemplos «Propuestas VirGo» (versión 6) como referencia visual. Esta
+enmienda reemplaza lo que contradiga a las secciones 3–7.
+
+| # | Requerimiento |
+|---|---|
+| RF-20 | Tipografía **Poppins** en toda la app (sustituye a RF-06: Plus Jakarta Sans y DM Sans). |
+| RF-21 | Botones en píldora con **degradado índigo → violeta**, sombra de color y rebote al presionar; el secundario es blanco con borde. «Reservar» usa el mismo morado (sustituye el rosa de RF-03). |
+| RF-22 | **Íconos propios animados a color** en la barra inferior y en las píldoras de datos (sustituye «íconos actuales»). Respetan movimiento reducido (RF-15). |
+| RF-23 | **Degradados solo en fondos** (encabezados y foto del detalle); las tarjetas son blancas. Paleta contenida: el morado manda, amarillo y rosa solo como detalle. |
+| RF-24 | **Bienvenida** para visitantes nuevos: foto de fondo con degradado, logo, frase, «Crear cuenta», «Inicia sesión» y «Solo quiero ver salones». |
+| RF-25 | **Recorrido rápido** de 3 pasos que solo aparece la primera vez y se puede saltar. |
+| RF-26 | **Inicio del visitante curado**: encabezado con buscador, «Mejor calificado» (salón con más calificación) y accesos con foto; después la lista. Sin etiqueta «Beta». |
+| RF-27 | **Login solo con correo y contraseña**: se retiran los botones de Google y Apple, que no tienen backend. |
+| RF-28 | Sin textos que prometan algo que la app no garantiza (conteos, «favorito de…», «ideal para…»). |
+
+El buscador y los accesos filtran solo con los datos que ya entrega `GET /api/v1/venues`
+(nombre, zona, categorías); no se añaden endpoints. Las fotos de ejemplo de Unsplash
+solo viven en los datos de prueba locales, nunca en el APK.

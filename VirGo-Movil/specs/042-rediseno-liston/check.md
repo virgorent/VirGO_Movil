@@ -17,4 +17,4 @@
 | CA-05 transición compartida | — | ⬜ |
 | CA-06 éxito | — | ⬜ |
 | CA-07 pipeline y tamaño | — | ⬜ |
-| CA-08 aceptación visual por bloque (B1–B6) | — | ⬜ |
+| CA-08 aceptación visual por bloque (B1–B6) | ccabrera-dev8, 2026-12-02, «Sí, apruebo 042», sobre capturas Robolectric de 6 pantallas y el APK de prueba | ✅ |

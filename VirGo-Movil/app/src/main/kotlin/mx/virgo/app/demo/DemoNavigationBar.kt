@@ -22,18 +22,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
+import mx.virgo.core.designsystem.components.VirGoAnimatedIcon
+import mx.virgo.core.designsystem.components.VirGoIconKind
 
 @Composable
 internal fun DemoBottomNavigation(
     role: DemoRole,
     route: String,
     onNavigate: (String) -> Unit,
-    onIndex: () -> Unit,
+    onIndex: (() -> Unit)?,
     systemInsets: Boolean = true,
     indexLabel: Int = R.string.demo_all_screens,
 ) {
@@ -55,23 +58,20 @@ internal fun DemoBottomNavigation(
                         NavigationBarItem(
                             selected = route == tab,
                             onClick = { onNavigate(tab) },
-                            icon = {
-                                Icon(
-                                    if (route == tab) selectedDestinationIcon(tab) else demoTabIcon(tab),
-                                    contentDescription = null,
-                                )
-                            },
+                            icon = { TabIcon(tab, selected = route == tab) },
                             label = { Text(stringResource(DemoDestinations.title(role, tab))) },
                             colors = prototypeNavColors(),
                         )
                     }
                 }
             }
-            TextButton(
-                onClick = onIndex,
-                modifier = Modifier.fillMaxWidth().heightIn(min = DemoMetrics.touchTarget),
-            ) {
-                Text(stringResource(indexLabel))
+            if (onIndex != null) {
+                TextButton(
+                    onClick = onIndex,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = DemoMetrics.touchTarget),
+                ) {
+                    Text(stringResource(indexLabel))
+                }
             }
         }
     }
@@ -105,13 +105,44 @@ private fun DemoAdaptiveTabs(
 
 private fun demoTabIcon(route: String): ImageVector = destinationIcon(route)
 
-/** 042 RF-09: ítem activo en blanco sobre píldora índigo sólida; inactivos en gris medio. */
+/** 042 RF-22: ícono animado y a color en la pestaña activa; gris y quieto en las demás. */
+@Composable
+private fun TabIcon(
+    tab: String,
+    selected: Boolean,
+) {
+    val kind = animatedTabKind(tab)
+    if (kind == null) {
+        Icon(if (selected) selectedDestinationIcon(tab) else demoTabIcon(tab), contentDescription = null)
+    } else {
+        VirGoAnimatedIcon(
+            kind = kind,
+            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            animated = selected,
+            colored = selected,
+        )
+    }
+}
+
+private fun animatedTabKind(tab: String): VirGoIconKind? =
+    when (tab) {
+        "explore" -> VirGoIconKind.EXPLORE
+        "favorites" -> VirGoIconKind.HEART
+        "studio" -> VirGoIconKind.SPARKLE
+        "event", "ownerCalendar", "providerAgenda" -> VirGoIconKind.CALENDAR
+        "profile", "providerProfile" -> VirGoIconKind.USER
+        "ownerRequests", "providerRequests" -> VirGoIconKind.BELL
+        "ownerHome", "providerHome" -> VirGoIconKind.PIN
+        else -> null
+    }
+
+/** 042: ítem activo en índigo, sin píldora; inactivos en gris medio. */
 @Composable
 private fun prototypeNavColors() =
     NavigationBarItemDefaults.colors(
-        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedIconColor = MaterialTheme.colorScheme.primary,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        indicatorColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = Color.Transparent,
         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
