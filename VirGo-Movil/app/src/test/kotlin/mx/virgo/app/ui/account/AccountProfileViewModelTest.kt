@@ -1,6 +1,9 @@
 package mx.virgo.app.ui.account
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionEndReason
@@ -172,6 +175,55 @@ class AccountProfileViewModelTest {
             assertFalse(state.confirmingDelete)
             assertTrue(session.state.value.session != null)
             assertNull(session.state.value.endReason)
+        }
+
+    @Test
+    fun returnRefreshesTheProfileAndInitialVisibilityDoesNotDoubleLoad() =
+        runTest {
+            val vm = viewModel()
+            val visible =
+                backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    vm.refreshController.observe(periodic = false, onRefresh = vm::refresh)
+                }
+            assertEquals(1, account.profileCalls)
+            visible.cancelAndJoin()
+            account.profileResult = AppResult.Success(sampleUserProfile().copy(name = "Cambio remoto"))
+            val resumed =
+                backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    vm.refreshController.observe(periodic = false, onRefresh = vm::refresh)
+                }
+            assertEquals(2, account.profileCalls)
+            assertEquals(
+                "Cambio remoto",
+                vm.state.value.profile
+                    ?.name,
+            )
+            assertEquals(0, account.deleteCalls)
+            resumed.cancelAndJoin()
+        }
+
+    @Test
+    fun refreshingKeepsTheProfileAndConfirmationAfterFailure() =
+        runTest {
+            val vm = viewModel()
+            val loaded = vm.state.value.profile
+            vm.requestDelete()
+            account.profileResult = AppResult.Failure(AppError.Network)
+            vm.refresh()
+            assertEquals(loaded, vm.state.value.profile)
+            assertTrue(vm.state.value.outdated)
+            assertTrue(vm.state.value.confirmingDelete)
+            assertFalse(vm.state.value.loading)
+            account.profileResult = AppResult.Success(sampleUserProfile().copy(name = "Cambio remoto"))
+            vm.refresh()
+            assertEquals(
+                "Cambio remoto",
+                vm.state.value.profile
+                    ?.name,
+            )
+            assertTrue(vm.state.value.confirmingDelete)
+            assertFalse(vm.state.value.outdated)
+            assertEquals(0, account.deleteCalls)
         }
 
     @Test

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.ui.serverFieldErrors
@@ -97,22 +98,29 @@ class OwnerRequestsViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(OwnerRequestsUiState())
         val state: StateFlow<OwnerRequestsUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
+        private var readVersion = 0
 
         init {
             refresh()
         }
 
         fun refresh() {
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = getQuotes()) {
+            val detail = mutableState.value.detail
+            refreshController.launch((detail?.quoteId ?: "inbox") to readVersion) {
+                mutableState.value = mutableState.value.copy(failed = false)
+                val result = getQuotes()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value = mutableState.value.copy(loading = false, quotes = result.value)
                     is AppResult.Failure ->
                         if (!endsSession(result.error)) {
+                            refreshController.ensureCurrent()
                             mutableState.value = mutableState.value.copy(loading = false, failed = true)
                         }
                 }
+                if (detail != null) loadDetail(detail.quoteId)
             }
         }
 
@@ -128,21 +136,26 @@ class OwnerRequestsViewModel
             updateDetail(
                 quoteId,
                 create = true,
-            ) { (keep ?: RequestDetailState(quoteId)).copy(loading = true, failed = false) }
-            viewModelScope.launch {
-                val result = getQuote(quoteId)
-                if (result is AppResult.Failure && endsSession(result.error)) return@launch
-                updateDetail(quoteId) {
-                    when (result) {
-                        is AppResult.Success -> it.copy(loading = false, quote = result.value)
-                        is AppResult.Failure -> it.copy(loading = false, failed = true)
-                    }
+            ) { (keep ?: it).copy(failed = false) }
+            refreshController.launch(quoteId to readVersion) { loadDetail(quoteId) }
+        }
+
+        private suspend fun loadDetail(quoteId: String) {
+            val result = getQuote(quoteId)
+            refreshController.ensureCurrent()
+            if (result is AppResult.Failure && endsSession(result.error)) return
+            refreshController.ensureCurrent()
+            updateDetail(quoteId) {
+                when (result) {
+                    is AppResult.Success -> it.copy(loading = false, quote = result.value, failed = false)
+                    is AppResult.Failure -> it.copy(loading = false, failed = true)
                 }
             }
         }
 
         fun closeDetail() {
             mutableState.value = mutableState.value.copy(detail = null)
+            refresh()
         }
 
         fun updateForm(form: AnswerForm) {
@@ -186,6 +199,7 @@ class OwnerRequestsViewModel
             viewModelScope.launch {
                 when (val result = respondQuote(detail.quoteId, answer)) {
                     is AppResult.Success -> {
+                        readVersion++
                         updateDetail(detail.quoteId) {
                             it.copy(sending = false, quote = result.value, justAnswered = true, form = AnswerForm())
                         }
@@ -202,6 +216,7 @@ class OwnerRequestsViewModel
                                         }
                                     },
                             )
+                        refresh()
                     }
                     is AppResult.Failure -> handleFailure(detail.quoteId, result.error)
                 }
@@ -230,7 +245,6 @@ class OwnerRequestsViewModel
             updateDetail(quoteId) { it.copy(sending = false, error = mapped) }
             // Otro dispositivo pudo responder antes: se muestra lo que tiene el servidor (024 ADR-03).
             if (mapped == AnswerError.ALREADY_ANSWERED) {
-                open(quoteId, keep = mutableState.value.detail)
                 refresh()
             }
         }

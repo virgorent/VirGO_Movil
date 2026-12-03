@@ -4,10 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -39,31 +40,36 @@ class OwnerHomeViewModel
 
         private val mutableState = MutableStateFlow(OwnerHomeUiState())
         val state: StateFlow<OwnerHomeUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         init {
             refresh()
         }
 
         fun refresh() {
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                val venues = async { getVenues() }
-                val quotes = async { getQuotes() }
-                val bookings = async { getBookings() }
-                val results = listOf(venues.await(), quotes.await(), bookings.await())
-                val failure = results.filterIsInstance<AppResult.Failure>().firstOrNull()
-                if (failure != null) {
-                    onFailure(failure.error)
-                    return@launch
+            refreshController.launch {
+                mutableState.value =
+                    mutableState.value.copy(loading = mutableState.value.dashboard == null, failed = false)
+                coroutineScope {
+                    val venues = async { getVenues() }
+                    val quotes = async { getQuotes() }
+                    val bookings = async { getBookings() }
+                    val results = listOf(venues.await(), quotes.await(), bookings.await())
+                    refreshController.ensureCurrent()
+                    val failure = results.filterIsInstance<AppResult.Failure>().firstOrNull()
+                    if (failure != null) {
+                        onFailure(failure.error)
+                        return@coroutineScope
+                    }
+                    val dashboard =
+                        OwnerDashboard.from(
+                            venues = (venues.await() as AppResult.Success).value,
+                            quotes = (quotes.await() as AppResult.Success).value,
+                            bookings = (bookings.await() as AppResult.Success).value,
+                            today = today(),
+                        )
+                    mutableState.value = OwnerHomeUiState(loading = false, dashboard = dashboard)
                 }
-                val dashboard =
-                    OwnerDashboard.from(
-                        venues = (venues.await() as AppResult.Success).value,
-                        quotes = (quotes.await() as AppResult.Success).value,
-                        bookings = (bookings.await() as AppResult.Success).value,
-                        today = today(),
-                    )
-                mutableState.value = OwnerHomeUiState(loading = false, dashboard = dashboard)
             }
         }
 
@@ -71,6 +77,7 @@ class OwnerHomeViewModel
             if (error == AppError.Unauthorized) {
                 session.invalidate(SessionEndReason.REVOKED)
             } else {
+                refreshController.ensureCurrent()
                 mutableState.value = mutableState.value.copy(loading = false, failed = true)
             }
         }

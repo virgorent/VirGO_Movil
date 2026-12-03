@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.common.AppError
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -49,12 +50,14 @@ fun OwnerVenuesRoute(
     var openKey by rememberSaveable { mutableStateOf<String?>(null) }
     val key = openKey
     if (key == null) {
-        OwnerVenuesContent(
-            state = listState,
-            onRetry = { listViewModel.refresh() },
-            onRegister = { openKey = "new-${System.currentTimeMillis()}" },
-            onOpen = { venue -> openKey = "edit-${venue.id}-${System.currentTimeMillis()}" },
-        )
+        RefreshableContent(listViewModel.refreshController, onRefresh = { listViewModel.refresh() }) {
+            OwnerVenuesContent(
+                state = listState,
+                onRetry = { listViewModel.refreshController.manualRefresh { listViewModel.refresh() } },
+                onRegister = { openKey = "new-${System.currentTimeMillis()}" },
+                onOpen = { venue -> openKey = "edit-${venue.id}-${System.currentTimeMillis()}" },
+            )
+        }
     } else {
         val editing = listState.venues.firstOrNull { key.startsWith("edit-${it.id}-") }
         VenueWizardRoute(
@@ -78,12 +81,19 @@ internal fun OwnerVenuesContent(
 ) {
     VirGoPageBody {
         state.outcome?.let { OutcomeNotice(it) }
+        if (state.error != null && state.venues.isNotEmpty()) {
+            ErrorBanner(
+                message = listErrorText(state.error),
+                actionLabel = stringResource(R.string.venue_error_retry),
+                onAction = onRetry,
+            )
+        }
         when {
             state.loading && state.venues.isEmpty() ->
                 LoadingState(
                     message = stringResource(R.string.owner_venues_loading),
                 )
-            state.error != null ->
+            state.error != null && state.venues.isEmpty() ->
                 ErrorBanner(
                     message = listErrorText(state.error),
                     actionLabel = stringResource(R.string.venue_error_retry),

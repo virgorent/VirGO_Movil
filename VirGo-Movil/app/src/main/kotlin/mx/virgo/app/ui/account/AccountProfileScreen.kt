@@ -36,9 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
@@ -59,20 +58,20 @@ fun AccountProfileScreen(
     viewModel: AccountProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    // `045`: al volver de verificar el correo, el perfil se vuelve a leer.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
-    AccountProfileContent(
-        state,
-        identity,
-        onRetry = viewModel::retry,
-        onLogout = onLogout,
-        deleteActions =
-            DeleteAccountActions(
-                onRequest = viewModel::requestDelete,
-                onCancel = viewModel::cancelDelete,
-                onConfirm = viewModel::confirmDelete,
-            ),
-    )
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        AccountProfileContent(
+            state,
+            identity,
+            onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
+            onLogout = onLogout,
+            deleteActions =
+                DeleteAccountActions(
+                    onRequest = viewModel::requestDelete,
+                    onCancel = viewModel::cancelDelete,
+                    onConfirm = viewModel::confirmDelete,
+                ),
+        )
+    }
 }
 
 /** Acciones del borrado de cuenta (`021` RF-01–RF-06). */

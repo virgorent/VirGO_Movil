@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -100,6 +101,7 @@ class BookingConfirmViewModel
                 ),
             )
         val state: StateFlow<BookingConfirmUiState> = mutableState.asStateFlow()
+        val refreshController = RefreshController(viewModelScope, session)
 
         /** Abre la confirmación para un salón; con el mismo salón no reinicia (rotación). */
         fun start(
@@ -128,9 +130,12 @@ class BookingConfirmViewModel
 
         fun loadVenue() {
             val venueId = mutableState.value.draft.venueId ?: return
-            emit(mutableState.value.copy(loadingVenue = true, venueFailed = false))
-            viewModelScope.launch {
-                when (val result = getVenue(venueId)) {
+            if (mutableState.value.booking != null) return
+            refreshController.launch(venueId) {
+                emit(mutableState.value.copy(loadingVenue = mutableState.value.venue == null, venueFailed = false))
+                val result = getVenue(venueId)
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success -> emit(mutableState.value.copy(loadingVenue = false, venue = result.value))
                     is AppResult.Failure ->
                         if (result.error == AppError.NotFound) {
