@@ -138,6 +138,8 @@ class MessagesViewModel
                         sending = false,
                     )
             }
+            // Marcar leído no bloquea el chat: si falla, la conversación abre igual.
+            viewModelScope.launch { repository.markRead(conversation.id) }
             loadThread(conversation)
         }
 

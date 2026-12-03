@@ -55,7 +55,7 @@ internal fun DeleteAccountSection(
         }
         if (state.deleteFailed) {
             Text(
-                stringResource(R.string.account_delete_failed),
+                state.deleteRefusal ?: stringResource(R.string.account_delete_failed),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

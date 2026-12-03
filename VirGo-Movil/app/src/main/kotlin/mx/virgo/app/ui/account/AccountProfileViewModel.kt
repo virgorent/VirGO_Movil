@@ -32,6 +32,8 @@ data class AccountProfileUiState(
     val confirmingDelete: Boolean = false,
     val deleting: Boolean = false,
     val deleteFailed: Boolean = false,
+    /** Motivo del servidor cuando no se puede borrar (`409`, p. ej. reservas activas). */
+    val deleteRefusal: String? = null,
 )
 
 @HiltViewModel
@@ -65,7 +67,7 @@ class AccountProfileViewModel
         fun requestDelete() {
             val current = mutableState.value
             if (!current.canDeleteAccount || current.deleting) return
-            mutableState.value = current.copy(confirmingDelete = true, deleteFailed = false)
+            mutableState.value = current.copy(confirmingDelete = true, deleteFailed = false, deleteRefusal = null)
         }
 
         fun cancelDelete() {
@@ -86,7 +88,12 @@ class AccountProfileViewModel
                             session.invalidate(SessionEndReason.DELETE_EXPIRED)
                         } else {
                             mutableState.value =
-                                mutableState.value.copy(confirmingDelete = false, deleting = false, deleteFailed = true)
+                                mutableState.value.copy(
+                                    confirmingDelete = false,
+                                    deleting = false,
+                                    deleteFailed = true,
+                                    deleteRefusal = (result.error as? AppError.Refused)?.title,
+                                )
                         }
                 }
             }

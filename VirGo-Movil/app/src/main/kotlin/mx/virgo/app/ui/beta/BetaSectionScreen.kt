@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
-import mx.virgo.app.demo.DemoDestinations
-import mx.virgo.app.demo.DemoRole
-import mx.virgo.app.demo.destinationIcon
-import mx.virgo.app.demo.isConnectedRoute
+import mx.virgo.app.workspace.DemoDestinations
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.destinationIcon
+import mx.virgo.app.workspace.isConnectedRoute
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard

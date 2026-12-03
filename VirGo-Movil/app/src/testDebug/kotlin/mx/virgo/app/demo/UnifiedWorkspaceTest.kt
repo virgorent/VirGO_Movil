@@ -11,6 +11,8 @@ import mx.virgo.app.ui.ownerhome.OwnerHomeContent
 import mx.virgo.app.ui.ownerhome.OwnerHomeUiState
 import mx.virgo.app.ui.ownervenues.OwnerVenuesContent
 import mx.virgo.app.ui.ownervenues.OwnerVenuesUiState
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.RoleWorkspace
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule

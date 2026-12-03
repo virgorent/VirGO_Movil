@@ -13,8 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
-import mx.virgo.app.demo.DemoDestinations
-import mx.virgo.app.demo.DemoRole
+import mx.virgo.app.workspace.DemoDestinations
+import mx.virgo.app.workspace.DemoRole
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.domain.Venue
 import org.junit.Assert.assertTrue

@@ -14,6 +14,7 @@ import mx.virgo.core.network.api.ProvidersApi
 import mx.virgo.core.network.dto.GigDto
 import mx.virgo.core.network.dto.ProviderDto
 import mx.virgo.core.network.dto.ProviderPackageDto
+import mx.virgo.core.network.dto.ProviderPhotoDto
 import mx.virgo.core.network.dto.ProviderRequestDto
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -99,6 +100,7 @@ internal fun ProviderDraft.toRequest(): ProviderRequestDto =
                 ProviderPackageDto(it.id, it.name.trim(), it.price?.toDouble(), it.includes.trim())
             },
         zones = zones.sorted(),
+        gallery = gallery.mapIndexed { index, url -> ProviderPhotoDto(url, index) },
     )
 
 internal fun GigDto.toGig(): Gig =

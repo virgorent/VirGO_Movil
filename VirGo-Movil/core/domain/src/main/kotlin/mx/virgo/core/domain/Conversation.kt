@@ -27,16 +27,28 @@ object MessageRules {
     fun clean(text: String): String? = text.trim().takeIf { it.isNotEmpty() && it.length <= MAX_LENGTH }
 }
 
+/** Con quién se abre la conversación; [wire] es el `target.type` del contrato. */
+enum class ConversationTarget(
+    val wire: String,
+) {
+    VENUE("venue"),
+    PROVIDER("provider"),
+}
+
 interface ConversationsRepository {
     suspend fun list(): AppResult<List<Conversation>>
 
     suspend fun messages(conversationId: String): AppResult<List<Message>>
 
-    /** Crea o recupera la conversación con el salón y manda el primer mensaje (`085`). */
+    /** Crea o recupera la conversación con el salón o proveedor y manda el primer mensaje (`085`). */
     suspend fun start(
         venueId: String,
         text: String,
+        target: ConversationTarget = ConversationTarget.VENUE,
     ): AppResult<Conversation>
+
+    /** Marca la conversación como leída al abrirla; si falla no bloquea el chat. */
+    suspend fun markRead(conversationId: String): AppResult<Unit>
 
     suspend fun send(
         conversationId: String,

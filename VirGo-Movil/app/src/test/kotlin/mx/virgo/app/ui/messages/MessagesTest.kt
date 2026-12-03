@@ -105,6 +105,7 @@ class MessagesTest {
                 ?.messages
                 .orEmpty()
         assertEquals(listOf("Hola", "¿Tienen fecha en mayo?"), messages.map { it.text })
+        assertEquals(listOf("c-1"), conversations.readMarked)
         assertTrue(messages.last().mine)
         assertEquals("", vm.state.value.input)
     }

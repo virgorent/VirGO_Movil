@@ -227,6 +227,17 @@ class AccountProfileViewModelTest {
         }
 
     @Test
+    fun refusedDeleteKeepsSessionAndShowsServerReason() =
+        runTest {
+            account.deleteResult = AppResult.Failure(AppError.Refused("Tienes reservas activas"))
+            val viewModel = viewModel()
+            viewModel.requestDelete()
+            viewModel.confirmDelete()
+            assertEquals("Tienes reservas activas", viewModel.state.value.deleteRefusal)
+            assertTrue(session.state.value.session != null)
+        }
+
+    @Test
     fun ownersCannotDeleteTheirAccountYet() =
         runTest {
             account.profileResult = AppResult.Success(sampleUserProfile(role = "owner"))

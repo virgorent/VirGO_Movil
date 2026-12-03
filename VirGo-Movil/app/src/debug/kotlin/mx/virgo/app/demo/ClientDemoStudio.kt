@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoMetrics
 
 @Composable
 internal fun ClientDemoStudio(

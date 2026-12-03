@@ -9,8 +9,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import mx.virgo.app.R
-import mx.virgo.app.demo.DemoRole
-import mx.virgo.app.demo.RoleWorkspace
 import mx.virgo.app.session.ActiveSession
 import mx.virgo.app.session.SessionRole
 import mx.virgo.app.ui.beta.BetaCatalogScreen
@@ -19,6 +17,8 @@ import mx.virgo.app.ui.login.LoginScreen
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.venuedetail.VenueDetailActions
 import mx.virgo.app.ui.venuedetail.VenueDetailScreen
+import mx.virgo.app.workspace.DemoRole
+import mx.virgo.app.workspace.RoleWorkspace
 
 @Composable
 fun VirGoNavHost(

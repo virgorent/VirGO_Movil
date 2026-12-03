@@ -1,4 +1,4 @@
-package mx.virgo.app.demo
+package mx.virgo.app.workspace
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll

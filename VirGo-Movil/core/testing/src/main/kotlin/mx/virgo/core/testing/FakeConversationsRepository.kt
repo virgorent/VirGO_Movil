@@ -2,6 +2,7 @@ package mx.virgo.core.testing
 
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Conversation
+import mx.virgo.core.domain.ConversationTarget
 import mx.virgo.core.domain.ConversationsRepository
 import mx.virgo.core.domain.Message
 
@@ -12,6 +13,13 @@ class FakeConversationsRepository : ConversationsRepository {
     var failure: AppResult.Failure? = null
     var sendFailure: AppResult.Failure? = null
     val started = mutableListOf<Pair<String, String>>()
+    val startedTargets = mutableListOf<ConversationTarget>()
+    val readMarked = mutableListOf<String>()
+
+    override suspend fun markRead(conversationId: String): AppResult<Unit> {
+        readMarked += conversationId
+        return AppResult.Success(Unit)
+    }
 
     override suspend fun list(): AppResult<List<Conversation>> = failure ?: AppResult.Success(conversations.toList())
 
@@ -21,8 +29,10 @@ class FakeConversationsRepository : ConversationsRepository {
     override suspend fun start(
         venueId: String,
         text: String,
+        target: ConversationTarget,
     ): AppResult<Conversation> {
         started += venueId to text
+        startedTargets += target
         sendFailure?.let { return it }
         val conversation =
             conversations.firstOrNull { it.venueId == venueId }
