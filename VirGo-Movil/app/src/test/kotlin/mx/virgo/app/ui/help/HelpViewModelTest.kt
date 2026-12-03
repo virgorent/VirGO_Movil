@@ -55,6 +55,17 @@ class HelpViewModelTest {
     }
 
     @Test
+    fun emailLongerThanTheBackendLimitCannotSend() {
+        val vm = HelpViewModel(repo)
+        val tooLong = "a".repeat(ContactMessage.EMAIL_MAX) + "@mail.com"
+        vm.prefill("Ana", tooLong)
+        vm.onMessage("Necesito ayuda con mi reservación")
+        assertFalse(vm.state.value.canSend)
+        vm.onEmail(tooLong)
+        assertEquals(ContactMessage.EMAIL_MAX, vm.state.value.email.length)
+    }
+
+    @Test
     fun sendingClearsMessageAndConfirms() {
         val vm = filled()
         vm.send()

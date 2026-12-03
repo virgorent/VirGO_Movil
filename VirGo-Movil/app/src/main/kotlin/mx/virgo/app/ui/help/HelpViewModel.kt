@@ -55,9 +55,9 @@ class HelpViewModel
                 )
         }
 
-        fun onName(value: String) = edit { copy(name = value.take(NAME_MAX)) }
+        fun onName(value: String) = edit { copy(name = value.take(ContactMessage.NAME_MAX)) }
 
-        fun onEmail(value: String) = edit { copy(email = value.trim().take(EMAIL_MAX)) }
+        fun onEmail(value: String) = edit { copy(email = value.trim().take(ContactMessage.EMAIL_MAX)) }
 
         fun onMessage(value: String) = edit { copy(message = value.take(ContactMessage.MESSAGE_MAX)) }
 
@@ -87,9 +87,4 @@ class HelpViewModel
                 is AppError.Validation -> HelpProblem.INVALID
                 else -> HelpProblem.SERVER
             }
-
-        private companion object {
-            const val NAME_MAX = 100
-            const val EMAIL_MAX = 254
-        }
     }

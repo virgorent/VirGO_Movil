@@ -13,9 +13,15 @@ data class ContactMessage(
     val message: String,
 ) {
     val isValid: Boolean
-        get() = name.isNotBlank() && EMAIL.matches(email.trim()) && message.trim().length in MESSAGE_RANGE
+        get() =
+            name.trim().length in 1..NAME_MAX &&
+                email.trim().let { it.length <= EMAIL_MAX && EMAIL.matches(it) } &&
+                message.trim().length in MESSAGE_RANGE
 
     companion object {
+        /** Mismos límites que el backend (`096`). */
+        const val NAME_MAX = 100
+        const val EMAIL_MAX = 150
         const val MESSAGE_MIN = 10
         const val MESSAGE_MAX = 1000
         val MESSAGE_RANGE = MESSAGE_MIN..MESSAGE_MAX
