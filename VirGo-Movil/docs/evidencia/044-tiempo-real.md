@@ -70,6 +70,8 @@ Dos cambios pedidos por Cesar antes de aprobar:
 
 Resultado de los cuatro gates tras la revisión (`ktlintCheck detekt lintDebug testDebugUnitTest --continue --console=plain`): **BUILD SUCCESSFUL, 2m1s**. XML Android: **97 suites, 649 pruebas descubiertas, 648 ejecutadas, 0 fallos, 0 errores, 1 omitida preexistente** (`Beta035CaptureTest`). Se añadieron pruebas de lectura periódica suspendida y de retorno suspendido que no emiten `isRefreshing=true`, más la reutilización manual de una lectura en curso y la restauración del origen manual tras el callback.
 
+Checks remotos del head funcional `f33001d` sobre `feat/mvp-tres-roles`: `changes`, `dependency review`, `gitleaks` y `movil-build-test` en verde; PR `MERGEABLE`, sin aprobación ni fusión.
+
 ## Límites y pendientes
 
 - Avisos/notificaciones queda expresamente fuera hasta su pantalla en 041/105.

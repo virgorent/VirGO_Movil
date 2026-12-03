@@ -1211,7 +1211,7 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Alcance respetado:** sin cambios en catálogo/búsqueda, IA, `app/build.gradle.kts`, endpoints, workflows, reglas o secretos; `local.properties` no se borró. Sin backend, emulador, humo de producción, publicación ni fusión.
 - **Pendiente:** abrir PR hacia `feat/mvp-tres-roles`, revisión humana y checks remotos disponibles para esa base; humo y release requieren autorización aparte. Avisos diferidos a 041/105. Mutación no ejecutada: no cambia módulos JVM puros del target Pitest; la lógica nueva de app no tiene cobertura de mutación atribuida.
 - **Aprendizaje:** refresco y mutaciones necesitan invalidación de lecturas anteriores, no solo exclusión de lecturas simultáneas. Un contador de avisos en catálogo no equivale a una pantalla remota conectada.
-- **Entrega:** commit funcional `c6f9e28`, rama propia publicada y [PR #61](https://github.com/virgorent/VirGO_Movil/pull/61) abierto hacia `feat/mvp-tres-roles`, con aviso a Karasu en el cuerpo. Sin aprobación ni fusión. Primera consulta remota: dependency review verde; changes/Gitleaks en curso. No se atribuye ese resultado al head documental posterior ni se declara CI completo.
+- **Entrega:** revisión aplicada en `f33001d`, publicada en `feat/044-tiempo-real` y reflejada en el cuerpo y el comentario del [PR #61](https://github.com/virgorent/VirGO_Movil/pull/61). Checks remotos del head funcional: `changes`, `dependency review`, `gitleaks` y `movil-build-test` en verde; `MERGEABLE`. Sin aprobación ni fusión.
 
 ### 2026-12-02 · 044: revisión del PR 61, refresco silencioso
 
