@@ -97,7 +97,7 @@ class AiScreensTest {
                 StudioActions(),
             )
         }
-        compose.onNodeWithText("Las ideas con IA llegarán pronto.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Las ideas con IA no están disponibles por ahora.").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -121,6 +121,6 @@ class AiScreensTest {
             )
         show { AssistantContent(state, AssistantActions()) }
         compose.onNodeWithContentDescription("No estoy seguro", substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("El asistente todavía no está conectado.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("El asistente no está disponible por ahora.").performScrollTo().assertIsDisplayed()
     }
 }
