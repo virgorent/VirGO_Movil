@@ -201,6 +201,19 @@ class QuotesRepositoryImplTest {
             server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             assertEquals(AppResult.Failure(AppError.Timeout), repository.create(request))
         }
+
+    @Test
+    fun acceptAndRejectPostToTheirRoutes() =
+        runTest {
+            server.enqueue(MockResponse().setBody(QUOTE_BODY))
+            server.enqueue(MockResponse().setBody(QUOTE_BODY))
+
+            assertTrue(repository.decide("q-1", accept = true) is AppResult.Success)
+            assertTrue(repository.decide("q-1", accept = false) is AppResult.Success)
+
+            assertEquals("/api/v1/quotes/q-1/accept", server.takeRequest().path)
+            assertEquals("/api/v1/quotes/q-1/reject", server.takeRequest().path)
+        }
 }
 
 private const val QUOTE_TIMEOUT_MS = 300L
