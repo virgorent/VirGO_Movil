@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,9 @@ import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
+
+/** `045`: abre la verificación del correo con el correo de la cuenta; `null` en pruebas y vistas previas. */
+val LocalVerifyEmail = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 @Composable
 fun AccountProfileScreen(
@@ -111,12 +115,15 @@ internal fun AccountProfileContent(
                         standalone = false,
                     )
                     VirGoRowDivider()
+                    val verifyEmail = LocalVerifyEmail.current
+                    val canVerify = profile != null && !profile.isVerified && verifyEmail != null
                     VirGoRow(
                         title = stringResource(R.string.account_verification),
-                        subtitle = verification,
+                        subtitle = if (canVerify) stringResource(R.string.verify_profile_row) else verification,
                         icon = Icons.Outlined.Verified,
                         tone = verificationTone,
                         standalone = false,
+                        onClick = if (canVerify) ({ verifyEmail?.invoke(profile?.email ?: identity.email) }) else null,
                     )
                     VirGoRowDivider()
                     VirGoRow(

@@ -35,7 +35,9 @@ import mx.virgo.app.ui.finance.ClientBudget
 import mx.virgo.app.ui.finance.ClientBudgetSuggestion
 import mx.virgo.app.ui.finance.ClientPayments
 import mx.virgo.app.ui.finance.FinanceLinks
+import mx.virgo.app.ui.help.HelpCenter
 import mx.virgo.app.ui.messages.MessagesInbox
+import mx.virgo.app.ui.notices.NoticesInbox
 import mx.virgo.app.ui.ownercalendar.OwnerCalendar
 import mx.virgo.app.ui.ownerhome.OwnerHome
 import mx.virgo.app.ui.ownerhome.OwnerHomeActions
@@ -199,6 +201,8 @@ private enum class WorkspaceScreen {
     PROVIDER_MESSAGES,
     ACCOUNT,
     SECTION,
+    NOTICES,
+    HELP,
 }
 
 @Composable
@@ -217,6 +221,8 @@ private fun WorkspaceBody(
         WorkspaceScreen.SECTIONS -> BetaSectionsMenu(role, navigate)
         WorkspaceScreen.ACCOUNT -> accountScreen(identity, onLogout)
         WorkspaceScreen.SECTION -> BetaSectionScreen(role, route, identity.name, identity.email)
+        WorkspaceScreen.NOTICES -> NoticesInbox(onOpenLink = { link -> noticeRoute(role, link)?.let(navigate) })
+        WorkspaceScreen.HELP -> HelpCenter(identity.name, identity.email)
         in OWNER_SCREENS -> OwnerScreen(screen, identity.name, navigate, owner)
         in PROVIDER_SCREENS -> ProviderScreen(screen, navigate, owner.providerHome)
         else -> ClientScreen(screen, betaTitle(role, route), route, navigate, back)
@@ -410,15 +416,55 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
             ),
     )
 
+/** Pantallas iguales para los tres roles (`046` avisos, `047` ayuda). */
+private val SHARED_SCREENS = mapOf("notifications" to WorkspaceScreen.NOTICES, "help" to WorkspaceScreen.HELP)
+
 /** Una sola fuente para el menú «Secciones» y el ruteo: lo conectado no lleva «Próximamente». */
 internal fun isConnectedRoute(
     role: DemoRole,
     route: String,
-): Boolean = route == "profile" || CONNECTED_SCREENS[role]?.containsKey(route) == true
+): Boolean = route == "profile" || route in SHARED_SCREENS || CONNECTED_SCREENS[role]?.containsKey(route) == true
 
 private fun workspaceScreen(
     role: DemoRole,
     route: String,
 ): WorkspaceScreen =
-    CONNECTED_SCREENS[role]?.get(route)
+    SHARED_SCREENS[route]
+        ?: CONNECTED_SCREENS[role]?.get(route)
         ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.SECTION
+
+/** Primer tramo del `link` de un aviso (`/quotes/…`) → pantalla del rol; `null` si no hay una. */
+private val NOTICE_LINKS: Map<DemoRole, Map<String, String>> =
+    mapOf(
+        DemoRole.CLIENT to
+            mapOf(
+                "quotes" to "quotes",
+                "bookings" to "bookings",
+                "conversations" to "messages",
+                "events" to "event",
+                "payments" to "payments",
+            ),
+        DemoRole.OWNER to
+            mapOf(
+                "quotes" to "ownerRequests",
+                "bookings" to "ownerCalendar",
+                "conversations" to "messages",
+                "reviews" to "ownerReviews",
+                "payments" to "ownerPayments",
+            ),
+        DemoRole.PROVIDER to
+            mapOf(
+                "quotes" to "providerRequests",
+                "bookings" to "providerAgenda",
+                "conversations" to "messages",
+                "reviews" to "providerReviews",
+            ),
+    )
+
+internal fun noticeRoute(
+    role: DemoRole,
+    link: String,
+): String? {
+    val section = link.removePrefix("/").substringBefore('/').substringBefore('?')
+    return NOTICE_LINKS[role]?.get(section)?.takeIf { DemoDestinations.allows(role, it) }
+}

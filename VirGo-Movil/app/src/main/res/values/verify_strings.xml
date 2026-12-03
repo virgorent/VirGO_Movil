@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 045 Verificar correo -->
+    <string name="verify_title">Verifica tu correo</string>
+    <string name="verify_lead">Te mandamos un código de 6 dígitos a %1$s. Revisa también spam.</string>
+    <string name="verify_action">Verificar</string>
+    <string name="verify_checking">Verificando…</string>
+    <string name="verify_later">Hacerlo después</string>
+    <string name="verify_resent">Te mandamos un código nuevo a %1$s.</string>
+    <string name="verify_resend_unavailable">Todavía no podemos reenviar el código. Si ya venció, inténtalo más tarde.</string>
+    <string name="verify_done">Correo verificado</string>
+    <string name="verify_profile_row">Sin verificar · toca para verificar</string>
+</resources>

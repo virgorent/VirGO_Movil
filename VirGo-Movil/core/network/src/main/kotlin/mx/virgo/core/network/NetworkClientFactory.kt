@@ -3,6 +3,7 @@ package mx.virgo.core.network
 import kotlinx.serialization.json.Json
 import mx.virgo.core.common.AuthTokenProvider
 import mx.virgo.core.network.api.AuthApi
+import mx.virgo.core.network.api.ContactApi
 import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
@@ -46,6 +47,11 @@ fun createProvidersApi(
     baseUrl: String,
     client: OkHttpClient = defaultOkHttpClient(),
 ): ProvidersApi = createRetrofit(baseUrl, client).create(ProvidersApi::class.java)
+
+fun createContactApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): ContactApi = createRetrofit(baseUrl, client).create(ContactApi::class.java)
 
 fun createNoticesApi(
     baseUrl: String,

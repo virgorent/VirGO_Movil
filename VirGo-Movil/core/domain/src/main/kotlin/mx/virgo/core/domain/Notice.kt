@@ -7,4 +7,6 @@ data class Notice(
     val body: String?,
     val isRead: Boolean,
     val createdAt: String?,
+    /** Ruta relativa del backend (`/quotes/{id}`, `/bookings/{id}`, `/conversations/{id}`); `046`. */
+    val link: String? = null,
 )

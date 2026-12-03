@@ -10,7 +10,10 @@ data class NoticesResponseDto(
 @Serializable
 data class NoticeDto(
     val id: String,
+    /** `090` lo llama `kind`; se acepta `type` por compatibilidad. */
+    val kind: String? = null,
     val type: String? = null,
+    val link: String? = null,
     val title: String,
     val body: String? = null,
     val readAt: String? = null,
