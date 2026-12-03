@@ -1172,6 +1172,19 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Autor:** Karasu (líder) y ccabrera-dev8 + Claude Code.
 - **Decisión:** Karasu (líder) y ccabrera-dev8 autorizaron que los agentes trabajen también en `VirGO_Backend` y en los demás repositorios de VirGo («si puedes trabajar en los demás repositorios»), siempre con rama propia y por PR. Siguen prohibidos aprobar o fusionar PRs ajenos, desplegar, cambiar secretos, tocar workflows o el ruleset y hacer push a ramas de otras personas.
 - **Dónde quedó:** `AGENTS.md` (raíz) y `VirGo-Movil/AGENTS.md`, sección «Coordinación con el Backend».
+- **Autor:** Karasu (líder) + Claude.
+- **Qué se hizo:** Karasu pidió «solo front de toda la aplicación; después vemos la funcionalidad de cada cosa» y aprobó `038` («Apruebo, cliente primero»).
+- **Decisiones:** interfaz fiel al prototipo con datos de ejemplo marcados y acciones sensibles como «Disponible pronto»; la excepción del Art. II.2 se amplía a `038`; cada entrega se valida con compilación, ktlint y detekt, y se instala en el celular de Karasu como «VirGo (dev)» (`mx.virgo.app.debug`). Las pruebas por pantalla se agregan al conectar su funcionalidad.
+- **Pendiente:** grupos C1–C7, Propietario, Proveedor y revisión de Acceso.
+
+### 2026-11-29 · Aprobación de `039-pruebas-dispositivo`
+
+- **Autor:** Karasu (líder) + Claude.
+- **Qué se hizo:** tras revisar los prompts de evaluación v2 del profesor (sección 3: suite automatizada en dispositivo físico desde PowerShell), se propuso `039` y Karasu lo aprobó («Apruebo 039»).
+- **Decisiones:** Compose UI Test + AndroidJUnitRunner sobre la `MainActivity` real; Android Test Orchestrator con `clearPackageData`; las pruebas de sesión usan una cuenta de pruebas por argumentos de instrumentación tomados de `VIRGO_E2E_EMAIL` y `VIRGO_E2E_PASSWORD`, nunca escrita en el repositorio; script `scripts/pruebas-dispositivo.ps1`.
+- **Costo:** $0.
+- **Pendiente:** T3907, corrida completa en el celular de Karasu.
+
 
 ### 2026-12-02 · `043` Salones cercanos (avance de datos)
 
