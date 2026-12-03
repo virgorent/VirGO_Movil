@@ -208,10 +208,11 @@ Todo en **No**, salvo:
 | Historial de compras | `bookings` y pagos | Opcional | Funcionalidad |
 | Mensajes en la app | `messages`, `contactMessages` y `assistantMessages` | Opcional | Funcionalidad, asistencia |
 | Fotos | Galerías de salones y proveedores | Opcional | Funcionalidad |
+| Ubicación aproximada | Desde 0.3.0: ubicación del salón que guarda el propietario y búsqueda de salones cercanos. Solo `ACCESS_COARSE_LOCATION`, nunca la precisa | Opcional | Funcionalidad |
 | Otro contenido generado por el usuario | Lista de invitados (`eventGuests`: **nombre y teléfono de terceros**), reseñas y eventos | Opcional | Funcionalidad |
 | IDs de dispositivo u otros | Nombre del dispositivo en `sessions.device` | Opcional | Seguridad de la cuenta |
 
-**No marques:** ubicación (la app no pide permiso de ubicación), contactos (los invitados se escriben a mano; la app no lee la agenda), salud ni archivos de audio.
+**No marques:** ubicación precisa (la app solo pide la aproximada), contactos (los invitados se escriben a mano; la app no lee la agenda), salud ni archivos de audio.
 
 > Si se activa el asistente con Amazon Bedrock (`906-ia-bedrock`), los mensajes al asistente se envían a un modelo de IA en AWS. Hay que decirlo en el aviso de privacidad antes de activarlo.
 
