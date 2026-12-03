@@ -1,3 +1,6 @@
+// Un destino por pantalla de la gráfica de navegación.
+@file:Suppress("TooManyFunctions")
+
 package mx.virgo.app.navigation
 
 import androidx.compose.runtime.Composable

@@ -41,10 +41,9 @@ class VenueMediaRepositoryImpl
                 )
             }
 
-        override suspend fun upload(image: ImageUpload): AppResult<String> =
-            contractCall { AppResult.Success(uploadsApi.uploadImage(image.bytes, image.mimeType, VENUE_PHOTO)) }
-
-        private companion object {
-            const val VENUE_PHOTO = "venue_photo"
-        }
+        override suspend fun upload(
+            image: ImageUpload,
+            purpose: String,
+        ): AppResult<String> =
+            contractCall { AppResult.Success(uploadsApi.uploadImage(image.bytes, image.mimeType, purpose)) }
     }

@@ -1,3 +1,6 @@
+// Una fábrica por API del backend; crecen juntas.
+@file:Suppress("TooManyFunctions")
+
 package mx.virgo.core.network
 
 import kotlinx.serialization.json.Json

@@ -38,5 +38,14 @@ interface VenueMediaRepository {
         urls: List<String>,
     ): AppResult<OwnerVenue>
 
-    suspend fun upload(image: ImageUpload): AppResult<String>
+    /** `purpose`: `venue_photo` (salón) o `provider_photo` (galería del proveedor). */
+    suspend fun upload(
+        image: ImageUpload,
+        purpose: String = VENUE_PHOTO,
+    ): AppResult<String>
+
+    companion object {
+        const val VENUE_PHOTO = "venue_photo"
+        const val PROVIDER_PHOTO = "provider_photo"
+    }
 }

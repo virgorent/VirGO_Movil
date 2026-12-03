@@ -42,7 +42,15 @@ class VenueMediaViewModelTest {
             return AppResult.Success(venue(photos = urls))
         }
 
-        override suspend fun upload(image: ImageUpload): AppResult<String> = uploadResult
+        val purposes = mutableListOf<String>()
+
+        override suspend fun upload(
+            image: ImageUpload,
+            purpose: String,
+        ): AppResult<String> {
+            purposes += purpose
+            return uploadResult
+        }
     }
 
     private val repo = FakeRepo()

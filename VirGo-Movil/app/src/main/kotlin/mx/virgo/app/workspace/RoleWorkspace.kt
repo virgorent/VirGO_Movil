@@ -51,6 +51,7 @@ import mx.virgo.app.ui.ownertools.VenueTool
 import mx.virgo.app.ui.ownervenues.OwnerVenuesRoute
 import mx.virgo.app.ui.providers.ClientProviders
 import mx.virgo.app.ui.providers.ProviderAgenda
+import mx.virgo.app.ui.providers.ProviderGallery
 import mx.virgo.app.ui.providers.ProviderHome
 import mx.virgo.app.ui.providers.ProviderHomeActions
 import mx.virgo.app.ui.providers.ProviderProfile
@@ -104,7 +105,7 @@ private fun BetaWorkspace(
     val route = history.substringAfterLast("|")
     val navigate: (String) -> Unit = {
         check(DemoDestinations.allows(role, it))
-        history = pushDemoRoute(history, it)
+        history = pushDemoRoute(history, resolveRoute(role, it))
         sections = false
     }
     val back: () -> Unit = {
@@ -199,6 +200,7 @@ private enum class WorkspaceScreen {
     PROVIDER_REVIEWS,
     PROVIDER_STATS,
     PROVIDER_MESSAGES,
+    PROVIDER_GALLERY,
     ACCOUNT,
     SECTION,
     NOTICES,
@@ -324,6 +326,7 @@ private val PROVIDER_SCREENS =
         WorkspaceScreen.PROVIDER_REVIEWS,
         WorkspaceScreen.PROVIDER_STATS,
         WorkspaceScreen.PROVIDER_MESSAGES,
+        WorkspaceScreen.PROVIDER_GALLERY,
     )
 
 /** Pantallas del proveedor (`026`–`029`). */
@@ -348,6 +351,7 @@ private fun ProviderScreen(
         WorkspaceScreen.PROVIDER_REVIEWS -> ProviderReviews()
         WorkspaceScreen.PROVIDER_STATS -> ProviderStats()
         WorkspaceScreen.PROVIDER_MESSAGES -> MessagesInbox()
+        WorkspaceScreen.PROVIDER_GALLERY -> ProviderGallery(onProfile = { navigate("providerProfile") })
         else -> Unit
     }
 }
@@ -405,6 +409,7 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
             mapOf(
                 "providerHome" to WorkspaceScreen.PROVIDER_HOME,
                 "providerProfile" to WorkspaceScreen.PROVIDER_PROFILE,
+                "providerGallery" to WorkspaceScreen.PROVIDER_GALLERY,
                 "providerZones" to WorkspaceScreen.PROVIDER_PROFILE,
                 "providerAgenda" to WorkspaceScreen.PROVIDER_AGENDA,
                 "providerRequests" to WorkspaceScreen.PROVIDER_REQUESTS,
@@ -419,11 +424,51 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
 /** Pantallas iguales para los tres roles (`046` avisos, `047` ayuda). */
 private val SHARED_SCREENS = mapOf("notifications" to WorkspaceScreen.NOTICES, "help" to WorkspaceScreen.HELP)
 
+/**
+ * Pasos que viven dentro de otra pantalla conectada: navegar a ellos abre esa pantalla (nunca «Próximamente»)
+ * y no se listan en «Más secciones».
+ */
+private val ROUTE_ALIASES: Map<DemoRole, Map<String, String>> =
+    mapOf(
+        DemoRole.CLIENT to
+            mapOf(
+                "venue" to "explore",
+                "recommended" to "explore",
+                "venueReviews" to "explore",
+                "quoteNew" to "quotes",
+                "quote" to "quotes",
+                "booking" to "bookings",
+                "payment" to "bookings",
+                "receipt" to "bookings",
+                "manageBooking" to "bookings",
+                "review" to "bookings",
+                "timeline" to "tasks",
+                "reminders" to "tasks",
+                "share" to "guests",
+                "invitation" to "guests",
+            ),
+        DemoRole.OWNER to mapOf("venueEditor" to "ownerVenues", "ownerRequest" to "ownerRequests"),
+        DemoRole.PROVIDER to emptyMap(),
+    )
+
+internal fun resolveRoute(
+    role: DemoRole,
+    route: String,
+): String = ROUTE_ALIASES[role]?.get(route) ?: route
+
+internal fun isRouteAlias(
+    role: DemoRole,
+    route: String,
+): Boolean = ROUTE_ALIASES[role]?.containsKey(route) == true
+
 /** Una sola fuente para el menú «Secciones» y el ruteo: lo conectado no lleva «Próximamente». */
 internal fun isConnectedRoute(
     role: DemoRole,
     route: String,
-): Boolean = route == "profile" || route in SHARED_SCREENS || CONNECTED_SCREENS[role]?.containsKey(route) == true
+): Boolean {
+    val target = resolveRoute(role, route)
+    return target == "profile" || target in SHARED_SCREENS || CONNECTED_SCREENS[role]?.containsKey(target) == true
+}
 
 private fun workspaceScreen(
     role: DemoRole,

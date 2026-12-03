@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package mx.virgo.app.ui.verify
 
 import androidx.compose.foundation.background

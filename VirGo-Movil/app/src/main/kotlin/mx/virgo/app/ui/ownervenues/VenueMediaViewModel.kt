@@ -82,15 +82,20 @@ class VenueMediaViewModel
         }
 
         fun addPhoto(image: ImageUpload) {
-            val id = ui.value.venueId ?: return
-            if (!ui.value.canAddPhoto) {
-                if (ui.value.work == null) ui.value = ui.value.copy(problem = MediaProblem.TOO_MANY)
-                return
+            val current = ui.value
+            val id = current.venueId
+            when {
+                id == null || current.work != null -> Unit
+                !current.canAddPhoto -> ui.value = current.copy(problem = MediaProblem.TOO_MANY)
+                !image.isAccepted -> ui.value = current.copy(problem = MediaProblem.BAD_IMAGE)
+                else -> upload(id, image)
             }
-            if (!image.isAccepted) {
-                ui.value = ui.value.copy(problem = MediaProblem.BAD_IMAGE)
-                return
-            }
+        }
+
+        private fun upload(
+            id: String,
+            image: ImageUpload,
+        ) {
             begin(MediaWork.UPLOADING)
             viewModelScope.launch {
                 when (val uploaded = repository.upload(image)) {
@@ -109,12 +114,13 @@ class VenueMediaViewModel
         fun makeCover(url: String) = savePhotos { listOf(url) + (it - url) }
 
         private fun savePhotos(change: (List<String>) -> List<String>) {
-            val id = ui.value.venueId ?: return
-            if (ui.value.work != null) return
-            val next = change(ui.value.photos)
-            if (next == ui.value.photos) return
-            begin(MediaWork.SAVING)
-            viewModelScope.launch { apply(repository.setPhotos(id, next)) }
+            val current = ui.value
+            val id = current.venueId
+            val next = change(current.photos)
+            if (id != null && current.work == null && next != current.photos) {
+                begin(MediaWork.SAVING)
+                viewModelScope.launch { apply(repository.setPhotos(id, next)) }
+            }
         }
 
         private fun begin(work: MediaWork) {
