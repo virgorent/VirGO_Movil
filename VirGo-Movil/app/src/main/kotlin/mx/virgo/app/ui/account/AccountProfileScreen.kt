@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -45,6 +46,10 @@ import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
+import mx.virgo.core.domain.UserProfile
+
+/** `045`: abre la verificación del correo con el correo de la cuenta; `null` en pruebas y vistas previas. */
+val LocalVerifyEmail = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 @Composable
 fun AccountProfileScreen(
@@ -89,18 +94,6 @@ internal fun AccountProfileContent(
     val unavailable = stringResource(R.string.account_unavailable_value)
     val noPhone = stringResource(R.string.account_no_phone)
     val phone = if (profile == null) unavailable else profile.phone ?: noPhone
-    val verification =
-        when {
-            profile == null -> unavailable
-            profile.isVerified -> stringResource(R.string.account_verified)
-            else -> stringResource(R.string.account_not_verified)
-        }
-    val verificationTone =
-        when {
-            profile == null -> VirGoTone.GRAY
-            profile.isVerified -> VirGoTone.GREEN
-            else -> VirGoTone.AMBER
-        }
     VirGoPageBody {
         IdentityCard(profile?.name ?: identity.name, profile?.email ?: identity.email, identity.roleLabel)
         val source = if (profile != null) R.string.account_server_data else R.string.beta_session_identity
@@ -114,13 +107,7 @@ internal fun AccountProfileContent(
                         standalone = false,
                     )
                     VirGoRowDivider()
-                    VirGoRow(
-                        title = stringResource(R.string.account_verification),
-                        subtitle = verification,
-                        icon = Icons.Outlined.Verified,
-                        tone = verificationTone,
-                        standalone = false,
-                    )
+                    VerificationRow(profile, identity.email)
                     VirGoRowDivider()
                     VirGoRow(
                         title = stringResource(R.string.account_role),
@@ -142,6 +129,37 @@ internal fun AccountProfileContent(
             DeleteAccountSection(state, deleteActions)
         }
     }
+}
+
+/** Verificación del correo; sin verificar, abre la pantalla de `045`. */
+@Composable
+private fun VerificationRow(
+    profile: UserProfile?,
+    fallbackEmail: String,
+) {
+    val verifyEmail = LocalVerifyEmail.current
+    val canVerify = profile != null && !profile.isVerified && verifyEmail != null
+    val subtitle =
+        when {
+            profile == null -> stringResource(R.string.account_unavailable_value)
+            profile.isVerified -> stringResource(R.string.account_verified)
+            canVerify -> stringResource(R.string.verify_profile_row)
+            else -> stringResource(R.string.account_not_verified)
+        }
+    val tone =
+        when {
+            profile == null -> VirGoTone.GRAY
+            profile.isVerified -> VirGoTone.GREEN
+            else -> VirGoTone.AMBER
+        }
+    VirGoRow(
+        title = stringResource(R.string.account_verification),
+        subtitle = subtitle,
+        icon = Icons.Outlined.Verified,
+        tone = tone,
+        standalone = false,
+        onClick = if (canVerify) ({ verifyEmail?.invoke(profile?.email ?: fallbackEmail) }) else null,
+    )
 }
 
 @Composable

@@ -1,12 +1,17 @@
+// Una fábrica por API del backend; crecen juntas.
+@file:Suppress("TooManyFunctions")
+
 package mx.virgo.core.network
 
 import kotlinx.serialization.json.Json
 import mx.virgo.core.common.AuthTokenProvider
 import mx.virgo.core.network.api.AuthApi
+import mx.virgo.core.network.api.ContactApi
 import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
+import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
 import mx.virgo.core.network.interceptor.AuthInterceptor
@@ -46,6 +51,16 @@ fun createProvidersApi(
     baseUrl: String,
     client: OkHttpClient = defaultOkHttpClient(),
 ): ProvidersApi = createRetrofit(baseUrl, client).create(ProvidersApi::class.java)
+
+fun createContactApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): ContactApi = createRetrofit(baseUrl, client).create(ContactApi::class.java)
+
+fun createUploadsApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): UploadsApi = createRetrofit(baseUrl, client).create(UploadsApi::class.java)
 
 fun createNoticesApi(
     baseUrl: String,

@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import retrofit2.HttpException
+import retrofit2.Response
 
 private const val HTTP_TOO_MANY_REQUESTS = 429
 private const val HTTP_NOT_IMPLEMENTED = 501
@@ -29,3 +30,7 @@ internal suspend fun <T> contractCall(block: suspend () -> AppResult<T>): AppRes
     } catch (error: Exception) {
         AppResult.Failure(error.toAppError())
     }
+
+/** Respuesta sin cuerpo (`204`/`201`): un código de error se lanza para que `contractCall` lo traduzca. */
+internal fun Response<Unit>.unit(): AppResult<Unit> =
+    if (isSuccessful) AppResult.Success(Unit) else throw HttpException(this)

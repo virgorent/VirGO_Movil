@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -64,8 +65,15 @@ data class Quote(
     val targetType: String? = null,
 ) {
     /** Solo una cotización respondida con salón conocido lleva a reservar (008 RF-11). */
-    val canBook: Boolean get() = status == QuoteStatus.ANSWERED && venueId != null && targetType != "provider"
+    val canBook: Boolean
+        get() = status in BOOKABLE && venueId != null && targetType != "provider"
+
+    /** `050`: solo una cotización respondida se acepta o rechaza. */
+    val canDecide: Boolean get() = status == QuoteStatus.ANSWERED
 }
+
+/** Respondida o aceptada (`050`): aceptar no impide reservar. */
+private val BOOKABLE = setOf(QuoteStatus.ANSWERED, QuoteStatus.ACCEPTED)
 
 data class QuoteRequest(
     val venueId: String,
@@ -140,4 +148,10 @@ interface QuotesRepository {
         id: String,
         answer: QuoteAnswer,
     ): AppResult<Quote>
+
+    /** `050`: el cliente acepta o rechaza una cotización respondida (`POST /quotes/{id}/accept|reject`). */
+    suspend fun decide(
+        id: String,
+        accept: Boolean,
+    ): AppResult<Quote> = AppResult.Failure(AppError.NotFound)
 }

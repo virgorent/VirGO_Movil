@@ -24,6 +24,16 @@ interface QuotesApi {
         @Path("id") id: String,
     ): QuoteDto
 
+    @POST("api/v1/quotes/{id}/accept")
+    suspend fun accept(
+        @Path("id") id: String,
+    ): QuoteDto
+
+    @POST("api/v1/quotes/{id}/reject")
+    suspend fun reject(
+        @Path("id") id: String,
+    ): QuoteDto
+
     @POST("api/v1/quotes/{id}/response")
     suspend fun respond(
         @Path("id") id: String,

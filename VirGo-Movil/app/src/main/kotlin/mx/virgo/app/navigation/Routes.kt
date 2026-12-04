@@ -20,6 +20,14 @@ data class VenueDetailRoute(
     val venueId: String,
 )
 
+/** 045: verificación del correo justo después del registro. */
+@Serializable
+data class VerifyEmailRoute(
+    val email: String,
+    /** `true` si se abrió desde el perfil: al terminar regresa en vez de ir al login. */
+    val fromProfile: Boolean = false,
+)
+
 @Serializable
 data object LoginRoute
 
