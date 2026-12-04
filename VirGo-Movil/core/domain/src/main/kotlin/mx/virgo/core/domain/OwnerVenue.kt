@@ -66,6 +66,8 @@ data class OwnerVenue(
     val draft: VenueDraft,
     val status: VenueStatus,
     val photos: List<String> = emptyList(),
+    /** `048`: `null` si el salón aún no tiene ubicación en el mapa. */
+    val location: GeoPoint? = null,
 )
 
 interface OwnerVenuesRepository {

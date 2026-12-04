@@ -107,7 +107,7 @@ class PeriodicFamiliesRefreshTest {
                 object : QuotesRepository by fake {
                     override suspend fun get(id: String): AppResult<Quote> = probe.read(quote)
                 }
-            val vm = QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session())
+            val vm = QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session(), repository)
             vm.open(quote.id)
             assertPolling(probe, vm.refreshController, vm::refresh, onBusy = { vm.open(quote.id) }) {
                 assertEquals(
@@ -241,7 +241,7 @@ class PeriodicFamiliesRefreshTest {
                         return AppResult.Success(sampleQuote().copy(id = id))
                     }
                 }
-            val vm = QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session())
+            val vm = QuotesViewModel(GetQuotesUseCase(repository), GetQuoteUseCase(repository), session(), repository)
             vm.open("old")
             vm.open("next")
             old.complete(Unit)

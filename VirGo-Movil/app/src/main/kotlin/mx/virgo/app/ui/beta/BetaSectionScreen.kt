@@ -22,6 +22,7 @@ import mx.virgo.app.workspace.DemoDestinations
 import mx.virgo.app.workspace.DemoRole
 import mx.virgo.app.workspace.destinationIcon
 import mx.virgo.app.workspace.isConnectedRoute
+import mx.virgo.app.workspace.isRouteAlias
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -146,15 +147,15 @@ internal fun BetaSectionsMenu(
     ) {
         VirGoCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                val destinations = DemoDestinations.forRole(role)
-                destinations.forEachIndexed { index, destination ->
-                    val available = isConnectedRoute(role, destination.route)
+                val routes = listedRoutes(role)
+                routes.forEachIndexed { index, route ->
+                    val available = isConnectedRoute(role, route)
                     VirGoRow(
-                        title = stringResource(betaTitle(role, destination.route)),
-                        icon = destinationIcon(destination.route),
+                        title = stringResource(betaTitle(role, route)),
+                        icon = destinationIcon(route),
                         tone = if (available) VirGoTone.VIOLET else VirGoTone.GRAY,
                         standalone = false,
-                        onClick = { onNavigate(destination.route) },
+                        onClick = { onNavigate(route) },
                         trailing =
                             if (available) {
                                 null
@@ -162,9 +163,21 @@ internal fun BetaSectionsMenu(
                                 { VirGoBadge(text = stringResource(R.string.beta_soon), tone = VirGoTone.GRAY) }
                             },
                     )
-                    if (index < destinations.lastIndex) VirGoRowDivider()
+                    if (index < routes.lastIndex) VirGoRowDivider()
                 }
             }
         }
     }
 }
+
+/** Pantallas que solo se abren desde otra (un chat abre desde Mensajes), no desde la lista. */
+private val HIDDEN_ROUTES = setOf("chat")
+
+/**
+ * Lo que se lista: sin pasos internos (alias) ni pantallas sin conectar; ya no se muestra «Próximamente».
+ */
+internal fun listedRoutes(role: DemoRole): List<String> =
+    DemoDestinations
+        .forRole(role)
+        .map { it.route }
+        .filter { it !in HIDDEN_ROUTES && !isRouteAlias(role, it) && isConnectedRoute(role, it) }

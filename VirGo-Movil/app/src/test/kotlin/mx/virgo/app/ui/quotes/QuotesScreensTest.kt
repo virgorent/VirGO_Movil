@@ -211,6 +211,7 @@ class QuotesScreensTest {
                 GetQuotesUseCase(repository),
                 GetQuoteUseCase(repository),
                 SessionRepository(FakeSessionTokenStore(), Clock.systemUTC()),
+                repository,
             )
         compose.setContent {
             VirGoTheme {

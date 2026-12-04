@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -251,6 +252,9 @@ interface ProvidersRepository {
     suspend fun update(draft: ProviderDraft): AppResult<Provider>
 
     suspend fun publish(): AppResult<Provider>
+
+    /** `049`: reemplaza la galería en ese orden (`PATCH /providers/me {gallery:[{url,order}]}`). */
+    suspend fun setGallery(urls: List<String>): AppResult<Provider> = AppResult.Failure(AppError.NotFound)
 
     suspend fun gigs(): AppResult<List<Gig>>
 

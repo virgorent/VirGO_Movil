@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,7 +48,11 @@ internal fun VenueWizardRoute(
     BackHandler {
         if (state.step == VenueStep.DETAILS) onClose(null) else viewModel.goTo(previous(state.step))
     }
-    if (state.key == key) VenueWizardContent(state, actions)
+    if (state.key == key) {
+        CompositionLocalProvider(LocalVenueMedia provides { id -> VenueMediaSection(id, venue) }) {
+            VenueWizardContent(state, actions)
+        }
+    }
 }
 
 @Composable
@@ -62,6 +67,9 @@ internal fun VenueWizardContent(
             VenueStep.DETAILS -> DetailsStep(state.form, state.fieldErrors, actions.onChange)
             VenueStep.CAPACITY_PRICE -> CapacityStep(state.form, state.fieldErrors, actions.onChange)
             VenueStep.REVIEW -> ReviewStep(state.form, actions.onGoTo)
+        }
+        if (state.step == VenueStep.REVIEW) {
+            state.venueId?.let { id -> LocalVenueMedia.current?.invoke(id) }
         }
         WizardActions(state, actions)
     }

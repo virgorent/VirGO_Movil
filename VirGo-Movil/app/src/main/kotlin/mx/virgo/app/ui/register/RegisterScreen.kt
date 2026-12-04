@@ -80,7 +80,7 @@ private const val LARGE_FONT_SCALE = 1.5f
 fun RegisterScreen(
     venueId: Int?,
     modifier: Modifier = Modifier,
-    onRegisterSuccess: () -> Unit = {},
+    onRegisterSuccess: (String) -> Unit = {},
     onLoginClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
     viewModel: RegisterViewModel = hiltViewModel(),
@@ -98,7 +98,7 @@ fun RegisterScreen(
             when (event) {
                 RegisterEvent.Registered -> {
                     scope.launch { snackbarHost.showSnackbar("$greeting — $successBody") }
-                    onRegisterSuccess()
+                    onRegisterSuccess(state.email.trim())
                 }
             }
         }
