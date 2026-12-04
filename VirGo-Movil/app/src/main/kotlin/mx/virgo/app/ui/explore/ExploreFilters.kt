@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +27,7 @@ import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.designsystem.theme.ErrorRed
 import mx.virgo.core.designsystem.theme.Slate400
 import mx.virgo.core.designsystem.theme.Slate700
-import mx.virgo.core.designsystem.theme.VirGoPurple
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 
 private val SmallGap = 8.dp
 private val FieldGap = 14.dp
@@ -72,7 +72,7 @@ private fun ExploreZoneField(
             onValueChange = { value -> onFiltersChange { copy(query = value) } },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Rounded.Search,
                     contentDescription = null,
                     tint = Slate400,
                 )
@@ -251,7 +251,7 @@ private fun ExploreFilterActions(
                 Text(
                     text = stringResource(R.string.explore_filters_clean),
                     style = MaterialTheme.typography.labelLarge,
-                    color = VirGoPurple,
+                    color = VirGoIndigo,
                 )
             }
             VirGoButton(

@@ -2,6 +2,7 @@ package mx.virgo.core.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
@@ -40,11 +41,25 @@ fun toneColors(
 @Composable
 fun VirGoTone.colors(): ToneColors = toneColors(this, dark = isDarkScheme())
 
-/** Fondo de página del prototipo (`--soft`) en claro; el fondo del esquema en oscuro. */
+/** 042 RF-23: fondo lila casi blanco en claro (las tarjetas blancas resaltan); el del esquema en oscuro. */
 @Composable
-fun pageBackground(): Color = if (isDarkScheme()) MaterialTheme.colorScheme.background else VirGoSoft
+fun pageBackground(): Color = if (isDarkScheme()) MaterialTheme.colorScheme.background else VirGoPageSoft
+
+/** 042 RF-07: encabezado sólido índigo (en oscuro, índigo profundo); el texto encima va en blanco. */
+@Composable
+fun headerBackground(): Color = if (isDarkScheme()) VirGoIndigoNight else VirGoIndigo
+
+/** 042 RF-23: degradado de marca índigo → violeta para fondos de encabezado (nunca tarjetas). */
+@Composable
+fun brandGradient(): Brush =
+    if (isDarkScheme()) {
+        Brush.horizontalGradient(listOf(VirGoIndigoNight, VirGoIndigo))
+    } else {
+        // Horizontal: así la franja de la barra de estado y el encabezado se ven como una sola pieza.
+        Brush.horizontalGradient(listOf(VirGoIndigo, VirGoViolet))
+    }
 
 @Composable
-private fun isDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < LUMINANCE_MIDPOINT
+internal fun isDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < LUMINANCE_MIDPOINT
 
 private const val LUMINANCE_MIDPOINT = 0.5f

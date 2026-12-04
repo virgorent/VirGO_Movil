@@ -30,10 +30,12 @@ class FakeRecoveryRepository : RecoveryRepository {
     }
 
     override suspend fun resetPassword(
+        email: String,
         code: String,
         password: String,
     ): AppResult<Unit> {
         resetCalls += 1
+        lastEmail = email
         lastCode = code
         lastPassword = password
         return resetResult

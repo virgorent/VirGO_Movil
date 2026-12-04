@@ -62,7 +62,7 @@ class AccountProfileScreenTest {
     fun loadingShowsSessionIdentityWithoutInventingPhoneOrVerification() {
         show(AccountProfileUiState(loading = true), darkTheme = true)
         compose.onNodeWithText("Sesión Ana").assertIsDisplayed()
-        compose.onNodeWithText("sesion@example.invalid").assertIsDisplayed()
+        compose.onNodeWithText("sesion@example.invalid", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Correo verificado").assertDoesNotExist()
         compose.onNodeWithText("Consultando tus datos…").performScrollTo().assertIsDisplayed()
     }

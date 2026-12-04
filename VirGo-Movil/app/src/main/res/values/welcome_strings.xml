@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 042 RF-24: bienvenida -->
+    <string name="welcome_title">Tu %1$s empieza en el lugar correcto</string>
+    <string name="welcome_title_accent">fiesta</string>
+    <string name="welcome_body">Encuentra salones, compara precios, cotiza y reserva desde tu celular.</string>
+    <string name="welcome_create">Crear cuenta</string>
+    <string name="welcome_have_account">¿Ya tienes cuenta?</string>
+    <string name="welcome_login">Inicia sesión</string>
+    <string name="welcome_browse">Solo quiero ver salones →</string>
+
+    <!-- 042 RF-25: recorrido -->
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_start">Empezar</string>
+    <string name="tour_step">Paso %1$d de %2$d</string>
+    <string name="tour_1_title">Encuentra el salón para tu fiesta</string>
+    <string name="tour_1_body">Mira fotos, zona, capacidad y calificación de cada salón.</string>
+    <string name="tour_1_toast">Explora el catálogo</string>
+    <string name="tour_1_toast_body">Busca por nombre o zona</string>
+    <string name="tour_2_title">Compara y cotiza en minutos</string>
+    <string name="tour_2_body">Pide precio a los salones y recibe la respuesta aquí mismo.</string>
+    <string name="tour_2_toast">Cotización respondida</string>
+    <string name="tour_2_toast_body">El salón te mandó su precio</string>
+    <string name="tour_3_title">Reserva y organiza tu evento</string>
+    <string name="tour_3_body">Aparta tu fecha y sigue todo desde Mi Evento.</string>
+    <string name="tour_3_toast">Fecha apartada</string>
+    <string name="tour_3_toast_body">Tu reservación quedó registrada</string>
+
+    <!-- 042 RF-26: catálogo curado -->
+    <string name="catalog_title">Encuentra el lugar para tu %1$s</string>
+    <string name="catalog_title_accent">fiesta</string>
+    <string name="catalog_hello">Hola, %1$s 👋</string>
+    <string name="catalog_enter">Entrar</string>
+    <string name="catalog_search">Busca por nombre o zona</string>
+    <string name="catalog_search_clear">Borrar búsqueda</string>
+    <string name="catalog_top_rated">Mejor calificado</string>
+    <string name="catalog_by_zone">Explora por zona</string>
+    <string name="catalog_all">Todos los salones</string>
+    <string name="catalog_results">Resultados</string>
+    <string name="catalog_all_chip">Todos</string>
+    <string name="catalog_no_results">No encontramos salones con «%1$s».</string>
+    <string name="catalog_zone_open">Ver salones en %1$s</string>
+</resources>

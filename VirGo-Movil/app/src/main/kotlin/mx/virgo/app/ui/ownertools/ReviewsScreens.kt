@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -147,7 +147,7 @@ internal fun StarsRow(stars: Int) {
     Row(Modifier.clearAndSetSemantics { contentDescription = label }) {
         ReviewRules.STARS.forEach { index ->
             Icon(
-                if (index <= stars) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                if (index <= stars) Icons.Rounded.Star else Icons.Outlined.StarOutline,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
@@ -198,7 +198,7 @@ internal fun ReviewFormContent(
         ReviewRules.STARS.forEach { index ->
             IconButton(onClick = { onEdit(state.copy(stars = index)) }) {
                 Icon(
-                    if (index <= state.stars) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                    if (index <= state.stars) Icons.Rounded.Star else Icons.Outlined.StarOutline,
                     contentDescription = pluralStringResource(R.plurals.reviews_stars, index, index),
                     tint = MaterialTheme.colorScheme.primary,
                 )
