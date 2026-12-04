@@ -10,8 +10,8 @@ android {
 
     defaultConfig {
         applicationId = "mx.virgo.app"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // Suite en dispositivo físico (spec 039): cada prueba arranca con los datos de la app borrados.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
