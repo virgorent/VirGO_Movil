@@ -12,15 +12,22 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.ui.place.AddressSearcher
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.AddressLookup
+import mx.virgo.core.domain.AddressSuggestion
 import mx.virgo.core.domain.FieldProblem
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.PublishVenueUseCase
 import mx.virgo.core.domain.SaveVenueDraftUseCase
+import mx.virgo.core.domain.VenueCatalogs
 import mx.virgo.core.domain.VenueDraftValidator
 import mx.virgo.core.domain.VenueField
+import mx.virgo.core.domain.VenueMediaRepository
 import mx.virgo.core.domain.VenueStep
+import mx.virgo.core.domain.matchZone
 import javax.inject.Inject
 
 private const val STATE_KEY = "venue_wizard"
@@ -42,6 +49,9 @@ data class VenueWizardUiState(
     val busy: Boolean = false,
     val error: WizardError? = null,
     val outcome: VenueWizardOutcome? = null,
+    /** `051`: último punto ya guardado en el servidor, para no repetir el `PATCH`. */
+    val savedLatitude: Double? = null,
+    val savedLongitude: Double? = null,
 )
 
 /** Callbacks del asistente, agrupados para que el contenido se pruebe sin `ViewModel`. */
@@ -63,6 +73,8 @@ enum class WizardError {
     SERVER,
 }
 
+// `051` sumó la dirección y el punto del mapa al asistente; separarlos partiría un mismo guardado.
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class VenueWizardViewModel
     @Inject
@@ -71,7 +83,12 @@ class VenueWizardViewModel
         private val saveDraft: SaveVenueDraftUseCase,
         private val publishVenue: PublishVenueUseCase,
         private val session: SessionRepository,
+        private val media: VenueMediaRepository,
+        addressLookup: AddressLookup,
     ) : ViewModel() {
+        /** `051` RF-02: sugerencias de dirección mientras se escribe. */
+        val addressSearch = AddressSearcher(viewModelScope, addressLookup)
+
         private val mutableState =
             MutableStateFlow(
                 savedState.get<String>(STATE_KEY)?.let {
@@ -92,6 +109,8 @@ class VenueWizardViewModel
                     form = venue?.let(VenueForm::from) ?: VenueForm(),
                     venueId = venue?.id,
                     servicesTouched = venue == null,
+                    savedLatitude = venue?.location?.latitude,
+                    savedLongitude = venue?.location?.longitude,
                 ),
             )
         }
@@ -108,6 +127,28 @@ class VenueWizardViewModel
                 ),
             )
         }
+
+        /** `051` RF-02: la persona escribe la dirección; se busca al dejar de teclear. */
+        fun onAddressTyped(address: String) {
+            update { it.copy(address = address) }
+            addressSearch.onQuery(address)
+        }
+
+        /** `051` RF-03/RF-04: toma la dirección y el punto de la sugerencia y, si coincide, la zona. */
+        fun pickAddress(suggestion: AddressSuggestion) {
+            addressSearch.clear()
+            update {
+                it.copy(
+                    address = suggestion.line.take(VenueDraftValidator.ADDRESS_MAX),
+                    latitude = suggestion.point.latitude,
+                    longitude = suggestion.point.longitude,
+                    zone = matchZone(suggestion.areas, VenueCatalogs.zones) ?: it.zone,
+                )
+            }
+        }
+
+        /** `051` RF-03: el punto confirmado en el mapa. */
+        fun setPoint(point: GeoPoint) = update { it.copy(latitude = point.latitude, longitude = point.longitude) }
 
         /** «Atrás» y «Editar» del resumen; no valida porque no guarda. */
         fun goTo(step: VenueStep) = emit(mutableState.value.copy(step = step, error = null))
@@ -153,10 +194,31 @@ class VenueWizardViewModel
                 when (val saved = saveDraft(current.venueId, current.form.toDraft(), current.servicesTouched)) {
                     is AppResult.Success -> {
                         emit(mutableState.value.copy(venueId = saved.value.id, servicesTouched = false))
+                        if (!savePoint(saved.value.id)) return@launch
                         then(saved.value.id)
                         if (mutableState.value.busy) emit(mutableState.value.copy(busy = false))
                     }
                     is AppResult.Failure -> fail(saved.error)
+                }
+            }
+        }
+
+        /** `051`: manda el punto del mapa si cambió; `false` si el servidor lo rechazó. */
+        private suspend fun savePoint(venueId: String): Boolean {
+            val current = mutableState.value
+            val point = current.form.point
+            val unchanged = point?.latitude == current.savedLatitude && point?.longitude == current.savedLongitude
+            if (point == null || unchanged) return true
+            return when (val result = media.setLocation(venueId, point)) {
+                is AppResult.Success -> {
+                    emit(
+                        mutableState.value.copy(savedLatitude = point.latitude, savedLongitude = point.longitude),
+                    )
+                    true
+                }
+                is AppResult.Failure -> {
+                    fail(result.error)
+                    false
                 }
             }
         }

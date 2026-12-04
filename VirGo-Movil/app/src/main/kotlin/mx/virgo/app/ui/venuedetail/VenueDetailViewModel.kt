@@ -7,13 +7,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import mx.virgo.app.location.DistanceOrigin
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.SessionRole
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.Distance
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.GetVenueDetailUseCase
 import mx.virgo.core.domain.VenueDetail
+import mx.virgo.core.domain.geoPointOrNull
 import javax.inject.Inject
 
 /** Quién mira el detalle: decide si se ve el precio y qué acciones aparecen (006 RF-06–RF-09). */
@@ -43,7 +47,16 @@ data class VenueDetailUiState(
     val venue: VenueDetail? = null,
     val error: AppError? = null,
     val viewer: DetailViewer = DetailViewer.GUEST,
-)
+    /** `051` RF-07: desde dónde mide el catálogo; `null` si el cliente no dio ubicación ni punto de partida. */
+    val origin: GeoPoint? = null,
+) {
+    val distanceKm: Double?
+        get() {
+            val from = origin ?: return null
+            val to = venue?.let { geoPointOrNull(it.latitude, it.longitude) } ?: return null
+            return Distance.km(from, to)
+        }
+}
 
 @HiltViewModel
 class VenueDetailViewModel
@@ -51,6 +64,7 @@ class VenueDetailViewModel
     constructor(
         private val getVenueDetail: GetVenueDetailUseCase,
         private val session: SessionRepository,
+        private val distanceOrigin: DistanceOrigin = DistanceOrigin(),
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VenueDetailUiState())
         val state: StateFlow<VenueDetailUiState> = mutableState.asStateFlow()
@@ -71,9 +85,14 @@ class VenueDetailViewModel
                 val current = mutableState.value
                 mutableState.value =
                     if (current.venueId == venueId) {
-                        current.copy(loading = current.venue == null, error = null, viewer = viewer())
+                        current.copy(
+                            loading = current.venue == null,
+                            error = null,
+                            viewer = viewer(),
+                            origin = distanceOrigin.point.value,
+                        )
                     } else {
-                        VenueDetailUiState(venueId = venueId, viewer = viewer())
+                        VenueDetailUiState(venueId = venueId, viewer = viewer(), origin = distanceOrigin.point.value)
                     }
                 val result = getVenueDetail(venueId)
                 refreshController.ensureCurrent()

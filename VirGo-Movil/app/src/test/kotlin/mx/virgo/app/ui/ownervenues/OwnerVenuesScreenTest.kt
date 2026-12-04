@@ -99,7 +99,11 @@ class OwnerVenuesScreenTest {
         compose
             .onNodeWithContentDescription("Descripción")
             .assert(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Error))
-        compose.onNodeWithText("Las fotos se podrán agregar pronto.").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithText(
+                "Las fotos se agregan en el último paso, cuando el salón quede guardado.",
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test

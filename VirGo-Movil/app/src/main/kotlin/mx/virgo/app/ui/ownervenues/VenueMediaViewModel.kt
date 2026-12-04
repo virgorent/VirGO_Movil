@@ -57,11 +57,20 @@ class VenueMediaViewModel
         fun start(
             venueId: String,
             venue: OwnerVenue?,
+            knownLocation: GeoPoint? = null,
         ) {
-            if (ui.value.venueId == venueId) return
+            if (ui.value.venueId == venueId) {
+                // 051: el punto cambió en el asistente y ya se guardó al pasar a «Revisar».
+                if (knownLocation != null && ui.value.work == null) ui.value = ui.value.copy(location = knownLocation)
+                return
+            }
             val known = venue?.takeIf { it.id == venueId }
             ui.value =
-                VenueMediaUiState(venueId = venueId, photos = known?.photos.orEmpty(), location = known?.location)
+                VenueMediaUiState(
+                    venueId = venueId,
+                    photos = known?.photos.orEmpty(),
+                    location = knownLocation ?: known?.location,
+                )
         }
 
         /** Se llama después de pedir el permiso; sin ubicación avisa y no cambia nada. */

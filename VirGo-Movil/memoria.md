@@ -1288,3 +1288,12 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué incluye:** estilo tipo Airbnb con Poppins, héroes con degradado, botones con brillo, íconos animados, bienvenida y recorrido, «Secciones» movido a Perfil como «Más secciones» y recuperación de contraseña conectada (`004` T405).
 - **Corrección de último momento:** el título de la primera sección de Perfil quedaba encima del héroe; se bajó al fondo claro.
 - **Pendiente:** nombres de zona largos se enciman con el ícono cuando el salón no tiene foto.
+
+### 2026-12-04 · `051` Dirección real y distancia
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («apruebo 051 we dale»).
+- **Qué:** el dueño escribe una dirección real con sugerencias del Geocoder del teléfono, ajusta el pin en un mapa MapLibre y la zona se elige sola cuando coincide; las fotos se agregan en «Revisar» y desaparece el aviso de «pronto». El cliente ve «a ~N km», ordena por «Más cerca», puede calcular desde una dirección (guardada solo en el teléfono) y abre «Cómo llegar» en Google Maps.
+- **Integración:** se fusionó el rediseño `042` sobre `develop` en la misma rama local (`feat/042-rediseno-0.3.0`).
+- **Verificación:** suite completa en verde; en emulador contra producción se vieron sugerencias reales, distancias (~1 km y ~13 km), orden y Google Maps con las coordenadas.
+- **Pendiente:** CA-10, probar el flujo del dueño en el teléfono de ccabrera-dev8. Sin push ni PR hasta que él lo diga.

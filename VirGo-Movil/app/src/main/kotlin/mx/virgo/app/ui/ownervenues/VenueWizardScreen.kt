@@ -12,6 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -19,10 +22,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
+import mx.virgo.app.ui.place.DEFAULT_MAP_CENTER
+import mx.virgo.app.ui.place.PinMapPicker
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoPageBody
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.VenueStep
 
@@ -48,9 +54,17 @@ internal fun VenueWizardRoute(
     BackHandler {
         if (state.step == VenueStep.DETAILS) onClose(null) else viewModel.goTo(previous(state.step))
     }
+    val search by viewModel.addressSearch.state.collectAsState()
+    val place =
+        VenuePlaceActions(
+            search = search,
+            onAddressTyped = viewModel::onAddressTyped,
+            onPick = viewModel::pickAddress,
+        )
     if (state.key == key) {
-        CompositionLocalProvider(LocalVenueMedia provides { id -> VenueMediaSection(id, venue) }) {
-            VenueWizardContent(state, actions)
+        val known = state.form.point
+        CompositionLocalProvider(LocalVenueMedia provides { id -> VenueMediaSection(id, venue, known) }) {
+            VenueWizardContent(state, actions, place, onPoint = viewModel::setPoint)
         }
     }
 }
@@ -59,19 +73,46 @@ internal fun VenueWizardRoute(
 internal fun VenueWizardContent(
     state: VenueWizardUiState,
     actions: VenueWizardActions,
+    place: VenuePlaceActions = VenuePlaceActions(),
+    onPoint: ((GeoPoint) -> Unit)? = null,
 ) {
+    // 051 RF-03: elegir una sugerencia abre el mapa para afinar el punto.
+    var mapOpen by rememberSaveable { mutableStateOf(false) }
+    val withMap =
+        if (onPoint == null) {
+            place
+        } else {
+            place.copy(
+                onPick = { suggestion ->
+                    place.onPick(suggestion)
+                    mapOpen = true
+                },
+                onOpenMap = { mapOpen = true },
+            )
+        }
     VirGoPageBody {
         StepHeading(state.step)
         state.error?.let { ErrorBanner(message = stringResource(wizardErrorText(it))) }
         when (state.step) {
-            VenueStep.DETAILS -> DetailsStep(state.form, state.fieldErrors, actions.onChange)
+            VenueStep.DETAILS -> DetailsStep(state.form, state.fieldErrors, actions.onChange, withMap)
             VenueStep.CAPACITY_PRICE -> CapacityStep(state.form, state.fieldErrors, actions.onChange)
-            VenueStep.REVIEW -> ReviewStep(state.form, actions.onGoTo)
-        }
-        if (state.step == VenueStep.REVIEW) {
-            state.venueId?.let { id -> LocalVenueMedia.current?.invoke(id) }
+            VenueStep.REVIEW -> {
+                // 051 RF-01: con el salón ya guardado, primero ubicación y fotos; luego el resumen.
+                state.venueId?.let { id -> LocalVenueMedia.current?.invoke(id) }
+                ReviewStep(state.form, actions.onGoTo)
+            }
         }
         WizardActions(state, actions)
+    }
+    if (mapOpen && onPoint != null) {
+        PinMapPicker(
+            start = state.form.point ?: DEFAULT_MAP_CENTER,
+            onConfirm = { point ->
+                onPoint(point)
+                mapOpen = false
+            },
+            onDismiss = { mapOpen = false },
+        )
     }
 }
 

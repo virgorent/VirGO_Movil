@@ -85,7 +85,13 @@ internal fun VenueDetailContent(
 ) {
     val venue = state.venue
     if (venue != null) {
-        VenueDetailLoaded(venue, state.viewer, actions, refreshFailed = state.error != null)
+        VenueDetailLoaded(
+            venue,
+            state.viewer,
+            actions,
+            refreshFailed = state.error != null,
+            distanceKm = state.distanceKm,
+        )
         return
     }
     Column(Modifier.fillMaxSize().background(pageBackground())) {
@@ -112,6 +118,7 @@ private fun VenueDetailLoaded(
     viewer: DetailViewer,
     actions: VenueDetailActions,
     refreshFailed: Boolean = false,
+    distanceKm: Double? = null,
 ) {
     ClaimFullBleed(MaterialTheme.colorScheme.surface)
     Column(Modifier.fillMaxSize().background(pageBackground())) {
@@ -167,7 +174,7 @@ private fun VenueDetailLoaded(
                         onAction = actions.onRetry,
                     )
                 }
-                VenueDetailBody(venue)
+                VenueDetailBody(venue, distanceKm)
             }
         }
         DetailActions(venue, viewer, actions)

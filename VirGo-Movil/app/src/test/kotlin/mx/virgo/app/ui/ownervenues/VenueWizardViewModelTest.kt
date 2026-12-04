@@ -7,6 +7,7 @@ import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.AddressLookup
 import mx.virgo.core.domain.FieldProblem
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.PublishVenueUseCase
@@ -38,7 +39,14 @@ class VenueWizardViewModelTest {
     private val saved = SavedStateHandle()
 
     private fun viewModel(handle: SavedStateHandle = saved) =
-        VenueWizardViewModel(handle, SaveVenueDraftUseCase(repository), PublishVenueUseCase(repository), session)
+        VenueWizardViewModel(
+            handle,
+            SaveVenueDraftUseCase(repository),
+            PublishVenueUseCase(repository),
+            session,
+            RecordingMediaRepository(),
+            AddressLookup.NONE,
+        )
 
     private val complete = VenueForm.from(OwnerVenue("ignored", sampleVenueDraft(), VenueStatus.DRAFT))
 

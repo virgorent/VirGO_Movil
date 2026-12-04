@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,11 +17,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
+import mx.virgo.app.ui.place.AddressSearchUi
+import mx.virgo.app.ui.place.AddressSuggestions
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
+import mx.virgo.core.domain.AddressSuggestion
 import mx.virgo.core.domain.FieldProblem
 import mx.virgo.core.domain.PriceUnit
 import mx.virgo.core.domain.VenueCatalogs
@@ -35,6 +40,7 @@ internal fun DetailsStep(
     form: VenueForm,
     errors: Map<VenueField, FieldProblem>,
     onChange: ((VenueForm) -> VenueForm) -> Unit,
+    place: VenuePlaceActions = VenuePlaceActions(),
 ) {
     LabeledField(
         R.string.venue_field_name,
@@ -63,8 +69,10 @@ internal fun DetailsStep(
         form.address,
         errors[VenueField.ADDRESS],
         VenueField.ADDRESS,
-        null,
-    ) { value -> onChange { it.copy(address = value) } }
+        R.string.place_address_hint,
+    ) { value -> place.onAddressTyped?.invoke(value) ?: onChange { it.copy(address = value) } }
+    AddressSuggestions(place.search, place.onPick)
+    PointStatus(form.point != null, place.onOpenMap)
     ChoiceGroup(
         label = R.string.venue_field_zone,
         options = VenueCatalogs.zones,
@@ -72,10 +80,41 @@ internal fun DetailsStep(
         error = errors[VenueField.ZONE]?.let { R.string.venue_error_zone },
         labelOf = { it },
     ) { zone -> onChange { it.copy(zone = zone) } }
+    // 051 RF-01: las fotos se agregan en «Revisar», en cuanto el salón queda guardado.
     VirGoRow(
-        title = stringResource(R.string.venue_wizard_photos_soon),
+        title = stringResource(R.string.venue_wizard_photos_last_step),
         icon = Icons.Outlined.Info,
-        tone = VirGoTone.GRAY,
+        tone = VirGoTone.VIOLET,
+    )
+}
+
+/** `051`: búsqueda de dirección y mapa; vacío en pruebas que no los usan. */
+internal data class VenuePlaceActions(
+    val search: AddressSearchUi = AddressSearchUi(),
+    val onAddressTyped: ((String) -> Unit)? = null,
+    val onPick: (AddressSuggestion) -> Unit = {},
+    val onOpenMap: (() -> Unit)? = null,
+)
+
+/** `051` RF-03/RF-06: si ya hay punto en el mapa y el botón para ponerlo o ajustarlo. */
+@Composable
+private fun PointStatus(
+    hasPoint: Boolean,
+    onOpenMap: (() -> Unit)?,
+) {
+    VirGoRow(
+        title = stringResource(if (hasPoint) R.string.place_point_ready else R.string.place_point_missing),
+        icon = if (hasPoint) Icons.Outlined.CheckCircle else Icons.Outlined.Map,
+        tone = if (hasPoint) VirGoTone.GREEN else VirGoTone.AMBER,
+        subtitleMaxLines = Int.MAX_VALUE,
+        trailing =
+            onOpenMap?.let { open ->
+                {
+                    TextButton(onClick = open) {
+                        Text(stringResource(if (hasPoint) R.string.place_adjust_on_map else R.string.place_pick_on_map))
+                    }
+                }
+            },
     )
 }
 

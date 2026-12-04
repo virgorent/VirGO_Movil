@@ -24,6 +24,9 @@ data class VenueDetail(
     val verified: Boolean,
     /** URLs en orden; la primera es la portada (`036`). */
     val photos: List<String> = emptyList(),
+    /** `051`: punto del salón para la distancia y «Cómo llegar». */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 interface VenueDetailRepository {

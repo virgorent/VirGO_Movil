@@ -1,9 +1,11 @@
 package mx.virgo.app.ui.ownervenues
 
 import kotlinx.serialization.Serializable
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.PriceUnit
 import mx.virgo.core.domain.VenueDraft
+import mx.virgo.core.domain.geoPointOrNull
 import java.math.BigDecimal
 
 private val PRICE_PATTERN = Regex("""^\d{1,9}([.,]\d{1,2})?$""")
@@ -24,7 +26,12 @@ data class VenueForm(
     val categories: List<String> = emptyList(),
     val amenities: List<String> = emptyList(),
     val services: String = "",
+    /** `051`: punto del mapa elegido en el asistente; se guarda aparte con `PATCH location`. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 ) {
+    val point: GeoPoint? get() = geoPointOrNull(latitude, longitude)
+
     fun toDraft(): VenueDraft =
         VenueDraft(
             name = name,
@@ -57,6 +64,8 @@ data class VenueForm(
                     categories = categories.toList(),
                     amenities = amenities.toList(),
                     services = services.joinToString(", "),
+                    latitude = venue.location?.latitude,
+                    longitude = venue.location?.longitude,
                 )
             }
     }

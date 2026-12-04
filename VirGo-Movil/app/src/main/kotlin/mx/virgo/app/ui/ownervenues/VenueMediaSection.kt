@@ -31,6 +31,7 @@ import mx.virgo.app.ui.media.rememberImagePicker
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoSection
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.ImageUpload
 import mx.virgo.core.domain.OwnerVenue
 import java.util.Locale
@@ -42,9 +43,11 @@ val LocalVenueMedia = staticCompositionLocalOf<(@Composable (String) -> Unit)?> 
 fun VenueMediaSection(
     venueId: String,
     venue: OwnerVenue?,
+    /** `051`: punto elegido en el asistente, ya guardado al pasar a «Revisar». */
+    knownLocation: GeoPoint? = null,
     viewModel: VenueMediaViewModel = hiltViewModel(key = "media-$venueId"),
 ) {
-    LaunchedEffect(venueId) { viewModel.start(venueId, venue) }
+    LaunchedEffect(venueId, knownLocation) { viewModel.start(venueId, venue, knownLocation) }
     val state by viewModel.state.collectAsState()
     val pickImage = rememberImagePicker(viewModel::addPhoto)
     val permission =

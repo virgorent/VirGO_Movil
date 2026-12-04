@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.ui.place.AddressSearchUi
+import mx.virgo.app.ui.place.distanceLabel
 import mx.virgo.app.ui.venuedetail.formatMxn
 import mx.virgo.app.ui.welcome.BrandMark
 import mx.virgo.core.designsystem.components.EmptyState
@@ -123,8 +125,13 @@ fun BetaCatalogScreen(
                 },
                 onRadius = viewModel::selectRadius,
                 onClear = viewModel::clearNearby,
+                onSortNearest = viewModel::toggleSortNearest,
+                onStartPointQuery = viewModel::searchStartPoint,
+                onPickStartPoint = viewModel::pickStartPoint,
+                onClearStartPoint = viewModel::clearStartPoint,
             )
         }
+    val startSearch by viewModel.startPointSearch.state.collectAsState()
     BetaCatalogContent(
         state,
         viewModel::refresh,
@@ -134,6 +141,7 @@ fun BetaCatalogScreen(
         onOpenVenue,
         nearby,
         greetingName = LocalAccountName.current,
+        startSearch = startSearch,
     )
 }
 
@@ -153,10 +161,13 @@ internal fun BetaCatalogContent(
     onOpenVenue: ((String) -> Unit)? = null,
     nearby: NearbyActions? = null,
     greetingName: String? = null,
+    startSearch: AddressSearchUi = AddressSearchUi(),
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val visitor = onLogin != null
-    val results = remember(state.venues, query) { filterVenues(state.venues, query) }
+    // 051 RF-07/RF-08: cada tarjeta con su distancia y, si se pidió, del más cercano al más lejano.
+    val measured = remember(state) { state.venuesWithDistance }
+    val results = remember(measured, query) { filterVenues(measured, query) }
     val zones = remember(state.venues) { zonesOf(state.venues) }
     LazyColumn(
         modifier.fillMaxSize().background(pageBackground()),
@@ -173,7 +184,9 @@ internal fun BetaCatalogContent(
         }
         // 043: «Cerca de mí» bajo el buscador, con el mismo margen que las tarjetas.
         if (nearby != null && !state.failed) {
-            item { Box(Modifier.padding(horizontal = 16.dp)) { NearbySection(state, nearby, onOpenVenue) } }
+            item {
+                Box(Modifier.padding(horizontal = 16.dp)) { NearbySection(state, nearby, onOpenVenue, startSearch) }
+            }
         }
         when {
             state.loading -> item { Box(Modifier.padding(18.dp)) { CatalogLoading() } }
@@ -197,7 +210,7 @@ internal fun BetaCatalogContent(
                         VirGoOutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.beta_refresh)) }
                     }
                 }
-            else -> catalogList(state.venues, results, zones, query, visitor, onOpenVenue, onRefresh) { query = it }
+            else -> catalogList(measured, results, zones, query, visitor, onOpenVenue, onRefresh) { query = it }
         }
     }
 }
@@ -543,7 +556,7 @@ private fun BetaVenueCard(
                     listOfNotNull(
                         venue.zone?.takeIf { it.isNotBlank() },
                         venue.capacity.takeIf { it > 0 }?.let { stringResource(R.string.beta_capacity, it) },
-                        venue.distanceKm?.let { stringResource(R.string.nearby_distance, formatDistanceKm(it)) },
+                        venue.distanceKm?.let { distanceLabel(it) },
                     ).joinToString(" · ")
                 if (sub.isNotEmpty()) MutedLine(sub)
                 if (showPrice) venuePrice(venue)?.let { PriceLine(it) }

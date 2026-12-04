@@ -26,7 +26,7 @@
     <string name="venue_wizard_save_draft">Guardar borrador</string>
     <string name="venue_wizard_publish">Publicar</string>
     <string name="venue_wizard_saving">Guardando…</string>
-    <string name="venue_wizard_photos_soon">Las fotos se podrán agregar pronto.</string>
+    <string name="venue_wizard_photos_last_step">Las fotos se agregan en el último paso, cuando el salón quede guardado.</string>
 
     <string name="venue_field_name">Nombre del salón</string>
     <string name="venue_field_short_name">Nombre corto</string>
