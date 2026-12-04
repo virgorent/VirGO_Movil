@@ -95,6 +95,10 @@ configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
 }
 
 dependencies {
+    constraints {
+        // AGP 9.5 alinea androidTest con la app; androidx.test.ext:junit 1.3.0 pide 1.2.0.
+        implementation(libs.androidx.concurrent.futures)
+    }
     implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.splashscreen)
