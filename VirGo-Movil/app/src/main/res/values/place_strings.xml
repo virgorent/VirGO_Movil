@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 051: dirección real, distancia y «Cómo llegar». -->
+    <string name="place_searching">Buscando la dirección…</string>
+    <string name="place_no_results">No encontramos esa dirección. Revísala o ubícala en el mapa.</string>
+    <string name="place_unavailable">Este teléfono no puede buscar direcciones. Ubica el salón moviendo el mapa.</string>
+    <string name="place_failed">No pudimos buscar la dirección. Revisa tu conexión o ubícala en el mapa.</string>
+    <string name="place_map_description">Mapa para ubicar el salón; el pin marca el centro</string>
+
+    <string name="distance_under_one">a menos de 1 km</string>
+    <string name="distance_about">a ~%1$s km</string>
+    <string name="distance_sort_nearest">Más cerca</string>
+    <string name="distance_from_label">Distancias desde: %1$s</string>
+    <string name="distance_from_here">tu ubicación</string>
+    <string name="distance_start_point">Calcular desde…</string>
+    <string name="distance_start_point_title">¿Desde dónde calculamos?</string>
+    <string name="distance_start_point_hint">Tu colonia o una dirección</string>
+    <string name="distance_start_point_note">Se guarda solo en este teléfono.</string>
+    <string name="distance_start_point_clear">Quitar punto de partida</string>
+    <string name="distance_start_point_cancel">Cancelar</string>
+
+    <string name="directions_open">Cómo llegar</string>
+    <string name="directions_no_app">No hay una app de mapas ni navegador para abrir la ruta.</string>
+</resources>

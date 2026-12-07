@@ -238,12 +238,15 @@ class AccountProfileViewModelTest {
         }
 
     @Test
-    fun ownersCannotDeleteTheirAccountYet() =
+    fun ownersAndProvidersCanDeleteTheirAccount() =
         runTest {
-            account.profileResult = AppResult.Success(sampleUserProfile(role = "owner"))
-            val viewModel = viewModel(role = "owner")
-            assertFalse(viewModel.state.value.canDeleteAccount)
-            viewModel.requestDelete()
-            assertFalse(viewModel.state.value.confirmingDelete)
+            // `053` RF-15: Google Play exige poder borrar cualquier cuenta desde la app.
+            listOf("owner", "provider").forEach { role ->
+                account.profileResult = AppResult.Success(sampleUserProfile(role = role))
+                val viewModel = viewModel(role = role)
+                assertTrue(viewModel.state.value.canDeleteAccount)
+                viewModel.requestDelete()
+                assertTrue(viewModel.state.value.confirmingDelete)
+            }
         }
 }

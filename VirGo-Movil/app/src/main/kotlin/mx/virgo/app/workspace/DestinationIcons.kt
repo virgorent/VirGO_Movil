@@ -3,6 +3,7 @@ package mx.virgo.app.workspace
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -28,6 +29,14 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TableRestaurant
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Ícono de Material por destino (035 plan §6.2), equivalente a los `lucide` del prototipo. */
@@ -62,3 +71,22 @@ internal fun destinationIcon(route: String): ImageVector =
         "ownerHome", "providerHome" -> Icons.Outlined.Home
         else -> Icons.Outlined.Celebration
     }
+
+/** 042 RF-05: versión rellena (Rounded) de las pestañas de la barra inferior al estar seleccionadas. */
+internal fun selectedDestinationIcon(route: String): ImageVector = SelectedTabIcons[route] ?: destinationIcon(route)
+
+private val SelectedTabIcons =
+    mapOf(
+        "explore" to Icons.Rounded.Explore,
+        "favorites" to Icons.Rounded.Favorite,
+        "studio" to Icons.Rounded.AutoAwesome,
+        "event" to Icons.Rounded.Event,
+        "profile" to Icons.Rounded.Person,
+        "ownerHome" to Icons.Rounded.Home,
+        "providerHome" to Icons.Rounded.Home,
+        "ownerCalendar" to Icons.Rounded.CalendarMonth,
+        "providerAgenda" to Icons.Rounded.CalendarMonth,
+        "ownerRequests" to Icons.Rounded.Inbox,
+        "providerRequests" to Icons.Rounded.Inbox,
+        "messages" to Icons.AutoMirrored.Rounded.Chat,
+    )

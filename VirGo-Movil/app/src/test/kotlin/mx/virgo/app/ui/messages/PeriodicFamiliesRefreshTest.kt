@@ -41,6 +41,7 @@ import mx.virgo.core.domain.Quote
 import mx.virgo.core.domain.QuotesRepository
 import mx.virgo.core.domain.RespondQuoteUseCase
 import mx.virgo.core.domain.UnblockDayUseCase
+import mx.virgo.core.domain.UpdateBookingStatusUseCase
 import mx.virgo.core.domain.VenueDay
 import mx.virgo.core.domain.VenueStatus
 import mx.virgo.core.testing.FakeAvailabilityRepository
@@ -209,6 +210,7 @@ class PeriodicFamiliesRefreshTest {
                     GetVenueDaysUseCase(availability),
                     BlockDayUseCase(availability),
                     UnblockDayUseCase(availability),
+                    UpdateBookingStatusUseCase(FakeBookingsRepository()),
                     session(),
                 )
             vm.changeMonth(2)
@@ -440,6 +442,7 @@ class PeriodicFamiliesRefreshTest {
                     GetVenueDaysUseCase(availability),
                     BlockDayUseCase(availability),
                     UnblockDayUseCase(availability),
+                    UpdateBookingStatusUseCase(FakeBookingsRepository()),
                     session(),
                 )
             oldMonth =

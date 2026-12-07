@@ -69,6 +69,8 @@ internal fun VenueDetailDto.toVenueDetail(): VenueDetail =
         ratingCount = rating?.count ?: 0,
         verified = verified,
         photos = photos,
+        latitude = location?.coordinates?.getOrNull(LAT_INDEX),
+        longitude = location?.coordinates?.getOrNull(LNG_INDEX),
     )
 
 internal fun VenueDto.toVenue(): Venue =

@@ -9,6 +9,7 @@ import mx.virgo.core.domain.BookingsRepository
 import mx.virgo.core.network.api.BookingsApi
 import mx.virgo.core.network.dto.BookingDto
 import mx.virgo.core.network.dto.CreateBookingRequestDto
+import mx.virgo.core.network.dto.UpdateBookingStatusRequestDto
 import java.math.BigDecimal
 import java.time.LocalDate
 import javax.inject.Inject
@@ -41,6 +42,12 @@ class BookingsRepositoryImpl
 
         override suspend fun byFolio(folio: String): AppResult<Booking> =
             safeCall { AppResult.Success(api.byFolio(folio).toBooking()) }
+
+        override suspend fun updateStatus(
+            id: String,
+            status: BookingStatus,
+        ): AppResult<Booking> =
+            safeCall { AppResult.Success(api.updateStatus(id, UpdateBookingStatusRequestDto(status.wire)).toBooking()) }
 
         @Suppress("TooGenericExceptionCaught")
         private suspend fun <T> safeCall(block: suspend () -> AppResult<T>): AppResult<T> =

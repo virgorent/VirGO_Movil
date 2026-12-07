@@ -166,7 +166,7 @@ private fun frame(
     }
 }
 
-private const val STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
+internal const val STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
 private const val VENUE_SOURCE = "virgo-venues"
 private const val VENUE_LAYER = "virgo-venues-layer"
 private const val USER_SOURCE = "virgo-user"

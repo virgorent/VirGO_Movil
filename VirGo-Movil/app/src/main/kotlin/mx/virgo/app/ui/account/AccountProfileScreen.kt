@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -28,20 +30,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.refresh.RefreshableContent
-import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
+import mx.virgo.core.designsystem.components.VirGoHeroPage
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
-import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoSection
@@ -50,6 +55,9 @@ import mx.virgo.core.domain.UserProfile
 
 /** `045`: abre la verificación del correo con el correo de la cuenta; `null` en pruebas y vistas previas. */
 val LocalVerifyEmail = staticCompositionLocalOf<((String) -> Unit)?> { null }
+
+/** 042: el espacio de trabajo pone aquí las secciones del rol que no caben en la barra de abajo. */
+val LocalProfileSections = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
 @Composable
 fun AccountProfileScreen(
@@ -82,6 +90,7 @@ internal data class DeleteAccountActions(
 )
 
 /** Perfil de solo lectura (030 RF-01–RF-04) con el lenguaje del prototipo (035 RF-13). */
+@Suppress("LongMethod")
 @Composable
 internal fun AccountProfileContent(
     state: AccountProfileUiState,
@@ -94,9 +103,12 @@ internal fun AccountProfileContent(
     val unavailable = stringResource(R.string.account_unavailable_value)
     val noPhone = stringResource(R.string.account_no_phone)
     val phone = if (profile == null) unavailable else profile.phone ?: noPhone
-    VirGoPageBody {
-        IdentityCard(profile?.name ?: identity.name, profile?.email ?: identity.email, identity.roleLabel)
+    VirGoHeroPage(hero = {
+        ProfileHero(profile?.name ?: identity.name, profile?.email ?: identity.email, identity.roleLabel)
+    }) {
         val source = if (profile != null) R.string.account_server_data else R.string.beta_session_identity
+        // El contenido sube 28 dp sobre el héroe; el título de la sección debe quedar ya en el fondo claro.
+        Spacer(Modifier.height(KickerClearance))
         VirGoSection(kicker = stringResource(source)) {
             VirGoCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 16.dp)) {
@@ -118,6 +130,7 @@ internal fun AccountProfileContent(
                 }
             }
         }
+        LocalProfileSections.current?.invoke()
         ProfileStatus(state, onRetry)
         Text(
             stringResource(R.string.beta_logout_hint),
@@ -162,44 +175,47 @@ private fun VerificationRow(
     )
 }
 
+/** 042 RF-23: avatar con iniciales, nombre y «rol · correo» sobre el degradado. */
 @Composable
-private fun IdentityCard(
+private fun ProfileHero(
     name: String,
     email: String,
     @StringRes roleLabel: Int,
 ) {
-    VirGoCard(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            Modifier
+                .size(HERO_AVATAR_DP.dp)
+                .background(Color.White.copy(alpha = AVATAR_GLASS), CircleShape)
+                .clearAndSetSemantics {},
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                Modifier
-                    .size(AVATAR_DP.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape)
-                    .clearAndSetSemantics {},
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    initials(name),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    email,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                VirGoBadge(text = stringResource(roleLabel), tone = VirGoTone.VIOLET)
-            }
+            Text(initials(name), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
         }
+        Text(
+            name,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        )
+        Text(
+            stringResource(roleLabel) + " · " + email,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = HERO_TEXT_ALPHA),
+            textAlign = TextAlign.Center,
+        )
     }
 }
+
+private const val HERO_AVATAR_DP = 72
+private const val AVATAR_GLASS = 0.22f
+private const val HERO_TEXT_ALPHA = 0.88f
 
 @Composable
 private fun ProfileStatus(
@@ -250,4 +266,4 @@ internal fun initials(name: String): String =
         .joinToString("") { it.first().uppercase() }
         .ifEmpty { "?" }
 
-private const val AVATAR_DP = 56
+private val KickerClearance = 28.dp

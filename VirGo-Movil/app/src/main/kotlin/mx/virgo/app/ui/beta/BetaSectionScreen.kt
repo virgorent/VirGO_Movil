@@ -30,6 +30,7 @@ import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoPageHeader
 import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
+import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
 import mx.virgo.core.designsystem.theme.pageBackground
 
@@ -145,26 +146,49 @@ internal fun BetaSectionsMenu(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        VirGoCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                val routes = listedRoutes(role)
-                routes.forEachIndexed { index, route ->
-                    val available = isConnectedRoute(role, route)
-                    VirGoRow(
-                        title = stringResource(betaTitle(role, route)),
-                        icon = destinationIcon(route),
-                        tone = if (available) VirGoTone.VIOLET else VirGoTone.GRAY,
-                        standalone = false,
-                        onClick = { onNavigate(route) },
-                        trailing =
-                            if (available) {
-                                null
-                            } else {
-                                { VirGoBadge(text = stringResource(R.string.beta_soon), tone = VirGoTone.GRAY) }
-                            },
-                    )
-                    if (index < routes.lastIndex) VirGoRowDivider()
-                }
+        SectionsCard(role, listedRoutes(role), onNavigate)
+    }
+}
+
+/**
+ * 042: en Perfil, las secciones del rol que no están en la barra de abajo (antes, el botón «Secciones»).
+ */
+@Composable
+internal fun ProfileSections(
+    role: DemoRole,
+    onNavigate: (String) -> Unit,
+) {
+    val routes = listedRoutes(role).filter { it !in role.tabs }
+    if (routes.isEmpty()) return
+    VirGoSection(kicker = stringResource(R.string.profile_more_sections)) {
+        SectionsCard(role, routes, onNavigate)
+    }
+}
+
+@Composable
+private fun SectionsCard(
+    role: DemoRole,
+    routes: List<String>,
+    onNavigate: (String) -> Unit,
+) {
+    VirGoCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            routes.forEachIndexed { index, route ->
+                val available = isConnectedRoute(role, route)
+                VirGoRow(
+                    title = stringResource(betaTitle(role, route)),
+                    icon = destinationIcon(route),
+                    tone = if (available) VirGoTone.VIOLET else VirGoTone.GRAY,
+                    standalone = false,
+                    onClick = { onNavigate(route) },
+                    trailing =
+                        if (available) {
+                            null
+                        } else {
+                            { VirGoBadge(text = stringResource(R.string.beta_soon), tone = VirGoTone.GRAY) }
+                        },
+                )
+                if (index < routes.lastIndex) VirGoRowDivider()
             }
         }
     }

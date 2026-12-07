@@ -109,6 +109,7 @@ internal fun fieldErrorText(
 ): String =
     when {
         field == VenueField.SERVICES -> stringResource(R.string.venue_error_services)
+        field == VenueField.CATEGORIES -> stringResource(R.string.wizard_error_categories)
         field in setOf(VenueField.CAPACITY, VenueField.MIN_HOURS) -> stringResource(R.string.venue_error_whole_number)
         field == VenueField.PRICE_BASE -> stringResource(R.string.venue_error_price)
         problem == FieldProblem.REQUIRED -> stringResource(R.string.venue_error_required)

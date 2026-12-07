@@ -57,4 +57,6 @@ data class VenueDetailDto(
     val rating: VenueRatingDto? = null,
     val verified: Boolean = false,
     val photos: List<String> = emptyList(),
+    /** `051`: punto del salón (GeoJSON, longitud primero); `null` si el backend no lo manda. */
+    val location: VenueLocationDto? = null,
 )

@@ -18,9 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,10 +48,9 @@ import mx.virgo.app.R
 import mx.virgo.app.ui.guest.ExploreCategories
 import mx.virgo.core.designsystem.theme.ErrorRed
 import mx.virgo.core.designsystem.theme.Slate400
-import mx.virgo.core.designsystem.theme.Slate700
 import mx.virgo.core.designsystem.theme.Slate800
-import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurple
+import mx.virgo.core.designsystem.theme.VirGoIndigo
+import mx.virgo.core.designsystem.theme.headerBackground
 
 private val ScreenHPadding = 16.dp
 private val ScreenVPadding = 10.dp
@@ -211,33 +210,44 @@ private fun ExploreHeader(
     onModeChange: (ExploreMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = ScreenHPadding,
-                    vertical = ScreenVPadding,
-                ),
-        verticalArrangement = Arrangement.spacedBy(RowGap),
-    ) {
-        ExploreTopRow(
-            unreadNotices = state.unreadNotices,
-            onNoticesClick = onNoticesClick,
-        )
-        ExploreSearchBar(query = state.filters.query, onClick = onFiltersClick)
-        ExploreCategoryRow(
-            selected = state.filters.category,
-            onCategoryChange = onCategoryChange,
-        )
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RowGap)) {
+        // 042 RF-07: encabezado sólido con curva inferior, saludo, buscador y chips de color.
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(headerBackground(), HeaderShape)
+                    .padding(
+                        start = ScreenHPadding,
+                        end = ScreenHPadding,
+                        top = ScreenVPadding,
+                        bottom = HeaderBottomPadding,
+                    ),
+            verticalArrangement = Arrangement.spacedBy(RowGap),
+        ) {
+            ExploreTopRow(
+                unreadNotices = state.unreadNotices,
+                onNoticesClick = onNoticesClick,
+            )
+            ExploreSearchBar(query = state.filters.query, onClick = onFiltersClick)
+            ExploreCategoryRow(
+                selected = state.filters.category,
+                onCategoryChange = onCategoryChange,
+            )
+        }
         ExploreActionsRow(
             mode = state.mode,
             onModeChange = onModeChange,
             onProvidersClick = onProvidersClick,
             onRecommendedClick = onRecommendedClick,
+            modifier = Modifier.padding(horizontal = ScreenHPadding),
         )
     }
 }
+
+private val HeaderShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+private val HeaderBottomPadding = 20.dp
+private val HeaderSubtitle = Color(0xFFD9D4FF)
 
 /** Marca, campana con los avisos sin leer (RF-07) y botón «Para ti» (RF-05). */
 @Composable
@@ -255,14 +265,14 @@ private fun ExploreTopRow(
             Text(
                 text = stringResource(R.string.explore_home_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = Slate900,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
                 maxLines = 2,
             )
             Text(
                 text = stringResource(R.string.explore_home_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate700,
+                color = HeaderSubtitle,
             )
         }
         ExploreNoticesButton(unreadNotices = unreadNotices, onClick = onNoticesClick)
@@ -280,9 +290,9 @@ private fun ExploreNoticesButton(
     Box(modifier = modifier) {
         IconButton(onClick = onClick) {
             Icon(
-                imageVector = Icons.Filled.Notifications,
+                imageVector = Icons.Rounded.Notifications,
                 contentDescription = stringResource(R.string.explore_notices_cd, unreadNotices),
-                tint = Slate700,
+                tint = Color.White,
             )
         }
         if (unreadNotices > 0) {
@@ -317,7 +327,7 @@ private fun ExploreSearchBar(
             modifier
                 .fillMaxWidth()
                 .clip(SearchShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(
                     horizontal = SearchPadding,
@@ -326,7 +336,7 @@ private fun ExploreSearchBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Filled.Search,
+            imageVector = Icons.Rounded.Search,
             contentDescription = null,
             tint = Slate400,
         )
@@ -340,9 +350,9 @@ private fun ExploreSearchBar(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Filled.Tune,
+            imageVector = Icons.Rounded.Tune,
             contentDescription = stringResource(R.string.explore_filters_cd),
-            tint = VirGoPurple,
+            tint = VirGoIndigo,
         )
     }
 }
@@ -365,12 +375,16 @@ private fun ExploreCategoryRow(
             label = stringResource(R.string.explore_category_all),
             selected = selected == null,
             onClick = { onCategoryChange(null) },
+            onHeader = true,
+            accent = ChipAccent.SUN,
         )
-        ExploreCategories.forEach { category ->
+        ExploreCategories.forEachIndexed { index, category ->
             ExploreChip(
                 label = categoryLabel(category),
                 selected = selected == category,
                 onClick = { onCategoryChange(category) },
+                onHeader = true,
+                accent = ChipAccent.forIndex(index + 1),
             )
         }
     }
@@ -394,14 +408,14 @@ private fun ExploreActionsRow(
             Text(
                 text = stringResource(R.string.explore_providers),
                 style = MaterialTheme.typography.labelLarge,
-                color = VirGoPurple,
+                color = VirGoIndigo,
             )
         }
         TextButton(onClick = onRecommendedClick) {
             Text(
                 text = stringResource(R.string.explore_for_you),
                 style = MaterialTheme.typography.labelLarge,
-                color = VirGoPurple,
+                color = VirGoIndigo,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(RowGap)) {

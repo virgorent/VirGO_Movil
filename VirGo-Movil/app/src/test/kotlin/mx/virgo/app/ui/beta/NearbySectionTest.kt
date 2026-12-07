@@ -58,8 +58,8 @@ class NearbySectionTest {
                 userLocation = Coordinates(20.59, -100.38),
             ),
         )
-        compose.onNodeWithText("a 2.4 km", substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("25 km").assertIsDisplayed()
+        compose.onNodeWithText("25 km").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("a ~2.5 km", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Mapa con 1 salones cercanos", substring = true).assertIsDisplayed()
         assertEquals(1, mapPinsShown?.size)
     }

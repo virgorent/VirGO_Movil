@@ -9,12 +9,14 @@ import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.BlockDayUseCase
 import mx.virgo.core.domain.BlockReason
+import mx.virgo.core.domain.BookingStatus
 import mx.virgo.core.domain.GetBookingsUseCase
 import mx.virgo.core.domain.GetMyVenuesUseCase
 import mx.virgo.core.domain.GetQuotesUseCase
 import mx.virgo.core.domain.GetVenueDaysUseCase
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.UnblockDayUseCase
+import mx.virgo.core.domain.UpdateBookingStatusUseCase
 import mx.virgo.core.domain.VenueDay
 import mx.virgo.core.domain.VenueStatus
 import mx.virgo.core.testing.FakeAvailabilityRepository
@@ -59,6 +61,7 @@ class OwnerCalendarViewModelTest {
             GetVenueDaysUseCase(availability),
             BlockDayUseCase(availability),
             UnblockDayUseCase(availability),
+            UpdateBookingStatusUseCase(bookings),
             session,
         ).also {
             it.today = { today }
@@ -85,6 +88,51 @@ class OwnerCalendarViewModelTest {
         assertTrue(state.days.first { it.date.dayOfMonth == 15 }.booked)
         assertFalse(state.days.first { it.date.dayOfMonth == 25 }.free)
         assertEquals(LocalDate.parse("2027-05-31"), availability.queries.last().third)
+    }
+
+    @Test
+    fun ownerConfirmsTheDepositAfterAskingAndTheBookingShowsConfirmed() {
+        venues.venues += publishedVenue()
+        bookings.bookings += sampleBooking()
+        val vm = calendar()
+        val booking =
+            vm.state.value.bookings
+                .single()
+        vm.askBookingChange(BookingChange(booking, BookingStatus.CONFIRMED))
+        assertTrue(bookings.statusChanges.isEmpty())
+        vm.applyBookingChange()
+        assertEquals(listOf(booking.id to BookingStatus.CONFIRMED), bookings.statusChanges)
+        assertEquals(
+            BookingStatus.CONFIRMED,
+            vm.state.value.bookings
+                .single()
+                .status,
+        )
+        assertEquals(null, vm.state.value.bookingChange)
+    }
+
+    @Test
+    fun withoutTheEndpointTheOwnerSeesComingSoon() {
+        venues.venues += publishedVenue()
+        bookings.bookings += sampleBooking()
+        bookings.statusFailure = AppResult.Failure(AppError.NotFound)
+        val vm = calendar()
+        vm.askBookingChange(
+            BookingChange(
+                vm.state.value.bookings
+                    .single(),
+                BookingStatus.CANCELLED,
+            ),
+        )
+        vm.applyBookingChange()
+        assertEquals(BookingChangeError.UNAVAILABLE, vm.state.value.bookingError)
+        assertEquals(
+            BookingStatus.PENDING_PAYMENT,
+            vm.state.value.bookings
+                .single()
+                .status,
+        )
+        assertFalse(vm.state.value.saving)
     }
 
     @Test

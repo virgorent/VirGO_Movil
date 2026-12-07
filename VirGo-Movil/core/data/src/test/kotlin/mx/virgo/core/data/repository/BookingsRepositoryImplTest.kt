@@ -55,6 +55,22 @@ class BookingsRepositoryImplTest {
     }
 
     @Test
+    fun updateStatusPatchesTheStatusAndReadsTheBooking() =
+        runTest {
+            server.enqueue(
+                MockResponse().setResponseCode(200).setBody(BOOKING_BODY.replace("pending_payment", "confirmed")),
+            )
+
+            val booking = (repository.updateStatus("b-1", BookingStatus.CONFIRMED) as AppResult.Success).value
+
+            assertEquals(BookingStatus.CONFIRMED, booking.status)
+            val sent = server.takeRequest()
+            assertEquals("PATCH", sent.method)
+            assertEquals("/api/v1/bookings/b-1/status", sent.path)
+            assertEquals("""{"status":"confirmed"}""", sent.body.readUtf8())
+        }
+
+    @Test
     fun createSendsKeyAndNoDepositAndReadsTheServerBooking() =
         runTest {
             server.enqueue(MockResponse().setResponseCode(201).setBody(BOOKING_BODY))

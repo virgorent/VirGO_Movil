@@ -20,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -28,9 +31,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import mx.virgo.core.designsystem.theme.VirGoLilac
+import mx.virgo.core.designsystem.theme.VirGoPurpleLight
 
-private val PhotoShape = RoundedCornerShape(12.dp)
-private const val PHOTO_RATIO = 16f / 9f
+private val PhotoShape = RoundedCornerShape(16.dp)
+private const val PHOTO_RATIO = 4f / 3f
 
 /** Solo URLs `https` (`036` RF-05); cualquier otra cuenta como «sin foto». */
 fun safePhotoUrl(url: String?): String? =
@@ -50,6 +55,7 @@ fun VirGoPhoto(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     fallbackIcon: ImageVector = Icons.Outlined.Storefront,
+    shape: Shape = PhotoShape,
 ) {
     val safe = safePhotoUrl(url)
     val semantics =
@@ -60,15 +66,16 @@ fun VirGoPhoto(
         }
     Box(
         modifier
-            .clip(PhotoShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clip(shape)
+            // 042 (estilo Airbnb): sin foto, degradado lila muy suave; no compite con las fotos reales.
+            .background(Brush.linearGradient(listOf(VirGoPurpleLight, FallbackEnd)))
             .then(semantics),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             fallbackIcon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = VirGoLilac,
             modifier = Modifier.size(FALLBACK_ICON_DP.dp),
         )
         if (safe != null) {
@@ -100,22 +107,25 @@ fun VirGoPhotoPager(
     pageLabel: @Composable (Int, Int) -> String,
     photoDescription: @Composable (Int, Int) -> String,
     modifier: Modifier = Modifier,
+    shape: Shape = PhotoShape,
+    ratio: Float = PHOTO_RATIO,
+    showIndicator: Boolean = true,
 ) {
     val photos = safePhotoUrls(urls)
     if (photos.isEmpty()) {
-        VirGoCoverPhoto(null, null, modifier)
+        VirGoPhoto(null, null, modifier.fillMaxWidth().aspectRatio(ratio), shape = shape)
         return
     }
     val pager = rememberPagerState { photos.size }
-    Box(modifier.fillMaxWidth().aspectRatio(PHOTO_RATIO)) {
+    Box(modifier.fillMaxWidth().aspectRatio(ratio)) {
         HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 8.dp) { page ->
-            VirGoPhoto(photos[page], photoDescription(page + 1, photos.size), Modifier.fillMaxSize())
+            VirGoPhoto(photos[page], photoDescription(page + 1, photos.size), Modifier.fillMaxSize(), shape = shape)
         }
-        if (photos.size > 1) {
+        if (showIndicator && photos.size > 1) {
             Surface(
                 shape = PhotoShape,
                 color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = INDICATOR_ALPHA),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
             ) {
                 Text(
                     pageLabel(pager.currentPage + 1, photos.size),
@@ -131,6 +141,7 @@ fun VirGoPhotoPager(
 /** Etiqueta de la imagen cargada, para pruebas. */
 const val PHOTO_IMAGE_TAG = "virgo-photo-image"
 
+private val FallbackEnd = Color(0xFFE4DEFF)
 private const val HTTPS = "https://"
 private const val FALLBACK_ICON_DP = 32
 private const val INDICATOR_ALPHA = 0.8f

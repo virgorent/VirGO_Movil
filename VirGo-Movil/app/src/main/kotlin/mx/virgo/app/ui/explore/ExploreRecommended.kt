@@ -30,7 +30,7 @@ import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.theme.Slate500
 import mx.virgo.core.designsystem.theme.Slate700
 import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurple
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 import mx.virgo.core.designsystem.theme.VirGoPurpleLight
 import java.util.Locale
 
@@ -146,7 +146,7 @@ private fun ExploreRecommendationCard(
                     Spacer(modifier = Modifier.width(InnerGap))
                     VirGoBadge(
                         text = stringResource(R.string.explore_recommended_fit, recommendation.fitPercent),
-                        containerColor = VirGoPurple,
+                        containerColor = VirGoIndigo,
                         contentColor = Color.White,
                     )
                 }
@@ -160,7 +160,7 @@ private fun ExploreRecommendationCard(
                     Text(
                         text = reasonText(recommendation = recommendation, filters = filters),
                         style = MaterialTheme.typography.labelMedium,
-                        color = VirGoPurple,
+                        color = VirGoIndigo,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -168,7 +168,7 @@ private fun ExploreRecommendationCard(
                     VirGoBadge(
                         text = stringResource(R.string.explore_ai_badge),
                         containerColor = Color.White,
-                        contentColor = VirGoPurple,
+                        contentColor = VirGoIndigo,
                     )
                 }
             }

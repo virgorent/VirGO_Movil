@@ -17,6 +17,7 @@ import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.BlockDayUseCase
 import mx.virgo.core.domain.BlockReason
 import mx.virgo.core.domain.Booking
+import mx.virgo.core.domain.BookingStatus
 import mx.virgo.core.domain.CalendarDay
 import mx.virgo.core.domain.GetBookingsUseCase
 import mx.virgo.core.domain.GetMyVenuesUseCase
@@ -24,6 +25,7 @@ import mx.virgo.core.domain.GetVenueDaysUseCase
 import mx.virgo.core.domain.OwnerCalendar
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.UnblockDayUseCase
+import mx.virgo.core.domain.UpdateBookingStatusUseCase
 import mx.virgo.core.domain.VenueDay
 import mx.virgo.core.domain.VenueStatus
 import java.time.LocalDate
@@ -35,6 +37,19 @@ data class BlockForm(
     val reason: BlockReason? = null,
     val note: String = "",
 )
+
+/** `053` RF-07 y RF-08: cambio de estado que el dueño está por confirmar. */
+data class BookingChange(
+    val booking: Booking,
+    val status: BookingStatus,
+)
+
+enum class BookingChangeError {
+    /** El backend todavía no tiene el endpoint (`053` RF-11). */
+    UNAVAILABLE,
+    INVALID,
+    FAILED,
+}
 
 enum class BlockError {
     NOT_FREE,
@@ -57,6 +72,8 @@ data class OwnerCalendarUiState(
     val blockForm: BlockForm? = null,
     val saving: Boolean = false,
     val blockError: BlockError? = null,
+    val bookingChange: BookingChange? = null,
+    val bookingError: BookingChangeError? = null,
 ) {
     val days: List<CalendarDay>
         get() = venueId?.let { OwnerCalendar.month(month, it, bookings, venueDays) }.orEmpty()
@@ -64,9 +81,11 @@ data class OwnerCalendarUiState(
     val selectedDay: CalendarDay? get() = selected?.let { date -> days.firstOrNull { it.date == date } }
 }
 
-/** «Calendario» del propietario (`023` RF-05–RF-11). */
+/** «Calendario» del propietario (`023` RF-05–RF-11; `053` RF-07 y RF-08). */
+@Suppress("TooManyFunctions") // Cada acción del calendario es un evento de la pantalla.
 @HiltViewModel
 class OwnerCalendarViewModel
+    @Suppress("LongParameterList") // Un caso de uso por acción del calendario, inyectados por Hilt.
     @Inject
     constructor(
         private val getVenues: GetMyVenuesUseCase,
@@ -74,6 +93,7 @@ class OwnerCalendarViewModel
         private val getDays: GetVenueDaysUseCase,
         private val blockDay: BlockDayUseCase,
         private val unblockDay: UnblockDayUseCase,
+        private val updateBookingStatus: UpdateBookingStatusUseCase,
         private val session: SessionRepository,
     ) : ViewModel() {
         internal var today: () -> LocalDate = { LocalDate.now() }
@@ -143,7 +163,38 @@ class OwnerCalendarViewModel
             refresh()
         }
 
-        fun selectDay(date: LocalDate?) = ui.edit { copy(selected = date, blockForm = null, blockError = null) }
+        fun selectDay(date: LocalDate?) =
+            ui.edit { copy(selected = date, blockForm = null, blockError = null, bookingError = null) }
+
+        /** Abre la confirmación; `null` la cierra sin enviar nada. */
+        fun askBookingChange(change: BookingChange?) = ui.edit { copy(bookingChange = change, bookingError = null) }
+
+        fun applyBookingChange() {
+            val change = ui.value.bookingChange?.takeIf { !ui.value.saving } ?: return
+            ui.edit { copy(saving = true, bookingError = null) }
+            viewModelScope.launch {
+                when (val result = updateBookingStatus(change.booking.id, change.status)) {
+                    is AppResult.Success ->
+                        ui.edit {
+                            copy(
+                                saving = false,
+                                bookingChange = null,
+                                bookings = bookings.map { if (it.id == result.value.id) result.value else it },
+                            )
+                        }
+                    is AppResult.Failure -> {
+                        if (session.endsSession(result.error)) return@launch
+                        val reason =
+                            when (result.error) {
+                                AppError.NotFound -> BookingChangeError.UNAVAILABLE
+                                is AppError.Validation, AppError.Conflict -> BookingChangeError.INVALID
+                                else -> BookingChangeError.FAILED
+                            }
+                        ui.edit { copy(saving = false, bookingChange = null, bookingError = reason) }
+                    }
+                }
+            }
+        }
 
         fun openBlock() {
             val day = ui.value.selectedDay ?: return

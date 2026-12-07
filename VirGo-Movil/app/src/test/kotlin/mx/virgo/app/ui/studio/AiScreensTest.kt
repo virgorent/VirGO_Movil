@@ -2,8 +2,10 @@ package mx.virgo.app.ui.studio
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -122,5 +124,37 @@ class AiScreensTest {
         show { AssistantContent(state, AssistantActions()) }
         compose.onNodeWithContentDescription("No estoy seguro", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("El asistente no está disponible por ahora.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun assistantKeepsInputVisibleAndShowsLatestReply() {
+        val many = (1..20).flatMap { listOf(ChatMessage("Pregunta $it", true), ChatMessage("Respuesta $it", false)) }
+        show { AssistantContent(AssistantUiState(messages = many), AssistantActions()) }
+        // `053` RF-05 y RF-06: sin desplazar a mano se ven la última respuesta y la caja de texto.
+        compose.onNodeWithContentDescription("Respuesta 20", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Pregúntame sobre tu evento").assertIsDisplayed()
+    }
+
+    @Test
+    fun assistantWelcomeShowsTitleAndSuggestionCards() {
+        show { AssistantContent(AssistantUiState(), AssistantActions()) }
+        // `054` RF-01 y CA-01.
+        compose.onNodeWithText("¿En qué te ayudo?").assertIsDisplayed()
+        compose.onNodeWithText("¿Cuánto gastar en cada cosa?").assertIsDisplayed()
+        compose.onNodeWithText("La IA puede equivocarse. Confírmalo con el salón.").assertIsDisplayed()
+    }
+
+    @Test
+    fun assistantFormatsRepliesWithoutMarkdownAndCopiesThem() {
+        val reply = "Para **120 invitados**:\n- **8 meseros**\n- 2 bartenders"
+        val state = AssistantUiState(messages = listOf(ChatMessage("¿Meseros?", true), ChatMessage(reply, false)))
+        show { AssistantContent(state, AssistantActions()) }
+        // `054` CA-02: sin asteriscos y con viñetas.
+        compose
+            .onNodeWithContentDescription("Para 120 invitados:\n• 8 meseros\n• 2 bartenders", substring = true)
+            .assertIsDisplayed()
+        compose.onAllNodesWithText("**", substring = true).assertCountEquals(0)
+        // `054` CA-03.
+        compose.onNodeWithContentDescription("Copiar respuesta").performClick()
     }
 }

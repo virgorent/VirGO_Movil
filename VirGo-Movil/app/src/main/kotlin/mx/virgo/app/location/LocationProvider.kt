@@ -16,6 +16,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import mx.virgo.core.domain.AddressLookup
+import mx.virgo.core.domain.StartPointStore
 import java.util.concurrent.Executor
 import javax.inject.Inject
 import kotlin.coroutines.resume
@@ -89,4 +91,10 @@ class SystemLocationProvider
 abstract class LocationModule {
     @Binds
     abstract fun bindLocationProvider(provider: SystemLocationProvider): LocationProvider
+
+    @Binds
+    abstract fun bindAddressLookup(lookup: SystemAddressLookup): AddressLookup
+
+    @Binds
+    abstract fun bindStartPointStore(store: DeviceStartPointStore): StartPointStore
 }

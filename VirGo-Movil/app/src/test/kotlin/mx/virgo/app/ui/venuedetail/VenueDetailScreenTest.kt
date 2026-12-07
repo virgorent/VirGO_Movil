@@ -54,7 +54,7 @@ class VenueDetailScreenTest {
                 })
             }
         }
-        compose.onNodeWithText("Ver detalle").performScrollTo().performClick()
+        compose.onNodeWithText("Salón Real").performScrollTo().performClick()
         assertEquals("real-id", opened)
     }
 
@@ -62,9 +62,9 @@ class VenueDetailScreenTest {
     fun guestSeesNoPriceAndActionsLeadToSignIn() {
         var signIn = 0
         show(loaded(DetailViewer.GUEST), VenueDetailActions(onSignIn = { signIn++ }))
-        compose.onNodeWithText("Inicia sesión para ver precios").assertIsDisplayed()
-        compose.onNodeWithText("Solicitar cotización").performScrollTo().performClick()
-        compose.onNodeWithText("Reservar").performScrollTo().performClick()
+        compose.onNodeWithText("inicia sesión para cotizar", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Cotizar").performClick()
+        compose.onNodeWithText("Reservar").performClick()
         assertEquals(2, signIn)
     }
 
@@ -77,26 +77,25 @@ class VenueDetailScreenTest {
         )
         compose.onNodeWithText("por día", substring = true).assertIsDisplayed()
         compose
-            .onNodeWithText("Solicitar cotización")
-            .performScrollTo()
+            .onNodeWithText("Cotizar")
             .assertIsEnabled()
             .performClick()
-        compose.onNodeWithText("Reservar").performScrollTo().performClick()
+        compose.onNodeWithText("Reservar").performClick()
         assertEquals(listOf("quote:${venue.id}", "book:${venue.id}"), opened)
     }
 
     @Test
     fun clientActionsWaitForQuotesAndBookingsModules() {
         show(loaded(DetailViewer.CLIENT))
-        compose.onNodeWithText("Solicitar cotización").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("siguiente actualización", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Cotizar").assertIsNotEnabled()
+        compose.onNodeWithText("siguiente actualización", substring = true).assertIsDisplayed()
     }
 
     @Test
     fun ownerOrProviderDoNotSeeClientActions() {
         show(loaded(DetailViewer.OTHER_ROLE))
-        compose.onNodeWithText("Disponible para cuentas de cliente.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Solicitar cotización").assertDoesNotExist()
+        compose.onNodeWithText("Disponible para cuentas de cliente.").assertIsDisplayed()
+        compose.onNodeWithText("Cotizar").assertDoesNotExist()
     }
 
     @Test
@@ -109,7 +108,7 @@ class VenueDetailScreenTest {
                 viewer = DetailViewer.CLIENT,
             ),
         )
-        compose.onNodeWithText("Sin reseñas todavía").assertIsDisplayed()
+        compose.onNodeWithText("Sin reseñas todavía", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Precio a cotizar").assertIsDisplayed()
         compose.onNodeWithText("personas", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Verificado").assertDoesNotExist()

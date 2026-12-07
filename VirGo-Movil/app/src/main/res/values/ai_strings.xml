@@ -36,7 +36,6 @@
     <string name="ai_busy">Llegaste al límite diario del asistente. Intenta mañana.</string>
 
     <!-- 013 Asistente IA -->
-    <string name="assistant_greeting">¡Hola! Puedo ayudarte con presupuesto, mesas, personal, invitaciones y fechas.</string>
     <string name="assistant_thinking">El asistente está escribiendo…</string>
     <string name="assistant_unavailable">El asistente no está disponible por ahora.</string>
     <string name="assistant_failed">No pudimos enviar tu pregunta. Revisa tu conexión.</string>
@@ -44,6 +43,10 @@
     <string name="assistant_send">Enviar</string>
     <string name="assistant_you">Tú:</string>
     <string name="assistant_bot">Asistente:</string>
+    <string name="assistant_welcome_title">¿En qué te ayudo?</string>
+    <string name="assistant_welcome_text">Pregúntame lo que necesites para organizar tu evento.</string>
+    <string name="assistant_copy">Copiar respuesta</string>
+    <string name="assistant_disclaimer">La IA puede equivocarse. Confírmalo con el salón.</string>
     <string name="assistant_uncertain">No estoy seguro; confírmalo con el salón o en Ayuda.</string>
     <string-array name="assistant_suggestions">
         <item>¿Cuánto gastar en cada cosa?</item>

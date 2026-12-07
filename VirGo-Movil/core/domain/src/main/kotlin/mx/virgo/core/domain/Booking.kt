@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -22,6 +23,16 @@ enum class BookingStatus {
                 else -> UNKNOWN
             }
     }
+
+    /** Valor que espera el servidor; `UNKNOWN` no se envía nunca. */
+    val wire: String
+        get() =
+            when (this) {
+                PENDING_PAYMENT -> "pending_payment"
+                CONFIRMED -> "confirmed"
+                CANCELLED -> "cancelled"
+                UNKNOWN -> "unknown"
+            }
 }
 
 /** Reservación tal como la devuelve el servidor; la app nunca calcula total ni anticipo. */
@@ -91,7 +102,27 @@ interface BookingsRepository {
 
     /** `GET /api/v1/bookings/by-folio/:folio` (`010`); `404` si el folio no es de la cuenta. */
     suspend fun byFolio(folio: String): AppResult<Booking>
+
+    /**
+     * `053` RF-07 y RF-08: el dueño confirma el anticipo (`confirmed`) o cancela (`cancelled`) con
+     * `PATCH /api/v1/bookings/:id/status`. Sin implementación responde como endpoint inexistente.
+     */
+    suspend fun updateStatus(
+        id: String,
+        status: BookingStatus,
+    ): AppResult<Booking> = AppResult.Failure(AppError.NotFound)
 }
+
+class UpdateBookingStatusUseCase
+    @Inject
+    constructor(
+        private val repository: BookingsRepository,
+    ) {
+        suspend operator fun invoke(
+            id: String,
+            status: BookingStatus,
+        ): AppResult<Booking> = repository.updateStatus(id, status)
+    }
 
 class CreateBookingUseCase
     @Inject

@@ -37,26 +37,28 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import mx.virgo.app.R
+import mx.virgo.app.ui.auth.AuthHero
 import mx.virgo.app.ui.guest.VenueSample
 import mx.virgo.app.ui.guest.VenueSamples
 import mx.virgo.app.ui.login.LoginScreen
 import mx.virgo.app.ui.login.LoginViewModel
 import mx.virgo.app.ui.recover.RecoverScreen
 import mx.virgo.app.ui.recover.RecoverViewModel
-import mx.virgo.app.ui.register.RegisterHero
 import mx.virgo.app.ui.register.RegisterRole
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.register.RegisterViewModel
 import mx.virgo.app.ui.register.RolePicker
 import mx.virgo.core.designsystem.theme.VirGoTheme
-import mx.virgo.core.domain.GenerateRecoveryCodeUseCase
+import mx.virgo.core.domain.ForgotPasswordUseCase
 import mx.virgo.core.domain.LoginUseCase
 import mx.virgo.core.domain.RegisterUseCase
+import mx.virgo.core.domain.ResetPasswordUseCase
 import mx.virgo.core.domain.ValidateEmailUseCase
 import mx.virgo.core.domain.ValidateLoginFormUseCase
 import mx.virgo.core.domain.ValidateRecoveryUseCase
 import mx.virgo.core.domain.ValidateRegisterFormUseCase
 import mx.virgo.core.testing.FakeAuthRepository
+import mx.virgo.core.testing.FakeRecoveryRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -121,13 +123,14 @@ class CompactAccessTest {
         val viewModel =
             RecoverViewModel(
                 ValidateEmailUseCase(),
-                GenerateRecoveryCodeUseCase(),
+                ForgotPasswordUseCase(FakeRecoveryRepository()),
+                ResetPasswordUseCase(FakeRecoveryRepository()),
                 ValidateRecoveryUseCase(),
             )
         viewModel.onEmailChange("demo@example.invalid")
-        viewModel.sendCode(nowMillis = 1L)
-        viewModel.onCodeChange(viewModel.state.value.demoCode)
-        viewModel.save(nowMillis = 1L)
+        viewModel.sendCode()
+        viewModel.onCodeChange("123456")
+        viewModel.save()
         compose.setContent {
             LargeTextTheme(darkTheme = true) { RecoverScreen(viewModel = viewModel) }
         }
@@ -137,7 +140,7 @@ class CompactAccessTest {
         assertTextDoesNotOverflow(R.string.recover_title_step2, heading)
         assertTextFitsAfterScroll(R.string.recover_error_password)
         assertTextFitsAfterScroll(R.string.recover_resend)
-        compose.onNodeWithText(string(R.string.recover_save)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.recover_save)).performScrollTo().assertIsDisplayed()
         assertTextDoesNotOverflow(R.string.recover_save)
     }
 
@@ -190,11 +193,8 @@ class CompactAccessTest {
         }
         compose.onRoot().assertWidthIsEqualTo(320.dp)
         listOf(
-            R.string.login_hero_title,
             R.string.login_title,
-            R.string.social_google,
-            R.string.social_apple,
-            R.string.auth_divider,
+            R.string.login_hero_body,
             R.string.login_forgot,
             R.string.login_submit,
             R.string.register_no_account,
@@ -216,13 +216,8 @@ class CompactAccessTest {
         }
         compose.onRoot().assertWidthIsEqualTo(320.dp)
         listOf(
-            R.string.register_hero_title,
             R.string.register_title,
-            R.string.register_benefit_prices,
-            R.string.register_benefit_ai,
-            R.string.register_benefit_event,
-            R.string.social_google,
-            R.string.social_apple,
+            R.string.register_hero_body,
             R.string.register_role_client,
             R.string.register_role_owner,
             R.string.register_role_provider,
@@ -240,7 +235,8 @@ class CompactAccessTest {
         val viewModel =
             RecoverViewModel(
                 ValidateEmailUseCase(),
-                GenerateRecoveryCodeUseCase(),
+                ForgotPasswordUseCase(FakeRecoveryRepository()),
+                ResetPasswordUseCase(FakeRecoveryRepository()),
                 ValidateRecoveryUseCase(),
             )
         compose.setContent {
@@ -249,7 +245,7 @@ class CompactAccessTest {
         compose.onRoot().assertWidthIsEqualTo(320.dp)
         assertTextFitsAfterScroll(R.string.recover_title)
         assertTextFitsAfterScroll(R.string.recover_lead)
-        compose.onNodeWithText(string(R.string.recover_send)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.recover_send)).performScrollTo().assertIsDisplayed()
         assertTextDoesNotOverflow(R.string.recover_send)
     }
 
@@ -257,14 +253,19 @@ class CompactAccessTest {
         compose.setContent {
             LargeTextTheme(darkTheme = true) {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    RegisterHero(venue = venue, onBackClick = {})
+                    AuthHero(
+                        title = string(R.string.register_title),
+                        body = venue?.name ?: string(R.string.register_hero_body),
+                        onBack = {},
+                        showLogo = false,
+                    )
                 }
             }
         }
         compose.onRoot().assertWidthIsEqualTo(320.dp)
         val back = compose.onNodeWithContentDescription(string(R.string.action_back))
         back.assertIsDisplayed().assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
-        val titleText = venue?.name ?: string(R.string.register_hero_title)
+        val titleText = string(R.string.register_title)
         val title = compose.onNodeWithText(titleText).assertIsDisplayed()
         assertTrue(
             "Back action must not intersect the hero copy",

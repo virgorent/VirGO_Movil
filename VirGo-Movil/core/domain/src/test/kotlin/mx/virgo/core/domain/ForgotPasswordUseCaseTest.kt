@@ -20,6 +20,7 @@ class ForgotPasswordUseCaseTest {
         }
 
         override suspend fun resetPassword(
+            email: String,
             code: String,
             password: String,
         ): AppResult<Unit> = result

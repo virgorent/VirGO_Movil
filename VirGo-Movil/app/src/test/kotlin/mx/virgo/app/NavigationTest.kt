@@ -36,18 +36,18 @@ class NavigationTest {
     }
 
     @Test
-    fun betaCatalogIsTheStartDestinationWithoutDemoAccess() {
-        awaitText(string(R.string.beta_login))
-        compose.onNodeWithText(string(R.string.beta_label)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.beta_login)).assertIsDisplayed()
+    fun welcomeIsTheStartDestinationWithoutDemoAccess() {
+        awaitText(string(R.string.welcome_create))
+        compose.onNodeWithText(string(R.string.welcome_create)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.welcome_browse)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.unified_preview)).assertDoesNotExist()
         compose.onNodeWithText("Cambiar rol").assertDoesNotExist()
     }
 
     @Test
-    fun betaCatalogOpensRegisterWithoutSelectingASampleVenue() {
-        awaitText(string(R.string.beta_register))
-        compose.onNodeWithText(string(R.string.beta_register)).performScrollTo().performClick()
+    fun welcomeOpensRegisterAndBackReturnsToWelcome() {
+        awaitText(string(R.string.welcome_create))
+        compose.onNodeWithText(string(R.string.welcome_create)).performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText(string(R.string.register_title)).performScrollTo().assertIsDisplayed()
@@ -60,15 +60,25 @@ class NavigationTest {
             .performClick()
         compose.waitForIdle()
 
-        // 035: el encabezado es fijo, fuera del área desplazable.
-        compose.onNodeWithText(string(R.string.beta_label)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.beta_login)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.welcome_create)).assertIsDisplayed()
     }
 
     @Test
-    fun betaCatalogOpensRealLogin() {
-        awaitText(string(R.string.beta_login))
-        compose.onNodeWithText(string(R.string.beta_login)).performClick()
+    fun welcomeOpensRealLogin() {
+        awaitText(string(R.string.welcome_create))
+        compose.onNodeWithText(string(R.string.welcome_login), substring = true).performClick()
+        compose.onNodeWithText(string(R.string.login_title)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun browsingSkipsTheTourAndShowsTheCatalogWithLogin() {
+        awaitText(string(R.string.welcome_browse))
+        compose.onNodeWithText(string(R.string.welcome_browse)).performClick()
+        awaitText(string(R.string.tour_skip))
+        compose.onNodeWithText(string(R.string.tour_skip)).performClick()
+        awaitText(string(R.string.catalog_enter))
+        compose.onNodeWithText(string(R.string.catalog_enter)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.catalog_enter)).performClick()
         compose.onNodeWithText(string(R.string.login_title)).performScrollTo().assertIsDisplayed()
     }
 }

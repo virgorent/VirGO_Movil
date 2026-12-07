@@ -8,11 +8,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mx.virgo.app.location.Coordinates
+import mx.virgo.app.location.DistanceOrigin
 import mx.virgo.app.location.LocationProvider
+import mx.virgo.app.ui.place.AddressSearcher
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.AddressLookup
+import mx.virgo.core.domain.AddressSuggestion
+import mx.virgo.core.domain.Distance
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.GetVenuesUseCase
 import mx.virgo.core.domain.NearbyQuery
+import mx.virgo.core.domain.StartPoint
+import mx.virgo.core.domain.StartPointStore
 import mx.virgo.core.domain.Venue
+import mx.virgo.core.domain.geoPointOrNull
 import javax.inject.Inject
 
 /** Estado de «Cerca de mí» (`043`). */
@@ -32,22 +41,75 @@ data class BetaCatalogState(
     val nearby: NearbyStatus = NearbyStatus.OFF,
     val radiusKm: Double = NearbyQuery.DEFAULT_RADIUS_KM,
     val userLocation: Coordinates? = null,
-)
+    /** `051` RF-09: punto de partida escrito por el cliente; solo en este teléfono. */
+    val startPoint: StartPoint? = null,
+    /** `051` RF-08: ordenar por cercanía. */
+    val sortNearest: Boolean = false,
+) {
+    /** `051` RF-07: desde dónde se miden las distancias; «Cerca de mí» manda sobre el punto escrito. */
+    val origin: GeoPoint?
+        get() = userLocation?.let { GeoPoint(it.latitude, it.longitude) } ?: startPoint?.point
+
+    /** Distancia del servidor (`043`) o, si no la trae, calculada en el teléfono (`051` RNF-01). */
+    fun distanceOf(venue: Venue): Double? {
+        val from = origin
+        val to = geoPointOrNull(venue.latitude, venue.longitude)
+        return venue.distanceKm ?: if (from != null && to != null) Distance.km(from, to) else null
+    }
+
+    /** Salones con su distancia y, si se pidió, del más cercano al más lejano (sin distancia al final). */
+    val venuesWithDistance: List<Venue>
+        get() {
+            val measured = venues.map { it.copy(distanceKm = distanceOf(it)) }
+            return if (sortNearest) measured.sortedBy { it.distanceKm ?: Double.MAX_VALUE } else measured
+        }
+}
 
 @HiltViewModel
 class BetaCatalogViewModel
     @Inject
     constructor(
         private val getVenues: GetVenuesUseCase,
+        private val startPoints: StartPointStore = StartPointStore.InMemory(),
+        private val distanceOrigin: DistanceOrigin = DistanceOrigin(),
+        addressLookup: AddressLookup = AddressLookup.NONE,
         private val location: LocationProvider,
     ) : ViewModel() {
-        private val mutableState = MutableStateFlow(BetaCatalogState())
+        private val mutableState = MutableStateFlow(BetaCatalogState(startPoint = startPoints.load()))
         val state = mutableState.asStateFlow()
         private var refreshStarted = false
         private var nearbyJob: Job? = null
 
+        /** `051` RF-09: búsqueda del punto de partida. */
+        val startPointSearch = AddressSearcher(viewModelScope, addressLookup)
+
         init {
+            // El detalle del salón mide desde el mismo punto (`051` RF-07).
+            viewModelScope.launch { state.collect { distanceOrigin.set(it.origin) } }
             refresh()
+        }
+
+        fun searchStartPoint(query: String) = startPointSearch.onQuery(query)
+
+        fun pickStartPoint(suggestion: AddressSuggestion) {
+            val point = StartPoint(suggestion.areas.firstOrNull() ?: suggestion.line, suggestion.point)
+            startPoints.save(point)
+            startPointSearch.clear()
+            mutableState.value = mutableState.value.copy(startPoint = point)
+        }
+
+        fun clearStartPoint() {
+            startPoints.clear()
+            startPointSearch.clear()
+            val current = mutableState.value
+            mutableState.value =
+                current.copy(startPoint = null, sortNearest = current.sortNearest && current.userLocation != null)
+        }
+
+        fun toggleSortNearest() {
+            val current = mutableState.value
+            if (current.origin == null) return
+            mutableState.value = current.copy(sortNearest = !current.sortNearest)
         }
 
         fun refresh() {
@@ -59,7 +121,12 @@ class BetaCatalogViewModel
                 return
             }
             nearbyJob?.cancel()
-            mutableState.value = BetaCatalogState(radiusKm = current.radiusKm)
+            mutableState.value =
+                BetaCatalogState(
+                    radiusKm = current.radiusKm,
+                    startPoint = current.startPoint,
+                    sortNearest = current.sortNearest && current.startPoint != null,
+                )
             viewModelScope.launch { mutableState.value = loadAll(mutableState.value) }
         }
 
@@ -97,7 +164,12 @@ class BetaCatalogViewModel
             val current = mutableState.value
             if (current.nearby == NearbyStatus.OFF) return
             val wasActive = current.nearby == NearbyStatus.ACTIVE
-            mutableState.value = current.copy(nearby = NearbyStatus.OFF, userLocation = null)
+            mutableState.value =
+                current.copy(
+                    nearby = NearbyStatus.OFF,
+                    userLocation = null,
+                    sortNearest = current.sortNearest && current.startPoint != null,
+                )
             if (wasActive) {
                 mutableState.value = mutableState.value.copy(loading = true)
                 nearbyJob = viewModelScope.launch { mutableState.value = loadAll(mutableState.value) }

@@ -59,6 +59,7 @@ import mx.virgo.app.ui.ownervenues.VenueWizardContent
 import mx.virgo.app.ui.ownervenues.VenueWizardOutcome
 import mx.virgo.app.ui.ownervenues.VenueWizardUiState
 import mx.virgo.app.ui.ownervenues.WizardError
+import mx.virgo.app.ui.ownervenues.WizardMode
 import mx.virgo.app.ui.providers.ProviderHomeContent
 import mx.virgo.app.ui.providers.ProviderHomeUiState
 import mx.virgo.app.ui.quotes.QuoteDetailState
@@ -391,6 +392,9 @@ class BetaAccessibilityTest {
                         onLogout = {},
                         SESSION_NAME,
                         SESSION_EMAIL,
+                        accountScreen = { identity, logout ->
+                            AccountProfileContent(AccountProfileUiState(), identity, onRetry = {}, onLogout = logout)
+                        },
                         ownerHomeScreen = { name, actions -> OwnerHomeContent(OwnerHomeUiState(), name, actions, {}) },
                         providerHomeScreen = { ProviderHomeContent(ProviderHomeUiState(), it) },
                         ownerVenuesScreen = {
@@ -398,7 +402,7 @@ class BetaAccessibilityTest {
                         },
                     )
                 }
-                compose.onNode(hasText("Secciones") and hasClickAction()).performClick()
+                compose.onNode(hasText("Perfil") and hasClickAction()).performClick()
                 compose.waitForIdle()
                 assertAccessible("sections menu $role dark=$dark")
             }
@@ -430,7 +434,8 @@ class BetaAccessibilityTest {
                     ),
             )
         val wizard =
-            VenueStep.entries.associate { step ->
+            // El mapa de LOCATION necesita la librería nativa; su pantalla se prueba con un mapa falso.
+            VenueStep.entries.filter { it != VenueStep.LOCATION }.associate { step ->
                 "wizard $step" to
                     VenueWizardUiState(
                         key = "k",
@@ -439,7 +444,16 @@ class BetaAccessibilityTest {
                         fieldErrors = VenueDraftValidator.validate(broken.toDraft(), step),
                         error = WizardError.CHECK_FIELDS,
                     )
-            }
+            } +
+                (
+                    "edit list" to
+                        VenueWizardUiState(
+                            key = "k",
+                            mode = WizardMode.EDIT,
+                            form = VenueForm.from(ownerVenues.first()),
+                            changesSaved = true,
+                        )
+                )
         listOf(false, true).forEach { dark ->
             lists.forEach { (name, state) ->
                 sweep("owner venues $name dark=$dark", dark) { OwnerVenuesContent(state, {}, {}, {}) }

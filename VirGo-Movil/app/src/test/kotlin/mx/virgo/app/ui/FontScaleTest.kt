@@ -20,15 +20,17 @@ import mx.virgo.app.ui.recover.RecoverViewModel
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.register.RegisterViewModel
 import mx.virgo.core.designsystem.theme.VirGoTheme
-import mx.virgo.core.domain.GenerateRecoveryCodeUseCase
+import mx.virgo.core.domain.ForgotPasswordUseCase
 import mx.virgo.core.domain.GetVenuesUseCase
 import mx.virgo.core.domain.LoginUseCase
 import mx.virgo.core.domain.RegisterUseCase
+import mx.virgo.core.domain.ResetPasswordUseCase
 import mx.virgo.core.domain.ValidateEmailUseCase
 import mx.virgo.core.domain.ValidateLoginFormUseCase
 import mx.virgo.core.domain.ValidateRecoveryUseCase
 import mx.virgo.core.domain.ValidateRegisterFormUseCase
 import mx.virgo.core.testing.FakeAuthRepository
+import mx.virgo.core.testing.FakeRecoveryRepository
 import mx.virgo.core.testing.FakeVenueRepository
 import org.junit.Rule
 import org.junit.Test
@@ -95,8 +97,6 @@ class FontScaleTest {
         }
 
         compose.onNodeWithText(string(R.string.login_title)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.social_google)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.social_apple)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.login_forgot)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(string(R.string.login_submit)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(string(R.string.register_no_account)).performScrollTo().assertIsDisplayed()
@@ -127,7 +127,7 @@ class FontScaleTest {
         }
 
         compose.onNodeWithText(string(R.string.register_title)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.register_benefit_prices)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.register_hero_body)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.register_role_client)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(string(R.string.register_submit)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(string(R.string.register_have_account)).performScrollTo().assertIsDisplayed()
@@ -139,7 +139,8 @@ class FontScaleTest {
         val viewModel =
             RecoverViewModel(
                 ValidateEmailUseCase(),
-                GenerateRecoveryCodeUseCase(),
+                ForgotPasswordUseCase(FakeRecoveryRepository()),
+                ResetPasswordUseCase(FakeRecoveryRepository()),
                 ValidateRecoveryUseCase(),
             )
         compose.setContent {
@@ -158,6 +159,6 @@ class FontScaleTest {
 
         compose.onNodeWithText(string(R.string.recover_title)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.recover_lead)).assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.recover_send)).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.recover_send)).performScrollTo().assertIsDisplayed()
     }
 }

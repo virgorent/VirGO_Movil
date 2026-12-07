@@ -1,8 +1,10 @@
 package mx.virgo.app.ui.explore
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,16 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,21 +46,26 @@ import mx.virgo.app.ui.guest.VenuePhotoContent
 import mx.virgo.app.ui.guest.VenueSample
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
+import mx.virgo.core.designsystem.components.VirGoSkeletonCard
+import mx.virgo.core.designsystem.motion.pressScale
+import mx.virgo.core.designsystem.motion.staggeredEnter
 import mx.virgo.core.designsystem.theme.Slate400
 import mx.virgo.core.designsystem.theme.Slate500
 import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurpleLight
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 
+private const val PHOTO_TINT_ALPHA = 0.12f
 private val ListHPadding = 16.dp
 private val ListVPadding = 8.dp
 private val CardGap = 12.dp
 private val CardPadding = 12.dp
 private val InnerGap = 4.dp
-private val PhotoHeight = 164.dp
+private val PhotoHeight = 196.dp
+private const val SKELETON_CARDS = 3
 private val StateIconSize = 48.dp
 private val StateGap = 12.dp
 private val RetryGap = 16.dp
-private val CardShape = RoundedCornerShape(24.dp)
+private val CardShape = RoundedCornerShape(20.dp)
 
 /** C9: lista de salones con orden por recomendado, cercanÃ­a, precio o calificaciÃ³n (RF-11). */
 @Composable
@@ -76,6 +85,16 @@ internal fun ExploreListContent(
                     onRetry = onRetry,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
+            state.results.isEmpty() && state.isLoading ->
+                // 042 RF-11: esqueletos con brillo mientras carga.
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().padding(horizontal = ListHPadding, vertical = ListVPadding),
+                    verticalArrangement = Arrangement.spacedBy(CardGap),
+                ) {
+                    repeat(SKELETON_CARDS) {
+                        VirGoSkeletonCard(loadingDescription = stringResource(R.string.beta_loading))
+                    }
+                }
             state.results.isEmpty() ->
                 ExploreEmptyState(modifier = Modifier.weight(1f).fillMaxWidth())
             else ->
@@ -88,8 +107,9 @@ internal fun ExploreListContent(
                         ),
                     verticalArrangement = Arrangement.spacedBy(CardGap),
                 ) {
-                    items(items = state.results, key = { it.id }) { venue ->
+                    itemsIndexed(items = state.results, key = { _, venue -> venue.id }) { index, venue ->
                         ExploreVenueCard(
+                            modifier = Modifier.staggeredEnter(index),
                             venue = venue,
                             isFavorite = venue.venueId in state.favoriteIds,
                             onClick = { onVenueClick(venue.id) },
@@ -143,13 +163,15 @@ private fun ExploreVenueCard(
     onFavoriteToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     VirGoCard(
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         modifier =
             modifier
                 .fillMaxWidth()
+                .pressScale(interaction)
                 .clip(CardShape)
-                .clickable(onClick = onClick),
+                .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick),
     ) {
         Column {
             ExploreCardPhoto(venue = venue)
@@ -191,7 +213,7 @@ private fun ExploreCardPhoto(venue: VenueSample) {
             Modifier
                 .fillMaxWidth()
                 .height(PhotoHeight)
-                .background(VirGoPurpleLight),
+                .background(VirGoIndigo.copy(alpha = PHOTO_TINT_ALPHA)),
     ) {
         VenuePhotoContent(venue = venue, modifier = Modifier.matchParentSize())
         ExploreRatingPill(
@@ -227,7 +249,7 @@ internal fun ExploreEmptyState(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Place,
+            imageVector = Icons.Rounded.Place,
             contentDescription = null,
             tint = Slate400,
             modifier = Modifier.size(StateIconSize),
@@ -257,7 +279,7 @@ internal fun ExploreErrorState(
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Warning,
+            imageVector = Icons.Rounded.Warning,
             contentDescription = null,
             tint = Slate400,
             modifier = Modifier.size(StateIconSize),

@@ -40,6 +40,7 @@ data class EmailVerifyRequestDto(
 
 @Serializable
 data class ResetPasswordRequestDto(
+    val email: String,
     val code: String,
     val password: String,
 )

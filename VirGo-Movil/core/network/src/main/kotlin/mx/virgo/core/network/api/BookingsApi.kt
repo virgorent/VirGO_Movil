@@ -3,9 +3,11 @@ package mx.virgo.core.network.api
 import mx.virgo.core.network.dto.BookingDto
 import mx.virgo.core.network.dto.BookingsResponseDto
 import mx.virgo.core.network.dto.CreateBookingRequestDto
+import mx.virgo.core.network.dto.UpdateBookingStatusRequestDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -29,5 +31,12 @@ interface BookingsApi {
     @GET("api/v1/bookings/by-folio/{folio}")
     suspend fun byFolio(
         @Path("folio") folio: String,
+    ): BookingDto
+
+    /** `053` RF-07: solo el dueño del salón cambia el estado de una reservación. */
+    @PATCH("api/v1/bookings/{id}/status")
+    suspend fun updateStatus(
+        @Path("id") id: String,
+        @Body request: UpdateBookingStatusRequestDto,
     ): BookingDto
 }

@@ -15,18 +15,11 @@
     <string name="owner_venues_capacity_summary">%1$s · %2$d personas</string>
 
     <!-- Asistente -->
-    <string name="venue_wizard_step">Paso %1$d de 3</string>
-    <string name="venue_wizard_step_details">Datos del salón</string>
-    <string name="venue_wizard_step_capacity">Capacidad y precio</string>
-    <string name="venue_wizard_step_review">Revisa y publica</string>
     <string name="venue_wizard_next">Siguiente</string>
     <string name="venue_wizard_back">Atrás</string>
-    <string name="venue_wizard_cancel">Cancelar</string>
-    <string name="venue_wizard_edit">Editar</string>
     <string name="venue_wizard_save_draft">Guardar borrador</string>
     <string name="venue_wizard_publish">Publicar</string>
     <string name="venue_wizard_saving">Guardando…</string>
-    <string name="venue_wizard_photos_soon">Las fotos se podrán agregar pronto.</string>
 
     <string name="venue_field_name">Nombre del salón</string>
     <string name="venue_field_short_name">Nombre corto</string>
@@ -35,18 +28,12 @@
     <string name="venue_field_description_hint">Entre 20 y 2000 caracteres.</string>
     <string name="venue_field_address">Dirección</string>
     <string name="venue_field_zone">Zona</string>
-    <string name="venue_field_capacity">Capacidad (personas)</string>
     <string name="venue_field_price">Precio base (MXN)</string>
-    <string name="venue_field_unit">Se cobra</string>
     <string name="venue_unit_hour">Por hora</string>
     <string name="venue_unit_day">Por día</string>
-    <string name="venue_field_min_hours">Horas mínimas</string>
-    <string name="venue_field_categories">Tipo de espacio</string>
-    <string name="venue_field_amenities">Amenidades</string>
     <string name="venue_field_services">Servicios incluidos (opcional)</string>
     <string name="venue_field_services_hint">Sepáralos con comas, por ejemplo: Mobiliario, Meseros</string>
     <string name="venue_review_none">Sin seleccionar</string>
-    <string name="venue_review_price">%1$s MXN %2$s · mínimo %3$d h</string>
 
     <string name="venue_error_required">Este campo es obligatorio.</string>
     <string name="venue_error_too_short">Escribe al menos %1$d caracteres.</string>

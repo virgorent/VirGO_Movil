@@ -54,6 +54,7 @@ Bitácora oficial del proyecto (Art. X de [`constitution.md`](constitution.md)).
 | 2026-11-16 | **Borrador:** `POST /api/v1/auth/password/forgot` (202; errores 400/429/500; la respuesta no revela si el correo existe) y `POST /api/v1/auth/password/reset` (200; código incorrecto o vencido → 400 con mensaje genérico) — specs `011` y `012` del backend en Borrador con sus tareas `T1101`–`T1103` ⏳. Producción responde **404** (2026-11-16, igual que una ruta inexistente de control), así que Móvil implementa contra MockWebServer con los cuerpos asumidos `{email}` y `{code,password}` (`API-HANDOFF.md` §9.2 no define los de recuperación) | ⏳ (specs `011`/`012` en Borrador) |
 | 2026-11-16 | **Consumado:** `GET /api/v1/venues?zone=&category=` del backend (`VirGo-API/specs/007-venues-catalog/plan.md`) — `200 {"data":[…]}` con `location` GeoJSON `{type:"Point",coordinates:[lng,lat]}` y `rating:{average,count}`; probado contra producción (200 con catálogo vacío). `GET /api/v1/venues/:id` (spec `024`) sigue en borrador y queda fuera del alcance de T103 | ✅ (spec `007-venues-catalog` del backend) |
 | 2026-11-16 | **Consumado:** `POST /api/v1/auth/register` (`VirGo-API/specs/005-auth-register/plan.md`) — `{"name","email","password","phone"}` → `201 {"id","name","email","phone","role","isVerified"}`, duplicado → `409`, inválido → `400` Problem Details; el rol inicial siempre es `client` y el cliente no puede enviar `role`. Probado contra producción (201 y 409) | ✅ (spec `005-auth-register` del backend) |
+| 2026-12-06 | **Propuesto (`053`):** `PATCH /api/v1/bookings/:id/status` con `{"status":"confirmed"\|"cancelled"}`, solo el dueño del salón; 200 con la reservación, 400 transición inválida, 403/404. La app ya lo llama y muestra «llega pronto» con 404. También faltan `GET /venues/:id/reviews`, `POST /reviews` y `POST /reviews/:id/reply` | ⏳ (pedido a Gafass) |
 
 ## Versiones de librerías
 
@@ -1273,3 +1274,50 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué cambió:** `versionCode` 3 y `versionName` `0.3.0`; notas para Play en `docs/play/notas-0.3.0.md`; `PUBLICAR-PLAY.md` declara ubicación aproximada en *Seguridad de los datos*.
 - **Bloqueo:** el aviso de privacidad (`docs/legal/privacidad/`) dice que la app no pide ubicación y no cubre fotos, mensajes ni proveedores. Debe actualizarlo Karasu antes de subir.
 - **Pendiente:** cadena fusionada en `develop` (#54, #62, #61, #63, #64 y #68, que reabre #65); esta rama ya está rebasada sobre `develop`. Falta la prueba real de subida de fotos y el aviso de privacidad (#67). La firma y la subida a Play las hace quien custodia la llave; los agentes no publican.
+
+### 2026-12-02 · Borrador del spec 042 (rediseño «Listón»)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Qué:** `ccabrera-dev8` eligió el ícono «Listón V» (dos trazos lila y rosa en V con destello amarillo) y una dirección de colores vivos (índigo eléctrico, rosa fiesta, amarillo sol, turquesa, lila vivo), íconos Material Symbols Rounded, Plus Jakarta Sans, splash animado y animaciones con propósito que respetan el movimiento reducido.
+- **Relación con 037:** el 037 se descartó; este spec no reutiliza su paleta noche/dorado, Phosphor, barra flotante ni mosaico.
+- **Pendiente:** aprobación del spec por `ccabrera-dev8`, P-01 y P-02. No se escribió código.
+
+### 2026-12-02 · `042` Rediseño aprobado visualmente
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación visual:** ccabrera-dev8 («Sí, apruebo 042») sobre capturas de login, registro, recuperar contraseña, catálogo, inicio del dueño y perfil, y el APK de prueba apuntando a producción.
+- **Qué incluye:** estilo tipo Airbnb con Poppins, héroes con degradado, botones con brillo, íconos animados, bienvenida y recorrido, «Secciones» movido a Perfil como «Más secciones» y recuperación de contraseña conectada (`004` T405).
+- **Corrección de último momento:** el título de la primera sección de Perfil quedaba encima del héroe; se bajó al fondo claro.
+- **Pendiente:** nombres de zona largos se enciman con el ícono cuando el salón no tiene foto.
+
+### 2026-12-04 · `051` Dirección real y distancia
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («apruebo 051 we dale»).
+- **Qué:** el dueño escribe una dirección real con sugerencias del Geocoder del teléfono, ajusta el pin en un mapa MapLibre y la zona se elige sola cuando coincide; las fotos se agregan en «Revisar» y desaparece el aviso de «pronto». El cliente ve «a ~N km», ordena por «Más cerca», puede calcular desde una dirección (guardada solo en el teléfono) y abre «Cómo llegar» en Google Maps.
+- **Integración:** se fusionó el rediseño `042` sobre `develop` en la misma rama local (`feat/042-rediseno-0.3.0`).
+- **Verificación:** suite completa en verde; en emulador contra producción se vieron sugerencias reales, distancias (~1 km y ~13 km), orden y Google Maps con las coordenadas.
+- **Pendiente:** CA-10, probar el flujo del dueño en el teléfono de ccabrera-dev8. Sin push ni PR hasta que él lo diga.
+
+### 2026-12-04 · `052` Alta y edición de salón tipo Airbnb
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 052»).
+- **Qué:** alta de 9 pantallas a pantalla completa (tipo, mapa con pin fijo, dirección, fotos desde el inicio, lo básico, amenidades, textos, precio y revisión) con barra de progreso, «Atrás» y «Siguiente»; la zona se asigna por cercanía; las fotos se suben antes de crear el salón y se ligan al guardar. La edición abre «Editar salón» por secciones con «Guardar cambios».
+- **Verificación:** suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
+
+### 2026-12-06 · `053` Teclado, chat, confirmación de pago, zonas y borrado de cuenta
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 053»; RF-15 con «Sí, ábrelo»).
+- **Qué:** el contenido se encoge sobre el teclado en toda la app (`consumeWindowInsets` + `imePadding` en la raíz), las pestañas se ocultan con el teclado, «Siguiente» en campos de una línea y tocar fuera cierra el teclado. El dueño confirma el anticipo o cancela desde su calendario (`PATCH /bookings/:id/status`, «llega pronto» mientras no exista) y el cliente ve los pasos del pago. La zona ya no se le muestra al dueño. «Borrar mi cuenta» se abre a dueños y proveedores con aviso por rol (requisito de Google Play).
+- **Hallazgo:** ninguna reservación salía de «Pendiente de pago» porque el backend no tiene cómo cambiar su estado.
+- **Verificación:** suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
+
+### 2026-12-06 · `054` Asistente de IA: conversación limpia
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («La A ya», de tres propuestas en HTML).
+- **Qué:** bienvenida con tarjetas de sugerencias, respuestas sin burbuja con avatar, negritas y listas, botón de copiar, puntos de «escribiendo», caja redonda fija y un solo aviso de IA.
+- **Verificación:** `ChatMarkdownTest`, `AiScreensTest`, suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
+- **Pendiente:** push y PR de `feat/042-rediseno-0.3.0` cuando ccabrera-dev8 lo indique.

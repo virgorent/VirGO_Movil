@@ -15,11 +15,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -149,28 +149,28 @@ internal fun VirGoBottomBarPreview() {
                 listOf(
                     VirGoBottomBarItem(
                         label = stringResource(R.string.design_preview_tab_home),
-                        icon = Icons.Filled.Home,
+                        icon = Icons.Rounded.Home,
                         selected = selected == 0,
                     ),
                     VirGoBottomBarItem(
                         label = stringResource(R.string.design_preview_tab_explore),
-                        icon = Icons.Filled.Place,
+                        icon = Icons.Rounded.Place,
                         selected = selected == 1,
                     ),
                     VirGoBottomBarItem(
                         label = stringResource(R.string.design_preview_tab_favorites),
-                        icon = Icons.Filled.Favorite,
+                        icon = Icons.Rounded.Favorite,
                         selected = selected == 2,
                         badgeCount = 3,
                     ),
                     VirGoBottomBarItem(
                         label = stringResource(R.string.design_preview_tab_event),
-                        icon = Icons.Filled.CalendarMonth,
+                        icon = Icons.Rounded.CalendarMonth,
                         selected = selected == 3,
                     ),
                     VirGoBottomBarItem(
                         label = stringResource(R.string.design_preview_tab_profile),
-                        icon = Icons.Filled.Person,
+                        icon = Icons.Rounded.Person,
                         selected = selected == 4,
                     ),
                 ),

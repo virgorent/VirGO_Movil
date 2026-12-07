@@ -5,14 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
@@ -55,15 +59,7 @@ internal fun BookingReceiptBody(
             ReceiptRow(R.string.booking_receipt_deposit, amount(booking.deposit), last = true)
         }
     }
-    VirGoCard {
-        VirGoRow(
-            title = stringResource(R.string.booking_receipt_notice),
-            icon = Icons.Outlined.Info,
-            tone = VirGoTone.AMBER,
-            standalone = false,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-    }
+    BookingProgress(booking)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         onMyBookings?.let { VirGoButton(onClick = it, text = stringResource(R.string.booking_receipt_my_bookings)) }
         onCatalog?.let {
@@ -85,6 +81,95 @@ internal fun BookingStatusBadge(status: BookingStatus) {
         }
     VirGoBadge(text = stringResource(text), tone = tone)
 }
+
+/**
+ * `053` RF-09: el estado del pago como pasos, con el actual resaltado y qué sigue. Una reservación
+ * cancelada o en un estado desconocido muestra solo su aviso.
+ */
+@Composable
+private fun BookingProgress(booking: Booking) {
+    when (booking.status) {
+        BookingStatus.CANCELLED ->
+            Notice(R.string.booking_cancelled_notice, Icons.Outlined.Info, VirGoTone.RED)
+        BookingStatus.UNKNOWN ->
+            Notice(R.string.booking_receipt_notice, Icons.Outlined.Info, VirGoTone.AMBER)
+        else -> BookingSteps(booking)
+    }
+}
+
+@Composable
+private fun BookingSteps(booking: Booking) {
+    val confirmed = booking.status == BookingStatus.CONFIRMED
+    // Pendiente de pago: el paso actual es pagar el anticipo; confirmada: todo listo.
+    val current = if (confirmed) STEP_COUNT else 1
+    val steps =
+        listOf(
+            R.string.booking_step_sent to null,
+            R.string.booking_step_pay to stringResource(R.string.booking_step_pay_detail, amount(booking.deposit)),
+            R.string.booking_step_owner to stringResource(R.string.booking_step_owner_detail),
+            R.string.booking_step_done to null,
+        )
+    Text(
+        stringResource(R.string.booking_steps_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.semantics { heading() },
+    )
+    VirGoCard {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            steps.forEachIndexed { index, (title, detail) ->
+                if (index > 0) VirGoRowDivider()
+                val done = index < current
+                val active = index == current
+                val state =
+                    stringResource(
+                        when {
+                            done -> R.string.booking_step_state_done
+                            active -> R.string.booking_step_state_current
+                            else -> R.string.booking_step_state_pending
+                        },
+                    )
+                VirGoRow(
+                    title = stringResource(title),
+                    subtitle = if (active || index == 2 && current == 1) detail else null,
+                    icon = if (done) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                    tone =
+                        if (done) {
+                            VirGoTone.GREEN
+                        } else if (active) {
+                            VirGoTone.AMBER
+                        } else {
+                            VirGoTone.GRAY
+                        },
+                    standalone = false,
+                    subtitleMaxLines = Int.MAX_VALUE,
+                    modifier = Modifier.semantics { stateDescription = state },
+                )
+            }
+        }
+    }
+    if (confirmed) Notice(R.string.booking_confirmed_notice, Icons.Outlined.CheckCircle, VirGoTone.GREEN)
+}
+
+@Composable
+private fun Notice(
+    text: Int,
+    icon: ImageVector,
+    tone: VirGoTone,
+) {
+    VirGoCard {
+        VirGoRow(
+            title = stringResource(text),
+            icon = icon,
+            tone = tone,
+            standalone = false,
+            subtitleMaxLines = Int.MAX_VALUE,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+}
+
+private const val STEP_COUNT = 4
 
 /** Etiqueta arriba y valor completo abajo: sin cortes a 320 dp/fuente 2.0. */
 @Composable
