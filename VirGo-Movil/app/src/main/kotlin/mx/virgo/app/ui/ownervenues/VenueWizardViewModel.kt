@@ -4,76 +4,41 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.ui.place.AddressSearcher
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
-import mx.virgo.core.domain.AddressLookup
 import mx.virgo.core.domain.AddressSuggestion
 import mx.virgo.core.domain.FieldProblem
 import mx.virgo.core.domain.GeoPoint
+import mx.virgo.core.domain.ImageUpload
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.PublishVenueUseCase
 import mx.virgo.core.domain.SaveVenueDraftUseCase
-import mx.virgo.core.domain.VenueCatalogs
 import mx.virgo.core.domain.VenueDraftValidator
 import mx.virgo.core.domain.VenueField
 import mx.virgo.core.domain.VenueMediaRepository
+import mx.virgo.core.domain.VenueStatus
 import mx.virgo.core.domain.VenueStep
-import mx.virgo.core.domain.matchZone
+import mx.virgo.core.domain.zoneFor
 import javax.inject.Inject
+import kotlin.math.abs
 
 private const val STATE_KEY = "venue_wizard"
 private val stateJson = Json { ignoreUnknownKeys = true }
 
-/**
- * `key` identifica el registro abierto; `venueId` existe desde el primer guardado y evita
- * crear dos salones (022 RF-05). `servicesTouched` es falso al retomar, porque `mine` no
- * devuelve servicios y no se deben borrar los guardados.
- */
-@Serializable
-data class VenueWizardUiState(
-    val key: String? = null,
-    val step: VenueStep = VenueStep.DETAILS,
-    val form: VenueForm = VenueForm(),
-    val venueId: String? = null,
-    val servicesTouched: Boolean = true,
-    val fieldErrors: Map<VenueField, FieldProblem> = emptyMap(),
-    val busy: Boolean = false,
-    val error: WizardError? = null,
-    val outcome: VenueWizardOutcome? = null,
-    /** `051`: último punto ya guardado en el servidor, para no repetir el `PATCH`. */
-    val savedLatitude: Double? = null,
-    val savedLongitude: Double? = null,
-)
+/** Menos de ~1 m: el mapa reporta el mismo punto que ya tenemos. */
+private const val SAME_POINT = 0.00001
 
-/** Callbacks del asistente, agrupados para que el contenido se pruebe sin `ViewModel`. */
-data class VenueWizardActions(
-    val onChange: ((VenueForm) -> VenueForm) -> Unit = {},
-    val onGoTo: (VenueStep) -> Unit = {},
-    val onNext: () -> Unit = {},
-    val onSaveDraft: () -> Unit = {},
-    val onPublish: () -> Unit = {},
-    val onCancel: () -> Unit = {},
-)
-
-/** Errores generales del asistente; los de campo van en `fieldErrors`. */
-enum class WizardError {
-    CHECK_FIELDS,
-    NETWORK,
-    FORBIDDEN,
-    NOT_FOUND,
-    SERVER,
-}
-
-// `051` sumó la dirección y el punto del mapa al asistente; separarlos partiría un mismo guardado.
+// `052`: alta de 9 pantallas, edición por secciones, mapa y fotos comparten un solo guardado.
 @Suppress("TooManyFunctions")
 @HiltViewModel
 class VenueWizardViewModel
@@ -84,10 +49,10 @@ class VenueWizardViewModel
         private val publishVenue: PublishVenueUseCase,
         private val session: SessionRepository,
         private val media: VenueMediaRepository,
-        addressLookup: AddressLookup,
+        private val place: VenuePlaceServices,
     ) : ViewModel() {
-        /** `051` RF-02: sugerencias de dirección mientras se escribe. */
-        val addressSearch = AddressSearcher(viewModelScope, addressLookup)
+        /** `052` RF-03: sugerencias del buscador que flota sobre el mapa. */
+        val addressSearch = AddressSearcher(viewModelScope, place.lookup)
 
         private val mutableState =
             MutableStateFlow(
@@ -96,19 +61,28 @@ class VenueWizardViewModel
                 } ?: VenueWizardUiState(),
             )
         val state: StateFlow<VenueWizardUiState> = mutableState.asStateFlow()
+        private var reverseJob: Job? = null
 
-        /** Abre un registro nuevo o un salón existente; no reinicia si ya está abierto (rotación). */
+        /** Abre un alta nueva o la edición de un salón; no reinicia si ya está abierto (rotación). */
         fun start(
             key: String,
             venue: OwnerVenue?,
         ) {
             if (mutableState.value.key == key) return
+            // `053` RF-12: el dueño ya no ve la zona; un salón con punto y sin zona la recibe aquí.
+            val loaded = venue?.let(VenueForm::from) ?: VenueForm()
+            val form = loaded.point?.takeIf { loaded.zone == null }?.let { loaded.copy(zone = zoneFor(it)) } ?: loaded
             emit(
                 VenueWizardUiState(
                     key = key,
-                    form = venue?.let(VenueForm::from) ?: VenueForm(),
+                    mode = if (venue == null) WizardMode.CREATE else WizardMode.EDIT,
+                    form = form,
+                    savedForm = form,
                     venueId = venue?.id,
                     servicesTouched = venue == null,
+                    photos = venue?.photos.orEmpty(),
+                    savedPhotos = venue?.photos.orEmpty(),
+                    published = venue?.status == VenueStatus.PUBLISHED,
                     savedLatitude = venue?.location?.latitude,
                     savedLongitude = venue?.location?.longitude,
                 ),
@@ -128,64 +102,197 @@ class VenueWizardViewModel
             )
         }
 
-        /** `051` RF-02: la persona escribe la dirección; se busca al dejar de teclear. */
-        fun onAddressTyped(address: String) {
-            update { it.copy(address = address) }
-            addressSearch.onQuery(address)
+        /** `052` RF-03: el mapa se detuvo; toma el punto y busca su dirección y zona. */
+        fun onMapMoved(point: GeoPoint) {
+            val known = mutableState.value.form.point
+            if (known != null &&
+                abs(known.latitude - point.latitude) < SAME_POINT &&
+                abs(known.longitude - point.longitude) < SAME_POINT
+            ) {
+                return
+            }
+            update { it.copy(latitude = point.latitude, longitude = point.longitude, zone = zoneFor(point)) }
+            reverseJob?.cancel()
+            reverseJob =
+                viewModelScope.launch {
+                    delay(REVERSE_DELAY_MILLIS)
+                    val found = place.lookup.reverse(point) ?: return@launch
+                    update {
+                        it.copy(
+                            address = found.line.take(VenueDraftValidator.ADDRESS_MAX),
+                            zone = zoneFor(point, found.areas),
+                        )
+                    }
+                }
         }
 
-        /** `051` RF-03/RF-04: toma la dirección y el punto de la sugerencia y, si coincide, la zona. */
+        /** `052` RF-03: búsqueda opcional sobre el mapa. */
+        fun onSearchTyped(query: String) = addressSearch.onQuery(query)
+
+        /** Mueve el mapa a la sugerencia y toma su dirección. */
         fun pickAddress(suggestion: AddressSuggestion) {
             addressSearch.clear()
+            reverseJob?.cancel()
+            val point = suggestion.point
             update {
                 it.copy(
                     address = suggestion.line.take(VenueDraftValidator.ADDRESS_MAX),
-                    latitude = suggestion.point.latitude,
-                    longitude = suggestion.point.longitude,
-                    zone = matchZone(suggestion.areas, VenueCatalogs.zones) ?: it.zone,
+                    latitude = point.latitude,
+                    longitude = point.longitude,
+                    zone = zoneFor(point, suggestion.areas),
                 )
             }
+            focus(point)
         }
 
-        /** `051` RF-03: el punto confirmado en el mapa. */
-        fun setPoint(point: GeoPoint) = update { it.copy(latitude = point.latitude, longitude = point.longitude) }
-
-        /** «Atrás» y «Editar» del resumen; no valida porque no guarda. */
-        fun goTo(step: VenueStep) = emit(mutableState.value.copy(step = step, error = null))
-
-        /** P3 → P4 valida localmente; P4 → P5 además guarda (el `POST` exige capacidad y precio). */
-        fun next() {
-            val current = mutableState.value
-            if (!passes(current.step)) return
-            when (current.step) {
-                VenueStep.DETAILS -> emit(current.copy(step = VenueStep.CAPACITY_PRICE, fieldErrors = emptyMap()))
-                VenueStep.CAPACITY_PRICE -> persist { emit(mutableState.value.copy(step = VenueStep.REVIEW)) }
-                VenueStep.REVIEW -> Unit
-            }
-        }
-
-        fun saveAsDraft() {
-            if (passes(VenueStep.REVIEW)) {
-                persist {
-                    emit(mutableState.value.copy(busy = false, outcome = VenueWizardOutcome.SAVED))
+        /** Se llama después de pedir el permiso; sin ubicación lo explica. */
+        fun useMyLocation() {
+            if (mutableState.value.locating) return
+            emit(mutableState.value.copy(locating = true, error = null))
+            viewModelScope.launch {
+                val here = place.location.current()
+                emit(mutableState.value.copy(locating = false))
+                if (here == null) {
+                    emit(mutableState.value.copy(error = WizardError.NO_LOCATION))
+                } else {
+                    val point = GeoPoint(here.latitude, here.longitude)
+                    onMapMoved(point)
+                    focus(point)
                 }
             }
         }
 
+        private fun focus(point: GeoPoint) {
+            val current = mutableState.value
+            emit(
+                current.copy(
+                    focusLatitude = point.latitude,
+                    focusLongitude = point.longitude,
+                    focusVersion = current.focusVersion + 1,
+                ),
+            )
+        }
+
+        /** `052` RF-05: sube la foto aunque el salón no exista; se liga al guardar. */
+        fun addPhoto(image: ImageUpload) {
+            val current = mutableState.value
+            when {
+                current.uploading -> Unit
+                current.photos.size >= ImageUpload.MAX_PHOTOS ->
+                    emit(current.copy(photoProblem = MediaProblem.TOO_MANY))
+                !image.isAccepted -> emit(current.copy(photoProblem = MediaProblem.BAD_IMAGE))
+                else -> upload(image)
+            }
+        }
+
+        private fun upload(image: ImageUpload) {
+            emit(mutableState.value.copy(uploading = true, photoProblem = null))
+            viewModelScope.launch {
+                when (val uploaded = media.upload(image)) {
+                    is AppResult.Success ->
+                        emit(
+                            mutableState.value.copy(
+                                uploading = false,
+                                photos = mutableState.value.photos + uploaded.value,
+                            ),
+                        )
+                    is AppResult.Failure ->
+                        emit(mutableState.value.copy(uploading = false, photoProblem = photoProblem(uploaded.error)))
+                }
+            }
+        }
+
+        fun removePhoto(url: String) = emit(mutableState.value.let { it.copy(photos = it.photos - url) })
+
+        /** La primera foto es la portada del catálogo. */
+        fun makeCover(url: String) = emit(mutableState.value.let { it.copy(photos = listOf(url) + (it.photos - url)) })
+
+        /** «Editar» del resumen; no valida porque no guarda. */
+        fun goTo(step: VenueStep) = emit(mutableState.value.copy(step = step, error = null))
+
+        /** `052` RF-11: abre una sección de «Editar salón». */
+        fun openSection(section: VenueSection) =
+            emit(
+                mutableState.value.copy(
+                    section = section,
+                    step = section.steps.first(),
+                    changesSaved = false,
+                    error = null,
+                    fieldErrors = emptyMap(),
+                ),
+            )
+
+        /** «Atrás»: pantalla anterior; en la primera de una sección la cierra sin guardar. */
+        fun back() {
+            val current = mutableState.value
+            val index = current.steps.indexOf(current.step)
+            when {
+                index > 0 -> goTo(current.steps[index - 1])
+                current.mode == WizardMode.EDIT ->
+                    emit(
+                        current.copy(
+                            section = null,
+                            form = current.savedForm,
+                            photos = current.savedPhotos,
+                            fieldErrors = emptyMap(),
+                            error = null,
+                        ),
+                    )
+                else -> Unit
+            }
+        }
+
+        /** Botón principal: valida la pantalla y avanza; al final de «Precio» o de una sección guarda. */
+        fun next() {
+            val current = mutableState.value
+            if (!passes(listOf(current.step))) return
+            val index = current.steps.indexOf(current.step)
+            when {
+                current.mode == WizardMode.EDIT && current.isLastStep -> saveSection()
+                current.step == VenueStep.PRICE -> persist { emit(mutableState.value.copy(step = VenueStep.REVIEW)) }
+                current.step == VenueStep.REVIEW -> Unit
+                else -> emit(current.copy(step = current.steps[index + 1], fieldErrors = emptyMap()))
+            }
+        }
+
+        private fun saveSection() {
+            val steps =
+                mutableState.value.section
+                    ?.steps
+                    .orEmpty()
+            if (!passes(steps)) return
+            persist {
+                val saved = mutableState.value
+                emit(
+                    saved.copy(
+                        busy = false,
+                        section = null,
+                        savedForm = saved.form,
+                        changesSaved = true,
+                        edited = true,
+                    ),
+                )
+            }
+        }
+
+        fun saveAsDraft() {
+            if (passes(VenueStep.entries)) {
+                persist { emit(mutableState.value.copy(busy = false, outcome = VenueWizardOutcome.SAVED)) }
+            }
+        }
+
         fun publish() {
-            if (!passes(VenueStep.REVIEW)) return
+            if (!passes(VenueStep.entries)) return
             persist { id ->
                 when (val result = publishVenue(id)) {
                     is AppResult.Success ->
-                        emit(
-                            mutableState.value.copy(busy = false, outcome = VenueWizardOutcome.PUBLISHED),
-                        )
+                        emit(mutableState.value.copy(busy = false, outcome = VenueWizardOutcome.PUBLISHED))
                     is AppResult.Failure -> fail(result.error)
                 }
             }
         }
 
-        /** Guarda (crea o actualiza) y continúa con el `id` ya conservado en el estado. */
+        /** Guarda datos, punto y fotos; continúa con el `id` ya conservado en el estado. */
         private fun persist(then: suspend (String) -> Unit) {
             val current = mutableState.value
             if (current.busy) return
@@ -193,9 +300,10 @@ class VenueWizardViewModel
             viewModelScope.launch {
                 when (val saved = saveDraft(current.venueId, current.form.toDraft(), current.servicesTouched)) {
                     is AppResult.Success -> {
-                        emit(mutableState.value.copy(venueId = saved.value.id, servicesTouched = false))
-                        if (!savePoint(saved.value.id)) return@launch
-                        then(saved.value.id)
+                        val id = saved.value.id
+                        emit(mutableState.value.copy(venueId = id, servicesTouched = false))
+                        if (!savePoint(id) || !savePhotos(id)) return@launch
+                        then(id)
                         if (mutableState.value.busy) emit(mutableState.value.copy(busy = false))
                     }
                     is AppResult.Failure -> fail(saved.error)
@@ -209,11 +317,25 @@ class VenueWizardViewModel
             val point = current.form.point
             val unchanged = point?.latitude == current.savedLatitude && point?.longitude == current.savedLongitude
             if (point == null || unchanged) return true
-            return when (val result = media.setLocation(venueId, point)) {
+            return ok(media.setLocation(venueId, point)) {
+                it.copy(savedLatitude = point.latitude, savedLongitude = point.longitude)
+            }
+        }
+
+        /** `052` RF-05: liga al salón las fotos subidas si la lista cambió. */
+        private suspend fun savePhotos(venueId: String): Boolean {
+            val photos = mutableState.value.photos
+            if (photos == mutableState.value.savedPhotos) return true
+            return ok(media.setPhotos(venueId, photos)) { it.copy(savedPhotos = photos) }
+        }
+
+        private suspend fun ok(
+            result: AppResult<OwnerVenue>,
+            onSuccess: (VenueWizardUiState) -> VenueWizardUiState,
+        ): Boolean =
+            when (result) {
                 is AppResult.Success -> {
-                    emit(
-                        mutableState.value.copy(savedLatitude = point.latitude, savedLongitude = point.longitude),
-                    )
+                    emit(onSuccess(mutableState.value))
                     true
                 }
                 is AppResult.Failure -> {
@@ -221,7 +343,6 @@ class VenueWizardViewModel
                     false
                 }
             }
-        }
 
         private suspend fun fail(error: AppError) {
             val current = mutableState.value.copy(busy = false)
@@ -233,7 +354,15 @@ class VenueWizardViewModel
                 is AppError.Validation -> {
                     val fields = serverFields(error.fields)
                     val step = fields.keys.firstOrNull()?.let(VenueDraftValidator::stepOf) ?: current.step
-                    emit(current.copy(fieldErrors = fields, step = step, error = WizardError.CHECK_FIELDS))
+                    val section = if (current.mode == WizardMode.EDIT) VenueSection.of(step) else null
+                    emit(
+                        current.copy(
+                            fieldErrors = fields,
+                            step = step,
+                            section = section,
+                            error = WizardError.CHECK_FIELDS,
+                        ),
+                    )
                 }
                 AppError.Network, AppError.Timeout -> emit(current.copy(error = WizardError.NETWORK))
                 AppError.Forbidden -> emit(current.copy(error = WizardError.FORBIDDEN))
@@ -242,17 +371,35 @@ class VenueWizardViewModel
             }
         }
 
-        /** Valida el paso; si falla, muestra los errores y devuelve `false`. */
-        private fun passes(step: VenueStep): Boolean {
-            val rejected = rejectInvalid(mutableState.value, step) ?: return true
-            emit(rejected)
-            return false
+        /** Valida las pantallas; si fallan, muestra los errores y devuelve `false`. */
+        private fun passes(steps: List<VenueStep>): Boolean {
+            val current = mutableState.value
+            val rejected =
+                if (VenueStep.LOCATION in steps && current.form.point == null) {
+                    current.copy(step = VenueStep.LOCATION, error = WizardError.NO_POINT)
+                } else {
+                    rejectInvalid(current, steps)
+                }
+            rejected?.let(::emit)
+            return rejected == null
         }
 
         private fun emit(state: VenueWizardUiState) {
             mutableState.value = state
             savedState[STATE_KEY] = stateJson.encodeToString(VenueWizardUiState.serializer(), state)
         }
+
+        private companion object {
+            const val REVERSE_DELAY_MILLIS = 400L
+        }
+    }
+
+private fun photoProblem(error: AppError): MediaProblem =
+    when (error) {
+        AppError.NotFound -> MediaProblem.UPLOAD_UNAVAILABLE
+        AppError.Network, AppError.Timeout -> MediaProblem.NETWORK
+        is AppError.Validation -> MediaProblem.BAD_IMAGE
+        else -> MediaProblem.SERVER
     }
 
 private val SERVER_FIELDS =
@@ -296,14 +443,3 @@ private fun changedFields(
         if (before.amenities != after.amenities) add(VenueField.AMENITIES)
         if (before.services != after.services) add(VenueField.SERVICES)
     }
-
-/** Estado con los errores del paso, o `null` si el paso es válido. En P5 lleva al primer paso con error. */
-internal fun rejectInvalid(
-    state: VenueWizardUiState,
-    step: VenueStep,
-): VenueWizardUiState? {
-    val errors = VenueDraftValidator.validate(state.form.toDraft(), step)
-    if (errors.isEmpty()) return null
-    val target = if (step == VenueStep.REVIEW) VenueDraftValidator.stepOf(errors.keys.first()) else step
-    return state.copy(fieldErrors = errors, step = target, error = WizardError.CHECK_FIELDS)
-}

@@ -34,6 +34,9 @@ sealed interface AddressSearch {
 fun interface AddressLookup {
     suspend fun search(query: String): AddressSearch
 
+    /** `052` RF-03: dirección del punto donde quedó el pin; `null` si no hay buscador o falla. */
+    suspend fun reverse(point: GeoPoint): AddressSuggestion? = null
+
     companion object {
         /** Para pruebas y vistas previas: nunca encuentra nada. */
         val NONE = AddressLookup { AddressSearch.Unavailable }
@@ -105,6 +108,31 @@ fun matchZone(
     val byKey = zones.associateBy { it.matchKey() }
     return areas.firstNotNullOfOrNull { byKey[it.matchKey()] }
 }
+
+/**
+ * `052` D-03: centro aproximado de cada zona que acepta el backend (lista fija de `VenuesController`).
+ * Sirve para asignar la zona al punto del mapa.
+ */
+val ZONE_CENTERS: Map<String, GeoPoint> =
+    mapOf(
+        "Juriquilla" to GeoPoint(20.7086, -100.4517),
+        "Centro" to GeoPoint(20.5931, -100.3925),
+        "El Refugio" to GeoPoint(20.6467, -100.3436),
+        "Santa Fe" to GeoPoint(20.7350, -100.4280),
+        "Antea" to GeoPoint(20.6705, -100.4370),
+        "Jurica" to GeoPoint(20.6615, -100.4300),
+        "Corregidora" to GeoPoint(20.5371, -100.4429),
+        "El Marqués" to GeoPoint(20.6110, -100.3150),
+    )
+
+/** `052` RF-04: la zona por nombre de colonia o municipio y, si no coincide, la más cercana al punto. */
+fun zoneFor(
+    point: GeoPoint,
+    areas: List<String> = emptyList(),
+    centers: Map<String, GeoPoint> = ZONE_CENTERS,
+): String? =
+    matchZone(areas, centers.keys.toList())
+        ?: centers.minByOrNull { (_, center) -> Distance.km(point, center) }?.key
 
 private val MARKS = Regex("\\p{Mn}+")
 

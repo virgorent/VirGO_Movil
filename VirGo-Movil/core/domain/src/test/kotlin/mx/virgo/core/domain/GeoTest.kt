@@ -69,3 +69,23 @@ class GeoTest {
             assertEquals(AddressSearch.Unavailable, AddressLookup.NONE.search("x"))
         }
 }
+
+/** `052` RF-04: zona por nombre o por cercanía. */
+class ZoneForTest {
+    @Test
+    fun matchingAreaNameWins() {
+        assertEquals("Corregidora", zoneFor(GeoPoint(20.70, -100.45), listOf("El Pueblito", "Corregidora")))
+    }
+
+    @Test
+    fun otherwiseTheNearestZoneIsUsed() {
+        assertEquals("Juriquilla", zoneFor(GeoPoint(20.705, -100.455)))
+        assertEquals("Centro", zoneFor(GeoPoint(20.592, -100.393), listOf("Querétaro")))
+        assertEquals("El Marqués", zoneFor(GeoPoint(20.61, -100.31)))
+    }
+
+    @Test
+    fun everyBackendZoneHasACenter() {
+        assertEquals(VenueCatalogs.zones.toSet(), ZONE_CENTERS.keys)
+    }
+}

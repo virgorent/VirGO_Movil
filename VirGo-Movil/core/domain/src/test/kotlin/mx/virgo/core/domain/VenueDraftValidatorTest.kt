@@ -22,9 +22,14 @@ class VenueDraftValidatorTest {
             services = listOf("Mobiliario"),
         )
 
-    private fun details(draft: VenueDraft) = VenueDraftValidator.validate(draft, VenueStep.DETAILS)
+    private val detailSteps = listOf(VenueStep.TYPE, VenueStep.ADDRESS, VenueStep.TEXT)
+    private val capacitySteps = listOf(VenueStep.BASICS, VenueStep.AMENITIES, VenueStep.PRICE)
 
-    private fun capacity(draft: VenueDraft) = VenueDraftValidator.validate(draft, VenueStep.CAPACITY_PRICE)
+    private fun details(draft: VenueDraft) =
+        detailSteps.flatMap { VenueDraftValidator.validate(draft, it).entries }.associate { it.key to it.value }
+
+    private fun capacity(draft: VenueDraft) =
+        capacitySteps.flatMap { VenueDraftValidator.validate(draft, it).entries }.associate { it.key to it.value }
 
     @Test
     fun validDraftPassesEveryStep() {
@@ -72,7 +77,7 @@ class VenueDraftValidatorTest {
 
     @Test
     fun listsOnlyAcceptServerValues() {
-        assertEquals(FieldProblem.INVALID, capacity(valid.copy(categories = setOf("Bar")))[VenueField.CATEGORIES])
+        assertEquals(FieldProblem.INVALID, details(valid.copy(categories = setOf("Bar")))[VenueField.CATEGORIES])
         assertEquals(FieldProblem.INVALID, capacity(valid.copy(amenities = setOf("Alberca")))[VenueField.AMENITIES])
         assertTrue(
             capacity(valid.copy(categories = emptySet(), amenities = emptySet(), services = emptyList())).isEmpty(),
@@ -92,18 +97,29 @@ class VenueDraftValidatorTest {
     @Test
     fun stepsOnlyCheckTheirOwnFields() {
         val broken = VenueDraft()
-        assertTrue(details(broken).keys.all { VenueDraftValidator.stepOf(it) == VenueStep.DETAILS })
-        assertTrue(capacity(broken).keys.all { VenueDraftValidator.stepOf(it) == VenueStep.CAPACITY_PRICE })
+        VenueStep.entries.filter { it != VenueStep.REVIEW }.forEach { step ->
+            assertTrue(VenueDraftValidator.validate(broken, step).keys.all { VenueDraftValidator.stepOf(it) == step })
+        }
         val review = VenueDraftValidator.validate(broken, VenueStep.REVIEW)
         assertEquals(details(broken).keys + capacity(broken).keys, review.keys)
     }
 
     @Test
     fun stepOfPlacesEveryField() {
-        assertEquals(VenueStep.DETAILS, VenueDraftValidator.stepOf(VenueField.ZONE))
-        assertEquals(VenueStep.DETAILS, VenueDraftValidator.stepOf(VenueField.NAME))
-        assertEquals(VenueStep.CAPACITY_PRICE, VenueDraftValidator.stepOf(VenueField.PRICE_UNIT))
-        assertEquals(VenueStep.CAPACITY_PRICE, VenueDraftValidator.stepOf(VenueField.SERVICES))
+        assertEquals(VenueStep.ADDRESS, VenueDraftValidator.stepOf(VenueField.ZONE))
+        assertEquals(VenueStep.TEXT, VenueDraftValidator.stepOf(VenueField.NAME))
+        assertEquals(VenueStep.PRICE, VenueDraftValidator.stepOf(VenueField.PRICE_UNIT))
+        assertEquals(VenueStep.AMENITIES, VenueDraftValidator.stepOf(VenueField.SERVICES))
+        assertEquals(VenueStep.TYPE, VenueDraftValidator.stepOf(VenueField.CATEGORIES))
+        assertEquals(VenueStep.BASICS, VenueDraftValidator.stepOf(VenueField.CAPACITY))
+    }
+
+    @Test
+    fun typeNeedsAtLeastOneCategory() {
+        assertEquals(
+            FieldProblem.REQUIRED,
+            VenueDraftValidator.validate(valid.copy(categories = emptySet()), VenueStep.TYPE)[VenueField.CATEGORIES],
+        )
     }
 
     @Test

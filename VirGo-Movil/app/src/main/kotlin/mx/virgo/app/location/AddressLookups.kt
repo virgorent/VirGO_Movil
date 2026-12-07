@@ -45,12 +45,60 @@ class SystemAddressLookup
             }
         }
 
+        override suspend fun reverse(point: GeoPoint): AddressSuggestion? {
+            if (!Geocoder.isPresent()) return null
+            val found =
+                geocode(
+                    modern = { geocoder, listener ->
+                        geocoder.getFromLocation(point.latitude, point.longitude, 1, listener)
+                    },
+                    legacy = { geocoder ->
+                        @Suppress("DEPRECATION")
+                        geocoder.getFromLocation(point.latitude, point.longitude, 1)
+                    },
+                )
+            // La dirección es la del punto que eligió la persona, no la que devolvió el Geocoder.
+            return found?.firstNotNullOfOrNull(::toSuggestion)?.copy(point = point)
+        }
+
         /** Direcciones del Geocoder o `null` si falló o tardó demasiado. */
-        private suspend fun lookUp(query: String): List<Address>? {
+        private suspend fun lookUp(query: String): List<Address>? =
+            geocode(
+                modern = { geocoder, listener ->
+                    geocoder.getFromLocationName(query, MAX_RESULTS, MX_SOUTH, MX_WEST, MX_NORTH, MX_EAST, listener)
+                },
+                legacy = { geocoder ->
+                    @Suppress("DEPRECATION")
+                    geocoder.getFromLocationName(query, MAX_RESULTS, MX_SOUTH, MX_WEST, MX_NORTH, MX_EAST)
+                },
+            )
+
+        /** API 33+ usa el listener; antes, la llamada bloqueante en IO. */
+        private suspend fun geocode(
+            modern: (Geocoder, Geocoder.GeocodeListener) -> Unit,
+            legacy: (Geocoder) -> List<Address>?,
+        ): List<Address>? {
             val geocoder = Geocoder(context, Locale.forLanguageTag("es-MX"))
             return withTimeoutOrNull(TIMEOUT_MILLIS) {
                 try {
-                    fetch(geocoder, query)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        suspendCancellableCoroutine { continuation ->
+                            modern(
+                                geocoder,
+                                object : Geocoder.GeocodeListener {
+                                    override fun onGeocode(addresses: MutableList<Address>) {
+                                        if (continuation.isActive) continuation.resume(addresses)
+                                    }
+
+                                    override fun onError(errorMessage: String?) {
+                                        if (continuation.isActive) continuation.resume(emptyList())
+                                    }
+                                },
+                            )
+                        }
+                    } else {
+                        withContext(Dispatchers.IO) { legacy(geocoder).orEmpty() }
+                    }
                 } catch (_: IOException) {
                     null
                 } catch (_: IllegalArgumentException) {
@@ -58,39 +106,6 @@ class SystemAddressLookup
                 }
             }
         }
-
-        private suspend fun fetch(
-            geocoder: Geocoder,
-            query: String,
-        ): List<Address> =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                suspendCancellableCoroutine { continuation ->
-                    geocoder.getFromLocationName(
-                        query,
-                        MAX_RESULTS,
-                        MX_SOUTH,
-                        MX_WEST,
-                        MX_NORTH,
-                        MX_EAST,
-                        object : Geocoder.GeocodeListener {
-                            override fun onGeocode(addresses: MutableList<Address>) {
-                                if (continuation.isActive) continuation.resume(addresses)
-                            }
-
-                            override fun onError(errorMessage: String?) {
-                                if (continuation.isActive) continuation.resume(emptyList())
-                            }
-                        },
-                    )
-                }
-            } else {
-                withContext(Dispatchers.IO) {
-                    @Suppress("DEPRECATION")
-                    geocoder
-                        .getFromLocationName(query, MAX_RESULTS, MX_SOUTH, MX_WEST, MX_NORTH, MX_EAST)
-                        .orEmpty()
-                }
-            }
 
         private fun toSuggestion(address: Address): AddressSuggestion? {
             val point = geoPointOrNull(address.latitude, address.longitude)

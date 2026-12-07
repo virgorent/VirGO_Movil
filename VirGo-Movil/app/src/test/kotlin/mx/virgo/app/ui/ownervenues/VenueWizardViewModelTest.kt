@@ -9,6 +9,7 @@ import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.AddressLookup
 import mx.virgo.core.domain.FieldProblem
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.PublishVenueUseCase
 import mx.virgo.core.domain.SaveVenueDraftUseCase
@@ -45,51 +46,77 @@ class VenueWizardViewModelTest {
             PublishVenueUseCase(repository),
             session,
             RecordingMediaRepository(),
-            AddressLookup.NONE,
+            VenuePlaceServices(AddressLookup.NONE) { null },
         )
 
-    private val complete = VenueForm.from(OwnerVenue("ignored", sampleVenueDraft(), VenueStatus.DRAFT))
+    private val complete =
+        VenueForm
+            .from(OwnerVenue("ignored", sampleVenueDraft(), VenueStatus.DRAFT))
+            .copy(latitude = 20.70, longitude = -100.45)
 
     private fun VenueWizardViewModel.fill(form: VenueForm = complete) {
         start("new", null)
         update { form }
     }
 
+    /** Avanza hasta [step] con el botón principal. */
+    private fun VenueWizardViewModel.walkTo(step: VenueStep) {
+        while (state.value.step != step && state.value.error == null) next()
+    }
+
     @Test
-    fun shortDescriptionOrMissingZoneBlocksTheFirstStep() {
+    fun theWizardAsksOneThingPerScreenInOrder() {
         val vm = viewModel()
-        vm.fill(complete.copy(description = "a".repeat(19), zone = null))
-        vm.next()
-        val state = vm.state.value
-        assertEquals(VenueStep.DETAILS, state.step)
-        assertEquals(FieldProblem.TOO_SHORT, state.fieldErrors[VenueField.DESCRIPTION])
-        assertEquals(FieldProblem.REQUIRED, state.fieldErrors[VenueField.ZONE])
-        assertEquals(WizardError.CHECK_FIELDS, state.error)
+        vm.fill()
+        val seen = mutableListOf(vm.state.value.step)
+        repeat(VenueStep.PRICE.ordinal) {
+            vm.next()
+            seen += vm.state.value.step
+        }
+        assertEquals(VenueStep.entries.dropLast(1), seen)
         assertEquals(0, repository.createCalls)
     }
 
     @Test
-    fun editingAFieldClearsOnlyItsError() {
+    fun emptyTypeOrMissingPointBlocksItsScreen() {
         val vm = viewModel()
-        vm.fill(complete.copy(name = "", zone = null))
+        vm.fill(complete.copy(categories = emptyList(), latitude = null, longitude = null))
         vm.next()
-        vm.update { it.copy(name = "Nuevo nombre") }
-        assertFalse(VenueField.NAME in vm.state.value.fieldErrors)
-        assertTrue(VenueField.ZONE in vm.state.value.fieldErrors)
+        assertEquals(VenueStep.TYPE, vm.state.value.step)
+        assertEquals(FieldProblem.REQUIRED, vm.state.value.fieldErrors[VenueField.CATEGORIES])
+        vm.update { it.copy(categories = listOf("Jardin")) }
+        vm.next()
+        vm.next()
+        assertEquals(VenueStep.LOCATION, vm.state.value.step)
+        assertEquals(WizardError.NO_POINT, vm.state.value.error)
     }
 
     @Test
-    fun firstSaveCreatesOnceAndLaterSavesPatch() =
+    fun shortDescriptionBlocksTheTextScreenAndEditingClearsOnlyItsError() {
+        val vm = viewModel()
+        vm.fill(complete.copy(description = "a".repeat(19), name = ""))
+        vm.walkTo(VenueStep.PRICE)
+        val state = vm.state.value
+        assertEquals(VenueStep.TEXT, state.step)
+        assertEquals(FieldProblem.TOO_SHORT, state.fieldErrors[VenueField.DESCRIPTION])
+        assertEquals(WizardError.CHECK_FIELDS, state.error)
+        vm.update { it.copy(name = "Nuevo nombre") }
+        assertFalse(VenueField.NAME in vm.state.value.fieldErrors)
+        assertTrue(VenueField.DESCRIPTION in vm.state.value.fieldErrors)
+        assertEquals(0, repository.createCalls)
+    }
+
+    @Test
+    fun priceSavesOnceAndLaterSavesPatch() =
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
-            assertEquals(VenueStep.CAPACITY_PRICE, vm.state.value.step)
+            vm.walkTo(VenueStep.PRICE)
             assertEquals(0, repository.createCalls)
             vm.next()
             assertEquals(VenueStep.REVIEW, vm.state.value.step)
             assertEquals("venue-1", vm.state.value.venueId)
-            vm.goTo(VenueStep.CAPACITY_PRICE)
+            vm.goTo(VenueStep.PRICE)
             vm.next()
             vm.saveAsDraft()
             assertEquals(1, repository.createCalls)
@@ -104,8 +131,7 @@ class VenueWizardViewModelTest {
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
-            vm.next()
+            vm.walkTo(VenueStep.REVIEW)
             vm.publish()
             assertEquals(VenueWizardOutcome.PUBLISHED, vm.state.value.outcome)
             assertEquals(1, repository.publishCalls)
@@ -118,8 +144,7 @@ class VenueWizardViewModelTest {
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
-            vm.next()
+            vm.walkTo(VenueStep.REVIEW)
             repository.publishFailure = AppResult.Failure(AppError.Network)
             vm.publish()
             val failed = vm.state.value
@@ -138,10 +163,10 @@ class VenueWizardViewModelTest {
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
+            vm.walkTo(VenueStep.PRICE)
             repository.createFailure = AppResult.Failure(AppError.Timeout)
             vm.next()
-            assertEquals(VenueStep.CAPACITY_PRICE, vm.state.value.step)
+            assertEquals(VenueStep.PRICE, vm.state.value.step)
             assertEquals(WizardError.NETWORK, vm.state.value.error)
             assertNull(vm.state.value.venueId)
             repository.createFailure = null
@@ -150,25 +175,24 @@ class VenueWizardViewModelTest {
         }
 
     @Test
-    fun serverValidationReturnsToTheFieldStep() =
+    fun serverValidationReturnsToTheFieldScreen() =
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
-            vm.next()
+            vm.walkTo(VenueStep.REVIEW)
             repository.updateFailure = AppResult.Failure(AppError.Validation(mapOf("zone" to listOf("x"))))
             vm.saveAsDraft()
-            assertEquals(VenueStep.DETAILS, vm.state.value.step)
+            assertEquals(VenueStep.ADDRESS, vm.state.value.step)
             assertEquals(FieldProblem.INVALID, vm.state.value.fieldErrors[VenueField.ZONE])
         }
 
     @Test
-    fun reviewWithBrokenDataJumpsToTheFirstBrokenStep() {
+    fun reviewWithBrokenDataJumpsToTheFirstBrokenScreen() {
         val vm = viewModel()
         vm.fill(complete.copy(capacity = "0"))
         vm.goTo(VenueStep.REVIEW)
         vm.publish()
-        assertEquals(VenueStep.CAPACITY_PRICE, vm.state.value.step)
+        assertEquals(VenueStep.BASICS, vm.state.value.step)
         assertEquals(0, repository.createCalls)
     }
 
@@ -177,7 +201,7 @@ class VenueWizardViewModelTest {
         runTest {
             val vm = viewModel()
             vm.fill()
-            vm.next()
+            vm.walkTo(VenueStep.PRICE)
             repository.createFailure = AppResult.Failure(AppError.Forbidden)
             vm.next()
             assertEquals(WizardError.FORBIDDEN, vm.state.value.error)
@@ -192,7 +216,7 @@ class VenueWizardViewModelTest {
             session.establish(sampleAuthSession())
             val vm = viewModel()
             vm.fill()
-            vm.next()
+            vm.walkTo(VenueStep.PRICE)
             repository.createFailure = AppResult.Failure(AppError.Unauthorized)
             vm.next()
             assertNull(session.state.value.session)
@@ -200,23 +224,13 @@ class VenueWizardViewModelTest {
         }
 
     @Test
-    fun resumingADraftPatchesWithoutServicesUntilTheyChange() =
-        runTest {
-            val existing = OwnerVenue("v9", sampleVenueDraft().copy(services = emptyList()), VenueStatus.DRAFT)
-            repository.venues += existing
-            val vm = viewModel()
-            vm.start("edit-v9", existing)
-            assertEquals("v9", vm.state.value.venueId)
-            assertEquals("Juriquilla", vm.state.value.form.zone)
-            vm.next()
-            vm.next()
-            assertEquals(false, repository.lastIncludeServices)
-            vm.goTo(VenueStep.CAPACITY_PRICE)
-            vm.update { it.copy(services = "Meseros") }
-            vm.next()
-            assertEquals(true, repository.lastIncludeServices)
-            assertEquals(0, repository.createCalls)
-        }
+    fun backGoesToThePreviousScreen() {
+        val vm = viewModel()
+        vm.fill()
+        vm.walkTo(VenueStep.ADDRESS)
+        vm.back()
+        assertEquals(VenueStep.LOCATION, vm.state.value.step)
+    }
 
     @Test
     fun stateSurvivesRecreationAndStartIsIgnoredForTheSameKey() {
@@ -226,7 +240,8 @@ class VenueWizardViewModelTest {
         val restored = viewModel(SavedStateHandle(mapOf("venue_wizard" to saved.get<String>("venue_wizard"))))
         restored.start("new", null)
         assertEquals("Guardado", restored.state.value.form.name)
-        assertEquals(VenueStep.CAPACITY_PRICE, restored.state.value.step)
+        assertEquals(VenueStep.LOCATION, restored.state.value.step)
+        assertEquals(GeoPoint(20.70, -100.45), restored.state.value.form.point)
         restored.start("other", null)
         assertEquals("", restored.state.value.form.name)
     }
