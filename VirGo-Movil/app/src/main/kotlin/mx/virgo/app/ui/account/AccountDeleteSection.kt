@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import mx.virgo.app.R
+import mx.virgo.app.session.SessionRole
 
 /** `021` RF-01 y RF-06: acción destructiva separada de «Cerrar sesión» y su error. */
 @Composable
@@ -63,7 +64,7 @@ internal fun DeleteAccountSection(
         }
     }
     if (state.confirmingDelete) {
-        DeleteAccountDialog(deleting = state.deleting, actions = actions)
+        DeleteAccountDialog(deleting = state.deleting, body = deleteBody(state.role), actions = actions)
     }
 }
 
@@ -71,6 +72,7 @@ internal fun DeleteAccountSection(
 @Composable
 private fun DeleteAccountDialog(
     deleting: Boolean,
+    body: Int,
     actions: DeleteAccountActions,
 ) {
     val cancelFocus = remember { FocusRequester() }
@@ -80,7 +82,7 @@ private fun DeleteAccountDialog(
         title = { Text(stringResource(R.string.account_delete_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.account_delete_body))
+                Text(stringResource(body))
                 if (deleting) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -109,3 +111,11 @@ private fun DeleteAccountDialog(
     )
     LaunchedEffect(Unit) { runCatching { cancelFocus.requestFocus() } }
 }
+
+/** `053` RF-14: el dueño pierde sus salones y el proveedor su perfil; el cliente conserva el texto de `021`. */
+private fun deleteBody(role: SessionRole?): Int =
+    when (role) {
+        SessionRole.OWNER -> R.string.account_delete_body_owner
+        SessionRole.PROVIDER -> R.string.account_delete_body_provider
+        SessionRole.CLIENT, null -> R.string.account_delete_body
+    }

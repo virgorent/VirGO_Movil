@@ -3,7 +3,9 @@
 package mx.virgo.app.workspace
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventAvailable
@@ -97,6 +99,7 @@ fun RoleWorkspace(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BetaWorkspace(
     role: DemoRole,
@@ -128,13 +131,16 @@ private fun BetaWorkspace(
             }
         },
         bottomBar = {
-            DemoBottomNavigation(
-                role,
-                route,
-                navigate,
-                onIndex = null,
-                systemInsets = false,
-            )
+            // `053` RF-02: con el teclado abierto las pestañas se ocultan para dejar espacio al campo.
+            if (!WindowInsets.isImeVisible) {
+                DemoBottomNavigation(
+                    role,
+                    route,
+                    navigate,
+                    onIndex = null,
+                    systemInsets = false,
+                )
+            }
         },
     ) { padding ->
         Surface(

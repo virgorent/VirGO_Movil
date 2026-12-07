@@ -14,4 +14,6 @@ data class OwnerCalendarActions(
     val onConfirmBlock: () -> Unit = {},
     val onUnblock: () -> Unit = {},
     val onVenues: () -> Unit = {},
+    val onAskBookingChange: (BookingChange?) -> Unit = {},
+    val onApplyBookingChange: () -> Unit = {},
 )

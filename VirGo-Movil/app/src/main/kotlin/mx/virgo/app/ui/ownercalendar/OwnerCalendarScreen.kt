@@ -75,6 +75,8 @@ fun OwnerCalendar(
                 onConfirmBlock = viewModel::confirmBlock,
                 onUnblock = viewModel::unblock,
                 onVenues = onVenues,
+                onAskBookingChange = viewModel::askBookingChange,
+                onApplyBookingChange = viewModel::applyBookingChange,
             ),
             today = viewModel.today(),
         )

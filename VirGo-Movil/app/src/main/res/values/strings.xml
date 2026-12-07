@@ -167,7 +167,7 @@
     <string name="explore_order_cd">Ordenar por</string>
     <string name="explore_empty">Ningún salón cumple con todos tus filtros. Límpialos para ver más opciones.</string>
     <string name="explore_filters_title">Filtros</string>
-    <string name="explore_filters_zone">Zona o nombre del salón</string>
+    <string name="explore_filters_zone">Zona de Querétaro o nombre del salón</string>
     <string name="explore_filters_guests">Invitados</string>
     <string name="explore_filters_budget">Presupuesto</string>
     <string name="explore_filters_date">Fecha disponible</string>

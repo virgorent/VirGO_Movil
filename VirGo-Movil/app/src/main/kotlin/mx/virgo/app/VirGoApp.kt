@@ -8,10 +8,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -46,6 +49,7 @@ import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionViewModel
 import mx.virgo.core.designsystem.components.LocalVirGoTopBar
 import mx.virgo.core.designsystem.components.VirGoTopBarState
+import mx.virgo.core.designsystem.components.clearFocusOnTap
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.designsystem.theme.pageBackground
 
@@ -90,7 +94,7 @@ fun VirGoApp() {
                         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
                     ),
             ) { innerPadding ->
-                Column(Modifier.fillMaxSize().padding(innerPadding)) {
+                Column(Modifier.keyboardAware(innerPadding)) {
                     StatusStrip(topBar)
                     if (sessionState.loading) {
                         SessionLoading(Modifier.fillMaxSize())
@@ -108,6 +112,18 @@ fun VirGoApp() {
         }
     }
 }
+
+/**
+ * `053` RF-01 y RF-04: el contenido se encoge sobre el teclado (menos la barra de navegación, ya aplicada),
+ * así el campo enfocado sube solo; las pantallas que ya usan `imePadding` no lo duplican. Tocar fuera
+ * de un campo cierra el teclado.
+ */
+private fun Modifier.keyboardAware(padding: PaddingValues): Modifier =
+    fillMaxSize()
+        .padding(padding)
+        .consumeWindowInsets(padding)
+        .imePadding()
+        .clearFocusOnTap()
 
 @Composable
 private fun SessionLoading(modifier: Modifier = Modifier) {

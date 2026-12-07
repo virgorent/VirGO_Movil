@@ -11,6 +11,12 @@ data class CreateBookingRequestDto(
     val quoteId: String? = null,
 )
 
+/** `053` RF-07: `confirmed` o `cancelled`. */
+@Serializable
+data class UpdateBookingStatusRequestDto(
+    val status: String,
+)
+
 @Serializable
 data class BookingsResponseDto(
     val data: List<BookingDto> = emptyList(),

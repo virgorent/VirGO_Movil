@@ -20,6 +20,10 @@ class FakeBookingsRepository : BookingsRepository {
     var folioFailure: AppResult.Failure? = null
     val folioQueries = mutableListOf<String>()
 
+    /** `null` aplica el cambio; un `Failure` lo simula (p. ej. `NotFound` = endpoint inexistente). */
+    var statusFailure: AppResult.Failure? = null
+    val statusChanges = mutableListOf<Pair<String, BookingStatus>>()
+
     override suspend fun create(
         request: BookingRequest,
         idempotencyKey: String,
@@ -45,6 +49,21 @@ class FakeBookingsRepository : BookingsRepository {
 
     override suspend fun get(id: String): AppResult<Booking> =
         bookings.firstOrNull { it.id == id }?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotFound)
+
+    override suspend fun updateStatus(
+        id: String,
+        status: BookingStatus,
+    ): AppResult<Booking> {
+        statusChanges += id to status
+        val index = bookings.indexOfFirst { it.id == id }
+        return statusFailure
+            ?: if (index < 0) {
+                AppResult.Failure(AppError.NotFound)
+            } else {
+                bookings[index] = bookings[index].copy(status = status)
+                AppResult.Success(bookings[index])
+            }
+    }
 
     override suspend fun byFolio(folio: String): AppResult<Booking> {
         folioQueries += folio

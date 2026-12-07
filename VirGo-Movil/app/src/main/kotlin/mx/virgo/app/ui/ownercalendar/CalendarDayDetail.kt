@@ -9,9 +9,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
 import mx.virgo.app.ui.bookings.BookingStatusBadge
+import mx.virgo.app.ui.venuedetail.formatMxn
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
@@ -31,6 +34,8 @@ import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.designsystem.theme.VirGoTone
 import mx.virgo.core.domain.BlockReason
+import mx.virgo.core.domain.Booking
+import mx.virgo.core.domain.BookingStatus
 import mx.virgo.core.domain.CalendarDay
 import mx.virgo.core.domain.OwnerCalendar
 import java.time.LocalDate
@@ -60,7 +65,8 @@ internal fun DayDetail(
             )
         }
     }
-    if (day.booked) DayBookings(day)
+    if (day.booked) DayBookings(state, day, actions, today)
+    state.bookingChange?.let { BookingChangeDialog(it, state.saving, actions) }
     BlockSection(state, day, actions, today)
 }
 
@@ -119,7 +125,12 @@ private fun BlockSection(
 }
 
 @Composable
-private fun DayBookings(day: CalendarDay) {
+private fun DayBookings(
+    state: OwnerCalendarUiState,
+    day: CalendarDay,
+    actions: OwnerCalendarActions,
+    today: LocalDate,
+) {
     VirGoCard {
         Column(Modifier.padding(horizontal = 16.dp)) {
             day.bookings.forEachIndexed { index, booking ->
@@ -132,10 +143,100 @@ private fun DayBookings(day: CalendarDay) {
                     trailing = { BookingStatusBadge(booking.status) },
                     subtitleMaxLines = Int.MAX_VALUE,
                 )
+                BookingChangeButtons(booking, state.saving, day.date.isBefore(today), actions)
             }
         }
     }
+    state.bookingError?.let { error ->
+        Text(
+            stringResource(error.text()),
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
 }
+
+/** `053` RF-07 y RF-08: confirmar el anticipo de una reservación pendiente o cancelarla. */
+@Composable
+private fun BookingChangeButtons(
+    booking: Booking,
+    saving: Boolean,
+    past: Boolean,
+    actions: OwnerCalendarActions,
+) {
+    val pending = booking.status == BookingStatus.PENDING_PAYMENT
+    val cancellable = pending || booking.status == BookingStatus.CONFIRMED && !past
+    if (!pending && !cancellable) return
+    Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (pending) {
+            VirGoButton(
+                onClick = { actions.onAskBookingChange(BookingChange(booking, BookingStatus.CONFIRMED)) },
+                enabled = !saving,
+                text = stringResource(R.string.booking_change_confirm),
+            )
+        }
+        VirGoOutlinedButton(
+            onClick = { actions.onAskBookingChange(BookingChange(booking, BookingStatus.CANCELLED)) },
+            enabled = !saving,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.booking_change_cancel))
+        }
+    }
+}
+
+@Composable
+private fun BookingChangeDialog(
+    change: BookingChange,
+    saving: Boolean,
+    actions: OwnerCalendarActions,
+) {
+    val booking = change.booking
+    val client = booking.clientName.ifBlank { booking.folio }
+    val confirming = change.status == BookingStatus.CONFIRMED
+    val deposit =
+        booking.deposit?.let { formatMxn(it.toDouble()) } ?: stringResource(R.string.booking_change_deposit_unknown)
+    AlertDialog(
+        onDismissRequest = { if (!saving) actions.onAskBookingChange(null) },
+        title = {
+            Text(
+                stringResource(
+                    if (confirming) R.string.booking_change_confirm_title else R.string.booking_change_cancel_title,
+                ),
+            )
+        },
+        text = {
+            Text(
+                if (confirming) {
+                    stringResource(R.string.booking_change_confirm_body, client, deposit)
+                } else {
+                    stringResource(R.string.booking_change_cancel_body, booking.folio, client)
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = actions.onApplyBookingChange, enabled = !saving) {
+                Text(
+                    stringResource(
+                        if (confirming) R.string.booking_change_yes_confirm else R.string.booking_change_yes_cancel,
+                    ),
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { actions.onAskBookingChange(null) }, enabled = !saving) {
+                Text(stringResource(R.string.booking_change_back))
+            }
+        },
+    )
+}
+
+private fun BookingChangeError.text(): Int =
+    when (this) {
+        BookingChangeError.UNAVAILABLE -> R.string.booking_change_unavailable
+        BookingChangeError.INVALID -> R.string.booking_change_invalid
+        BookingChangeError.FAILED -> R.string.booking_change_failed
+    }
 
 @Composable
 private fun BlockFormCard(

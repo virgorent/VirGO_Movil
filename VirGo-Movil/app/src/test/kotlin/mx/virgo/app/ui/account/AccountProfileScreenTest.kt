@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import mx.virgo.app.R
+import mx.virgo.app.session.SessionRole
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.testing.sampleUserProfile
 import org.junit.Assert.assertFalse
@@ -104,7 +105,7 @@ class AccountProfileScreenTest {
     }
 
     @Test
-    fun ownerDoesNotSeeDeleteAction() {
+    fun deleteActionIsHiddenWithoutPermission() {
         show(AccountProfileUiState(loading = false, profile = sampleUserProfile(role = "owner")))
         compose.onNodeWithText("Borrar mi cuenta").assertDoesNotExist()
     }
@@ -124,6 +125,20 @@ class AccountProfileScreenTest {
             assertTrue(cancelled)
             assertFalse(confirmed)
         }
+    }
+
+    @Test
+    fun ownerConfirmationWarnsThatVenuesAreDeleted() {
+        show(
+            AccountProfileUiState(
+                loading = false,
+                canDeleteAccount = true,
+                confirmingDelete = true,
+                role = SessionRole.OWNER,
+            ),
+        )
+        // `053` RF-14: al dueño se le dice que se borran sus salones.
+        compose.onNodeWithText("Se borrarán tus salones", substring = true).assertIsDisplayed()
     }
 
     @Test

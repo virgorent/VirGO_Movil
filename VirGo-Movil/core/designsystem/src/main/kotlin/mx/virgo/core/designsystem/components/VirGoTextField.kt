@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,13 @@ fun VirGoTextField(
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
+        // `053` RF-03: en campos de una línea la tecla del teclado pasa al siguiente campo.
+        keyboardOptions =
+            if (singleLine && keyboardOptions.imeAction in DEFAULT_ACTIONS) {
+                keyboardOptions.copy(imeAction = ImeAction.Next)
+            } else {
+                keyboardOptions
+            },
         keyboardActions = keyboardActions,
         singleLine = singleLine,
         isError = isError,
@@ -107,3 +114,5 @@ internal fun VirGoTextFieldPreview() {
 
 /** 042 RF-21: campos blancos con esquinas de 14 dp y borde lila suave. */
 private val FieldShape = RoundedCornerShape(14.dp)
+
+private val DEFAULT_ACTIONS = setOf(ImeAction.Unspecified, ImeAction.Default)

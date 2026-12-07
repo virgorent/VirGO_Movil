@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 053 · Confirmación de pago (dueño) -->
+    <string name="booking_change_confirm">Ya recibí el anticipo</string>
+    <string name="booking_change_cancel">Cancelar reservación</string>
+    <string name="booking_change_confirm_title">¿Recibiste el anticipo?</string>
+    <string name="booking_change_confirm_body">Confirmas que %1$s te pagó el anticipo de %2$s. La fecha quedará apartada y el cliente verá su reservación como confirmada.</string>
+    <string name="booking_change_cancel_title">¿Cancelar esta reservación?</string>
+    <string name="booking_change_cancel_body">La reservación %1$s de %2$s quedará cancelada y la fecha se liberará. No se puede deshacer.</string>
+    <string name="booking_change_yes_confirm">Sí, lo recibí</string>
+    <string name="booking_change_yes_cancel">Sí, cancelar</string>
+    <string name="booking_change_back">Volver</string>
+    <string name="booking_change_deposit_unknown">el monto acordado</string>
+    <string name="booking_change_unavailable">Esta función llega pronto.</string>
+    <string name="booking_change_invalid">Esta reservación ya cambió de estado. Actualiza el calendario.</string>
+    <string name="booking_change_failed">No pudimos guardar el cambio. Inténtalo de nuevo.</string>
+
+    <!-- 053 · Pasos del pago (cliente) -->
+    <string name="booking_steps_title">¿Cómo va tu reservación?</string>
+    <string name="booking_step_sent">Solicitud enviada</string>
+    <string name="booking_step_pay">Paga el anticipo al salón</string>
+    <string name="booking_step_pay_detail">El salón te dirá cómo pagar %1$s.</string>
+    <string name="booking_step_owner">El salón confirma tu pago</string>
+    <string name="booking_step_owner_detail">Cuando lo confirme, aquí verás tu reservación como confirmada. Desliza hacia abajo para actualizar.</string>
+    <string name="booking_step_done">Fecha apartada</string>
+    <string name="booking_step_state_done">Listo</string>
+    <string name="booking_step_state_current">Paso actual</string>
+    <string name="booking_step_state_pending">Pendiente</string>
+    <string name="booking_cancelled_notice">Esta reservación se canceló. La fecha ya no está apartada.</string>
+    <string name="booking_confirmed_notice">El salón confirmó tu anticipo. Tu fecha está apartada.</string>
+</resources>

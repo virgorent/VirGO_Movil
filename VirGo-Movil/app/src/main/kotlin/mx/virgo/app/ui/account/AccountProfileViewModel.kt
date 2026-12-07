@@ -22,7 +22,7 @@ import javax.inject.Inject
 /**
  * `profile` solo existe tras validar con el servidor; mientras tanto la pantalla usa la
  * identidad de la sesión. `phone` e `isVerified` nunca se inventan ni se persisten.
- * El borrado de cuenta (`021`) solo se ofrece a clientes (P-01).
+ * El borrado de cuenta (`021`) se ofrece a todos los roles con sesión (`053` RF-15, requisito de Google Play).
  */
 data class AccountProfileUiState(
     val loading: Boolean = true,
@@ -34,6 +34,8 @@ data class AccountProfileUiState(
     val deleteFailed: Boolean = false,
     /** Motivo del servidor cuando no se puede borrar (`409`, p. ej. reservas activas). */
     val deleteRefusal: String? = null,
+    /** `053` RF-14: el aviso de borrado dice qué se pierde según el rol. */
+    val role: SessionRole? = null,
 )
 
 @HiltViewModel
@@ -48,9 +50,11 @@ class AccountProfileViewModel
         private val mutableState =
             MutableStateFlow(
                 AccountProfileUiState(
-                    canDeleteAccount =
+                    role =
                         session.state.value.session
-                            ?.role == SessionRole.CLIENT,
+                            ?.role,
+                    // `053` RF-15: cualquier cuenta creada en la app se puede borrar desde ella.
+                    canDeleteAccount = session.state.value.session != null,
                 ),
             )
         val state: StateFlow<AccountProfileUiState> = mutableState.asStateFlow()
