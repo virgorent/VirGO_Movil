@@ -1265,3 +1265,11 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Evidencia:** cuatro gates verdes tras la revisión (`BUILD SUCCESSFUL`, 2m1s): 97 suites, 649 pruebas descubiertas, 648 ejecutadas, 0 fallos/errores, 1 omitida preexistente. Pruebas nuevas: lectura periódica y retorno suspendidos no emiten `isRefreshing=true`; `manualRefresh` reutiliza la lectura y restaura el flag incluso si el callback lanza. Informe `docs/evidencia/044-tiempo-real.md` E-05.
 - **Alcance:** sin cambios en catálogo/búsqueda, IA, `build.gradle.kts`, endpoints, workflows, ruleset ni secretos; sin backend, emulador, humo, release ni fusión.
 - **Aprendizaje:** un único indicador no puede representar a la vez «petición en curso» y «la persona pidió actualizar»; separar ambas señales evita que el sondeo parezca una acción manual.
+
+### 2026-12-03 · Versión 0.3.0 (3) preparada
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («dale we») para subir la versión y escribir las notas.
+- **Qué cambió:** `versionCode` 3 y `versionName` `0.3.0`; notas para Play en `docs/play/notas-0.3.0.md`; `PUBLICAR-PLAY.md` declara ubicación aproximada en *Seguridad de los datos*.
+- **Bloqueo:** el aviso de privacidad (`docs/legal/privacidad/`) dice que la app no pide ubicación y no cubre fotos, mensajes ni proveedores. Debe actualizarlo Karasu antes de subir.
+- **Pendiente:** cadena fusionada en `develop` (#54, #62, #61, #63, #64 y #68, que reabre #65); esta rama ya está rebasada sobre `develop`. Falta la prueba real de subida de fotos y el aviso de privacidad (#67). La firma y la subida a Play las hace quien custodia la llave; los agentes no publican.
