@@ -11,5 +11,6 @@ class GetVenuesUseCase
         suspend operator fun invoke(
             zone: String? = null,
             category: String? = null,
-        ): AppResult<List<Venue>> = repository.getVenues(zone, category)
+            nearby: NearbyQuery? = null,
+        ): AppResult<List<Venue>> = repository.getVenues(zone, category, nearby)
     }

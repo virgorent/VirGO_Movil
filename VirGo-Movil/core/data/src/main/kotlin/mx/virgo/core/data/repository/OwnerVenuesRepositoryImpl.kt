@@ -3,6 +3,7 @@ package mx.virgo.core.data.repository
 import kotlinx.coroutines.CancellationException
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.OwnerVenuesRepository
 import mx.virgo.core.domain.PriceUnit
@@ -89,6 +90,10 @@ internal fun OwnerVenueDto.toOwnerVenue(): OwnerVenue =
             ),
         status = VenueStatus.fromWire(status),
         photos = photos,
+        location =
+            location?.coordinates?.takeIf { it.size == 2 }?.let { (lng, lat) ->
+                GeoPoint(latitude = lat, longitude = lng)
+            },
     )
 
 private fun VenueDraft.priceRequest(): VenuePriceRequestDto =

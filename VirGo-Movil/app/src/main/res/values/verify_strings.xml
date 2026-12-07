@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 045 Verificar correo -->
+    <string name="verify_title">Verifica tu correo</string>
+    <string name="verify_lead">Te mandamos un código de 6 dígitos a %1$s. Revisa también spam.</string>
+    <string name="verify_action">Verificar</string>
+    <string name="verify_checking">Verificando…</string>
+    <string name="verify_later">Hacerlo después</string>
+    <string name="verify_resent">Te mandamos un código nuevo a %1$s.</string>
+    <string name="verify_resend_unavailable">Por ahora no podemos mandarte un código nuevo. Solicítalo más tarde.</string>
+    <string name="verify_lead_unsent">Para verificar %1$s necesitas un código de 6 dígitos que te mandamos por correo.</string>
+    <string name="verify_ask_title">¿Verificas tu correo ahora?</string>
+    <string name="verify_ask_body">Te mandamos un código de 6 dígitos a %1$s. Puedes escribirlo ahora o después desde Perfil.</string>
+    <string name="verify_ask_now">Verificar ahora</string>
+    <string name="verify_done">Correo verificado</string>
+    <string name="verify_profile_row">Sin verificar · toca para verificar</string>
+    <string name="verify_sending">Enviando…</string>
+    <string name="verify_error_network">Sin conexión. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="verify_error_server">No pudimos verificar ahora. Inténtalo más tarde.</string>
+    <string name="verify_back">Volver</string>
+</resources>

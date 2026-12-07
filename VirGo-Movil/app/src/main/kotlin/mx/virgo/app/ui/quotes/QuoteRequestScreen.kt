@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshLifecycleEffect
 import mx.virgo.app.ui.bookings.EventDateField
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -53,6 +54,7 @@ fun QuoteRequestScreen(
 ) {
     LaunchedEffect(target) { viewModel.start(target) }
     val state by viewModel.state.collectAsState()
+    RefreshLifecycleEffect(viewModel.refreshController, onRefresh = viewModel::loadVenue)
     QuoteRequestContent(
         state,
         actions.copy(
@@ -61,7 +63,7 @@ fun QuoteRequestScreen(
             onGuests = viewModel::setGuests,
             onMessage = viewModel::setMessage,
             onSend = viewModel::send,
-            onRetryVenue = viewModel::loadVenue,
+            onRetryVenue = { viewModel.refreshController.manualRefresh { viewModel.loadVenue() } },
         ),
     )
 }

@@ -6,5 +6,6 @@ interface VenueRepository {
     suspend fun getVenues(
         zone: String? = null,
         category: String? = null,
+        nearby: NearbyQuery? = null,
     ): AppResult<List<Venue>>
 }

@@ -19,8 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshLifecycleEffect
 import mx.virgo.core.common.AppError
 import mx.virgo.core.designsystem.components.EmptyState
+import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -37,7 +39,11 @@ fun VenueDetailScreen(
 ) {
     LaunchedEffect(venueId) { viewModel.load(venueId) }
     val state by viewModel.state.collectAsState()
-    VenueDetailContent(state, actions.copy(onRetry = viewModel::retry))
+    RefreshLifecycleEffect(viewModel.refreshController, onRefresh = viewModel::retry)
+    VenueDetailContent(
+        state,
+        actions.copy(onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } }),
+    )
 }
 
 @Composable
@@ -55,7 +61,17 @@ internal fun VenueDetailContent(
         )
         val venue = state.venue
         when {
-            venue != null -> VirGoPageBody { VenueDetailBody(venue, state.viewer, actions) }
+            venue != null ->
+                VirGoPageBody {
+                    if (state.error != null) {
+                        ErrorBanner(
+                            message = stringResource(R.string.venue_detail_error),
+                            actionLabel = stringResource(R.string.venue_detail_retry),
+                            onAction = actions.onRetry,
+                        )
+                    }
+                    VenueDetailBody(venue, state.viewer, actions)
+                }
             state.loading -> LoadingState(message = stringResource(R.string.venue_detail_loading))
             else -> DetailProblem(state.error, actions)
         }

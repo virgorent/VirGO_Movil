@@ -54,6 +54,11 @@ class QuotesRepositoryImpl
                 AppResult.Success(api.respond(id, body).toQuote())
             }
 
+        override suspend fun decide(
+            id: String,
+            accept: Boolean,
+        ): AppResult<Quote> = safeCall { AppResult.Success((if (accept) api.accept(id) else api.reject(id)).toQuote()) }
+
         @Suppress("TooGenericExceptionCaught")
         private suspend fun <T> safeCall(block: suspend () -> AppResult<T>): AppResult<T> =
             try {

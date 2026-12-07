@@ -62,7 +62,11 @@ class OwnerCalendarViewModelTest {
             session,
         ).also {
             it.today = { today }
-            it.refresh()
+            // Refresh preserves the selected month; select the fixture's month explicitly.
+            it.changeMonth(
+                java.time.temporal.ChronoUnit.MONTHS
+                    .between(it.state.value.month, YearMonth.from(today)),
+            )
         }
 
     private fun home() =

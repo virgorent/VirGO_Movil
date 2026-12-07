@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -76,6 +76,7 @@ class EventsViewModel
         private val repository: EventsRepository,
         private val session: SessionRepository,
     ) : ViewModel() {
+        val refreshController = RefreshController(viewModelScope, session)
         private val mutableState = MutableStateFlow(EventsUiState())
         val state: StateFlow<EventsUiState> = mutableState.asStateFlow()
 
@@ -84,9 +85,16 @@ class EventsViewModel
         }
 
         fun refresh() {
-            mutableState.value = mutableState.value.copy(loading = true, failed = false)
-            viewModelScope.launch {
-                when (val result = repository.list()) {
+            val eventId = mutableState.value.detail?.eventId
+            if (eventId != null) {
+                refreshDetail(eventId)
+                return
+            }
+            refreshController.launch {
+                mutableState.value = mutableState.value.copy(failed = false)
+                val result = repository.list()
+                refreshController.ensureCurrent()
+                when (result) {
                     is AppResult.Success ->
                         mutableState.value = mutableState.value.copy(loading = false, events = result.value)
                     is AppResult.Failure ->
@@ -98,16 +106,22 @@ class EventsViewModel
         }
 
         fun open(eventId: String) {
-            mutableState.value = mutableState.value.copy(detail = EventDetailState(eventId))
-            viewModelScope.launch {
+            if (mutableState.value.detail?.eventId != eventId) {
+                mutableState.value = mutableState.value.copy(detail = EventDetailState(eventId))
+            }
+            refreshDetail(eventId)
+        }
+
+        private fun refreshDetail(eventId: String) {
+            refreshController.launch(eventId) {
                 val result = repository.get(eventId)
+                refreshController.ensureCurrent()
                 if (result is AppResult.Failure && session.endsOn(result.error)) return@launch
                 val detail =
                     when (result) {
                         is AppResult.Success -> EventDetailState(eventId, loading = false, event = result.value)
                         is AppResult.Failure ->
-                            EventDetailState(
-                                eventId,
+                            (mutableState.value.detail ?: EventDetailState(eventId)).copy(
                                 loading = false,
                                 error = result.error.toEventError(),
                             )
@@ -120,5 +134,6 @@ class EventsViewModel
 
         fun closeDetail() {
             mutableState.value = mutableState.value.copy(detail = null)
+            refresh()
         }
     }

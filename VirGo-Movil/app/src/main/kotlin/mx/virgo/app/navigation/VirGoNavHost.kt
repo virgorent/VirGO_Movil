@@ -1,6 +1,10 @@
+// Un destino por pantalla de la gráfica de navegación.
+@file:Suppress("TooManyFunctions")
+
 package mx.virgo.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
@@ -11,15 +15,20 @@ import androidx.navigation.toRoute
 import mx.virgo.app.R
 import mx.virgo.app.session.ActiveSession
 import mx.virgo.app.session.SessionRole
+import mx.virgo.app.ui.account.LocalVerifyEmail
 import mx.virgo.app.ui.beta.BetaCatalogScreen
 import mx.virgo.app.ui.beta.BetaUnavailableScreen
 import mx.virgo.app.ui.login.LoginScreen
 import mx.virgo.app.ui.register.RegisterScreen
 import mx.virgo.app.ui.venuedetail.VenueDetailActions
 import mx.virgo.app.ui.venuedetail.VenueDetailScreen
+import mx.virgo.app.ui.verify.VerifyEmailActions
+import mx.virgo.app.ui.verify.VerifyEmailScreen
+import mx.virgo.app.ui.verify.VerifyEntry
 import mx.virgo.app.workspace.DemoRole
 import mx.virgo.app.workspace.RoleWorkspace
 
+@Suppress("LongMethod")
 @Composable
 fun VirGoNavHost(
     navController: NavHostController,
@@ -43,6 +52,10 @@ fun VirGoNavHost(
         navController = navController,
         startDestination = if (session != null) HomeRoute else GuestHomeRoute,
         modifier = modifier,
+        enterTransition = { NavMotion.enter },
+        exitTransition = { NavMotion.exit },
+        popEnterTransition = { NavMotion.popEnter },
+        popExitTransition = { NavMotion.popExit },
     ) {
         guestHomeDestination(
             onLoginClick = { navController.navigate(LoginRoute) },
@@ -61,8 +74,8 @@ fun VirGoNavHost(
             onBackClick = { navController.popBackStack() },
         )
         registerDestination(
-            onRegisterSuccess = {
-                navController.navigate(LoginRoute) {
+            onRegisterSuccess = { email ->
+                navController.navigate(VerifyEmailRoute(email)) {
                     popUpTo<RegisterRoute> { inclusive = true }
                     launchSingleTop = true
                 }
@@ -78,7 +91,19 @@ fun VirGoNavHost(
         recoverDestination(
             onBackClick = { navController.popBackStack() },
         )
-        homeDestination(session, onLogout)
+        verifyEmailDestination(
+            toLogin = {
+                navController.navigate(LoginRoute) {
+                    popUpTo<VerifyEmailRoute> { inclusive = true }
+                    launchSingleTop = true
+                }
+            },
+            back = { navController.popBackStack() },
+        )
+        homeDestination(
+            session,
+            onLogout,
+        ) { email -> navController.navigate(VerifyEmailRoute(email, fromProfile = true)) }
         developmentDestinations(navController)
     }
 }
@@ -131,8 +156,24 @@ private fun NavGraphBuilder.loginDestination(
     }
 }
 
+/** 045: después del registro lleva al login; desde el perfil regresa al perfil. */
+private fun NavGraphBuilder.verifyEmailDestination(
+    toLogin: () -> Unit,
+    back: () -> Unit,
+) {
+    composable<VerifyEmailRoute> { entry ->
+        val route = entry.toRoute<VerifyEmailRoute>()
+        val exit = if (route.fromProfile) back else toLogin
+        VerifyEmailScreen(
+            email = route.email,
+            entry = if (route.fromProfile) VerifyEntry.FROM_PROFILE else VerifyEntry.AFTER_REGISTER,
+            actions = VerifyEmailActions(onBack = exit, onDone = exit, onLater = exit.takeUnless { route.fromProfile }),
+        )
+    }
+}
+
 private fun NavGraphBuilder.registerDestination(
-    onRegisterSuccess: () -> Unit,
+    onRegisterSuccess: (String) -> Unit,
     onLoginClick: () -> Unit,
     onBackClick: () -> Unit,
 ) {
@@ -155,16 +196,19 @@ private fun NavGraphBuilder.recoverDestination(onBackClick: () -> Unit) {
 private fun NavGraphBuilder.homeDestination(
     session: ActiveSession?,
     onLogout: () -> Unit,
+    onVerifyEmail: (String) -> Unit,
 ) {
     composable<HomeRoute> {
         if (session != null) {
-            RoleWorkspace(
-                role = session.role.toWorkspaceRole(),
-                accountKey = session.accountId,
-                onLogout = onLogout,
-                accountName = session.name,
-                accountEmail = session.email,
-            )
+            CompositionLocalProvider(LocalVerifyEmail provides onVerifyEmail) {
+                RoleWorkspace(
+                    role = session.role.toWorkspaceRole(),
+                    accountKey = session.accountId,
+                    onLogout = onLogout,
+                    accountName = session.name,
+                    accountEmail = session.email,
+                )
+            }
         }
     }
 }

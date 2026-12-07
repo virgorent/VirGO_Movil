@@ -1,5 +1,10 @@
 package mx.virgo.app.ui.venuedetail
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionRepository
@@ -20,6 +25,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class VenueDetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -29,6 +35,41 @@ class VenueDetailViewModelTest {
         SessionRepository(FakeSessionTokenStore(), Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC))
 
     private fun viewModel() = VenueDetailViewModel(GetVenueDetailUseCase(repository), session)
+
+    @Test
+    fun resumeRefreshesWithoutPollingOrDuplicatingInitialLoad() =
+        runTest {
+            repository.result = AppResult.Success(sampleVenueDetail())
+            val vm = viewModel()
+            vm.load("v1")
+            val first =
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                    vm.refreshController.observe(periodic = false, onRefresh = vm::retry)
+                }
+            assertEquals(1, repository.requested.size)
+            advanceTimeBy(30_000)
+            runCurrent()
+            assertEquals(1, repository.requested.size)
+            first.cancel()
+            vm.refreshController.stop()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.refreshController.observe(periodic = false, onRefresh = vm::retry)
+            }
+            assertEquals(2, repository.requested.size)
+        }
+
+    @Test
+    fun refreshKeepsTheVenueWhenTheNetworkFails() {
+        repository.result = AppResult.Success(sampleVenueDetail())
+        val vm = viewModel()
+        vm.load("v1")
+        val original = vm.state.value.venue
+        repository.result = AppResult.Failure(AppError.Network)
+        vm.retry()
+        assertEquals(original, vm.state.value.venue)
+        assertEquals(AppError.Network, vm.state.value.error)
+        assertFalse(vm.refreshController.isRefreshing.value)
+    }
 
     @Test
     fun loadsTheVenueForAGuest() {

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
+import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
@@ -41,7 +42,9 @@ import mx.virgo.core.domain.ReviewRules
 @Composable
 fun OwnerReviews(viewModel: OwnerReviewsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    OwnerReviewsContent(state, OwnerReviewsActions(viewModel::select, viewModel::editReply, viewModel::sendReply))
+    RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
+        OwnerReviewsContent(state, OwnerReviewsActions(viewModel::select, viewModel::editReply, viewModel::sendReply))
+    }
 }
 
 @Composable
@@ -52,11 +55,14 @@ internal fun OwnerReviewsContent(
     VirGoPageBody {
         VenuePicker(state.venues.map { it.id to it.draft.name }, state.venueId, actions.onVenue)
         val reviews = state.reviews
+        if (state.status in listOf(ReviewsStatus.FAILED, ReviewsStatus.UNAVAILABLE) && reviews != null) {
+            ErrorBanner(stringResource(R.string.tools_error))
+        }
         when {
             state.status == ReviewsStatus.LOADING -> LoadingState()
-            state.status == ReviewsStatus.UNAVAILABLE ->
+            state.status == ReviewsStatus.UNAVAILABLE && reviews == null ->
                 Text(stringResource(R.string.reviews_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            state.status == ReviewsStatus.FAILED -> ErrorBanner(stringResource(R.string.tools_error))
+            state.status == ReviewsStatus.FAILED && reviews == null -> ErrorBanner(stringResource(R.string.tools_error))
             reviews == null || reviews.reviews.isEmpty() ->
                 Text(stringResource(R.string.reviews_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> {

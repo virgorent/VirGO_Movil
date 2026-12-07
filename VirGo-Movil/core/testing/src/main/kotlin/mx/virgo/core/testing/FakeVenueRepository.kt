@@ -2,6 +2,7 @@ package mx.virgo.core.testing
 
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.NearbyQuery
 import mx.virgo.core.domain.Venue
 import mx.virgo.core.domain.VenueDetail
 import mx.virgo.core.domain.VenueDetailRepository
@@ -10,15 +11,22 @@ import mx.virgo.core.domain.VenueRepository
 class FakeVenueRepository : VenueRepository {
     var result: AppResult<List<Venue>> = AppResult.Success(emptyList())
 
+    /** Respuesta para las búsquedas cercanas; `null` usa [result]. */
+    var nearbyResult: AppResult<List<Venue>>? = null
+
     var calls: Int = 0
         private set
+
+    val nearbyRequests = mutableListOf<NearbyQuery?>()
 
     override suspend fun getVenues(
         zone: String?,
         category: String?,
+        nearby: NearbyQuery?,
     ): AppResult<List<Venue>> {
         calls += 1
-        return result
+        nearbyRequests += nearby
+        return if (nearby != null) nearbyResult ?: result else result
     }
 }
 
