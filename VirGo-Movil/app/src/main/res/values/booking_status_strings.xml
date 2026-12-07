@@ -11,8 +11,8 @@
     <string name="booking_change_yes_cancel">Sí, cancelar</string>
     <string name="booking_change_back">Volver</string>
     <string name="booking_change_deposit_unknown">el monto acordado</string>
-    <string name="booking_change_unavailable">Esta función llega pronto.</string>
-    <string name="booking_change_invalid">Esta reservación ya cambió de estado. Actualiza el calendario.</string>
+    <string name="booking_change_unavailable">No encontramos esa reservación. Actualiza el calendario e inténtalo de nuevo.</string>
+    <string name="booking_change_invalid">Esa fecha ya está ocupada o la reservación ya cambió. Actualiza el calendario.</string>
     <string name="booking_change_failed">No pudimos guardar el cambio. Inténtalo de nuevo.</string>
 
     <!-- 053 · Pasos del pago (cliente) -->

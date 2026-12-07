@@ -50,7 +50,7 @@ Objetivo: que escribir y chatear se sienta como en cualquier app (lo escrito sie
 - **RF-08** El dueño también puede **«Cancelar reservación»** desde ese detalle, con confirmación.
 - **RF-09** En el comprobante del cliente, el estado se muestra como pasos: ① Solicitud enviada → ② Paga el anticipo al salón → ③ El salón confirma tu pago → ✓ Fecha apartada. El paso actual se resalta y se explica qué sigue.
 - **RF-10** El cliente puede actualizar el estado deslizando hacia abajo en «Mis reservaciones» y en el comprobante (ya existía, con actualización periódica). Cuando el dueño confirma, ve «Confirmada».
-- **RF-11** Mientras el backend no tenga el endpoint, el botón del dueño responde «Esta función llega pronto» y no truena (regla de contrato de `mensaje-equipo-backend.md`).
+- **RF-11** Mientras el backend no tenga el endpoint, el botón del dueño responde «Esta función llega pronto» y no truena (regla de contrato de `mensaje-equipo-backend.md`). *Ajuste 2026-12-07 (endpoint real en el PR #98 del backend, spec `076`): 404 dice «No encontramos esa reservación…» y 409 «Esa fecha ya está ocupada o la reservación ya cambió…».*
 
 ### Zonas
 
