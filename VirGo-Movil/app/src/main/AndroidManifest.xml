@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- 043: solo ubicación aproximada, pedida al tocar «Cerca de mí». -->
+    <!-- 043/048: solo ubicación aproximada, pedida al tocar «Cerca de mí» o «Usar mi ubicación». -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application

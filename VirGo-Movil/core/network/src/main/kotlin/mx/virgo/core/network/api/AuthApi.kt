@@ -1,5 +1,6 @@
 package mx.virgo.core.network.api
 
+import mx.virgo.core.network.dto.EmailVerifyRequestDto
 import mx.virgo.core.network.dto.ForgotPasswordRequestDto
 import mx.virgo.core.network.dto.LoginRequestDto
 import mx.virgo.core.network.dto.LoginResponseDto
@@ -25,6 +26,18 @@ interface AuthApi {
     suspend fun resetPassword(
         @Body body: ResetPasswordRequestDto,
     )
+
+    /** `045`: confirma el código que el registro mandó al correo; `204` o `400`. */
+    @POST("api/v1/auth/email/verify")
+    suspend fun verifyEmail(
+        @Body body: EmailVerifyRequestDto,
+    ): Response<Unit>
+
+    /** `045`: pide un código nuevo; respuesta neutra `202` (pendiente en el backend). */
+    @POST("api/v1/auth/email/verify/request")
+    suspend fun requestEmailVerification(
+        @Body body: ForgotPasswordRequestDto,
+    ): Response<Unit>
 
     @POST("api/v1/auth/register")
     suspend fun register(

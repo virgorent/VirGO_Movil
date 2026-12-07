@@ -35,7 +35,9 @@ import mx.virgo.app.ui.finance.ClientBudget
 import mx.virgo.app.ui.finance.ClientBudgetSuggestion
 import mx.virgo.app.ui.finance.ClientPayments
 import mx.virgo.app.ui.finance.FinanceLinks
+import mx.virgo.app.ui.help.HelpCenter
 import mx.virgo.app.ui.messages.MessagesInbox
+import mx.virgo.app.ui.notices.NoticesInbox
 import mx.virgo.app.ui.ownercalendar.OwnerCalendar
 import mx.virgo.app.ui.ownerhome.OwnerHome
 import mx.virgo.app.ui.ownerhome.OwnerHomeActions
@@ -49,6 +51,7 @@ import mx.virgo.app.ui.ownertools.VenueTool
 import mx.virgo.app.ui.ownervenues.OwnerVenuesRoute
 import mx.virgo.app.ui.providers.ClientProviders
 import mx.virgo.app.ui.providers.ProviderAgenda
+import mx.virgo.app.ui.providers.ProviderGallery
 import mx.virgo.app.ui.providers.ProviderHome
 import mx.virgo.app.ui.providers.ProviderHomeActions
 import mx.virgo.app.ui.providers.ProviderProfile
@@ -102,7 +105,7 @@ private fun BetaWorkspace(
     val route = history.substringAfterLast("|")
     val navigate: (String) -> Unit = {
         check(DemoDestinations.allows(role, it))
-        history = pushDemoRoute(history, it)
+        history = pushDemoRoute(history, resolveRoute(role, it))
         sections = false
     }
     val back: () -> Unit = {
@@ -197,8 +200,11 @@ private enum class WorkspaceScreen {
     PROVIDER_REVIEWS,
     PROVIDER_STATS,
     PROVIDER_MESSAGES,
+    PROVIDER_GALLERY,
     ACCOUNT,
     SECTION,
+    NOTICES,
+    HELP,
 }
 
 @Composable
@@ -217,6 +223,8 @@ private fun WorkspaceBody(
         WorkspaceScreen.SECTIONS -> BetaSectionsMenu(role, navigate)
         WorkspaceScreen.ACCOUNT -> accountScreen(identity, onLogout)
         WorkspaceScreen.SECTION -> BetaSectionScreen(role, route, identity.name, identity.email)
+        WorkspaceScreen.NOTICES -> NoticesInbox(onOpenLink = { link -> noticeRoute(role, link)?.let(navigate) })
+        WorkspaceScreen.HELP -> HelpCenter(identity.name, identity.email)
         in OWNER_SCREENS -> OwnerScreen(screen, identity.name, navigate, owner)
         in PROVIDER_SCREENS -> ProviderScreen(screen, navigate, owner.providerHome)
         else -> ClientScreen(screen, betaTitle(role, route), route, navigate, back)
@@ -318,6 +326,7 @@ private val PROVIDER_SCREENS =
         WorkspaceScreen.PROVIDER_REVIEWS,
         WorkspaceScreen.PROVIDER_STATS,
         WorkspaceScreen.PROVIDER_MESSAGES,
+        WorkspaceScreen.PROVIDER_GALLERY,
     )
 
 /** Pantallas del proveedor (`026`–`029`). */
@@ -342,6 +351,7 @@ private fun ProviderScreen(
         WorkspaceScreen.PROVIDER_REVIEWS -> ProviderReviews()
         WorkspaceScreen.PROVIDER_STATS -> ProviderStats()
         WorkspaceScreen.PROVIDER_MESSAGES -> MessagesInbox()
+        WorkspaceScreen.PROVIDER_GALLERY -> ProviderGallery(onProfile = { navigate("providerProfile") })
         else -> Unit
     }
 }
@@ -399,6 +409,7 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
             mapOf(
                 "providerHome" to WorkspaceScreen.PROVIDER_HOME,
                 "providerProfile" to WorkspaceScreen.PROVIDER_PROFILE,
+                "providerGallery" to WorkspaceScreen.PROVIDER_GALLERY,
                 "providerZones" to WorkspaceScreen.PROVIDER_PROFILE,
                 "providerAgenda" to WorkspaceScreen.PROVIDER_AGENDA,
                 "providerRequests" to WorkspaceScreen.PROVIDER_REQUESTS,
@@ -410,15 +421,22 @@ private val CONNECTED_SCREENS: Map<DemoRole, Map<String, WorkspaceScreen>> =
             ),
     )
 
+/** Pantallas iguales para los tres roles (`046` avisos, `047` ayuda). */
+private val SHARED_SCREENS = mapOf("notifications" to WorkspaceScreen.NOTICES, "help" to WorkspaceScreen.HELP)
+
 /** Una sola fuente para el menú «Secciones» y el ruteo: lo conectado no lleva «Próximamente». */
 internal fun isConnectedRoute(
     role: DemoRole,
     route: String,
-): Boolean = route == "profile" || CONNECTED_SCREENS[role]?.containsKey(route) == true
+): Boolean {
+    val target = resolveRoute(role, route)
+    return target == "profile" || target in SHARED_SCREENS || CONNECTED_SCREENS[role]?.containsKey(target) == true
+}
 
 private fun workspaceScreen(
     role: DemoRole,
     route: String,
 ): WorkspaceScreen =
-    CONNECTED_SCREENS[role]?.get(route)
+    SHARED_SCREENS[route]
+        ?: CONNECTED_SCREENS[role]?.get(route)
         ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.SECTION

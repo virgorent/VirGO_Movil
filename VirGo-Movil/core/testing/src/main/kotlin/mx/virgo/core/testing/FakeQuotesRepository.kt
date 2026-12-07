@@ -72,6 +72,29 @@ class FakeQuotesRepository : QuotesRepository {
             }
         }
     }
+
+    var decideFailure: AppResult.Failure? = null
+    val decisions = mutableListOf<Pair<String, Boolean>>()
+
+    /** Como el servidor: solo desde «Respondida»; otro estado es `409`. */
+    override suspend fun decide(
+        id: String,
+        accept: Boolean,
+    ): AppResult<Quote> {
+        decisions += id to accept
+        val index = quotes.indexOfFirst { it.id == id }
+        val failure = decideFailure
+        return when {
+            failure != null -> failure
+            index < 0 -> AppResult.Failure(AppError.NotFound)
+            quotes[index].status != QuoteStatus.ANSWERED -> AppResult.Failure(AppError.Conflict)
+            else -> {
+                val decided = quotes[index].copy(status = if (accept) QuoteStatus.ACCEPTED else QuoteStatus.REJECTED)
+                quotes[index] = decided
+                AppResult.Success(decided)
+            }
+        }
+    }
 }
 
 fun sampleQuote(): Quote =

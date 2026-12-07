@@ -55,6 +55,12 @@ class ProvidersRepositoryImpl
         override suspend fun publish(): AppResult<Provider> =
             contractCall { AppResult.Success(api.update(ProviderRequestDto(status = PUBLISHED)).toProvider()) }
 
+        override suspend fun setGallery(urls: List<String>): AppResult<Provider> =
+            contractCall {
+                val gallery = urls.mapIndexed { index, url -> ProviderPhotoDto(url, index) }
+                AppResult.Success(api.update(ProviderRequestDto(gallery = gallery)).toProvider())
+            }
+
         override suspend fun gigs(): AppResult<List<Gig>> =
             contractCall { AppResult.Success(api.gigs().data.map { it.toGig() }) }
 

@@ -87,6 +87,45 @@ class NoticesRepositoryImplTest {
 
             assertEquals(AppError.Network, (result as AppResult.Failure).error)
         }
+
+    @Test
+    fun markReadPatchesNotice() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(204))
+
+            val result = repository.markRead("n-1")
+
+            assertTrue(result is AppResult.Success)
+            val request = server.takeRequest()
+            assertEquals("PATCH", request.method)
+            assertEquals("/api/v1/notices/n-1/read", request.path)
+        }
+
+    @Test
+    fun markAllReadPosts() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(204))
+
+            assertTrue(repository.markAllRead() is AppResult.Success)
+            assertEquals("/api/v1/notices/read-all", server.takeRequest().path)
+        }
+
+    @Test
+    fun kindAndRelativeLinkAreMapped() =
+        runTest {
+            server.enqueue(
+                MockResponse().setResponseCode(200).setBody(
+                    """{"data":[{"id":"n-9","kind":"quote","title":"Nueva cotización","link":"/quotes/q-1"},""" +
+                        """{"id":"n-10","kind":"message","title":"Mensaje","link":"https://evil.example"}]}""",
+                ),
+            )
+
+            val notices = (repository.getNotices() as AppResult.Success).value
+
+            assertEquals("quote", notices[0].type)
+            assertEquals("/quotes/q-1", notices[0].link)
+            assertEquals(null, notices[1].link)
+        }
 }
 
 private val NOTICES_BODY =
