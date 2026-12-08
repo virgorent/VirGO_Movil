@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 050 Aceptar o rechazar cotización -->
+    <string name="quote_accept">Aceptar cotización</string>
+    <string name="quote_deciding">Guardando…</string>
+    <string name="quote_reject">Rechazar cotización</string>
+    <string name="quote_reject_title">¿Rechazar la cotización?</string>
+    <string name="quote_reject_text">%1$s sabrá que no te interesa esta propuesta. No podrás aceptarla después.</string>
+    <string name="quote_reject_keep">Conservar</string>
+    <string name="quote_decide_failed">No pudimos guardar tu respuesta. Revisa tu conexión e intenta de nuevo.</string>
+</resources>

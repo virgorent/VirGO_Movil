@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,13 +31,12 @@ import mx.virgo.app.ui.guest.VenuePhotoContent
 import mx.virgo.app.ui.guest.VenueSample
 import mx.virgo.app.ui.guest.kmText
 import mx.virgo.app.ui.guest.ratingText
-import mx.virgo.core.designsystem.theme.ErrorRed
+import mx.virgo.core.designsystem.motion.VirGoFavoriteToggle
 import mx.virgo.core.designsystem.theme.Slate400
 import mx.virgo.core.designsystem.theme.Slate500
 import mx.virgo.core.designsystem.theme.Slate700
 import mx.virgo.core.designsystem.theme.Slate900
-import mx.virgo.core.designsystem.theme.VirGoPurple
-import mx.virgo.core.designsystem.theme.VirGoPurpleDark
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 import mx.virgo.core.designsystem.theme.WarningYellow
 import java.util.Locale
 
@@ -70,7 +66,7 @@ internal fun ExploreVenuePhoto(
                 .size(size)
                 .clip(PhotoShape)
                 .background(
-                    brush = Brush.linearGradient(colors = listOf(VirGoPurple, VirGoPurpleDark)),
+                    brush = Brush.linearGradient(colors = listOf(VirGoIndigo, VirGoIndigo)),
                 ),
         contentAlignment = Alignment.Center,
     ) {
@@ -97,29 +93,32 @@ internal fun ExplorePrice(
     Text(text = text, style = style, color = color, modifier = modifier)
 }
 
-/** Corazón de favorito (RF-08): área táctil de 48 dp con la IconButton. */
+/**
+ * Favoritos apagados (`021` RF-07): el backend no tiene `/api/v1/favorites`, así que el corazón no podría
+ * guardar nada. Se vuelve a encender cuando exista el endpoint.
+ */
+internal const val FAVORITES_ENABLED = false
+
+/** Corazón de favorito (RF-08): área táctil de 48 dp con la IconButton. No se pinta sin [FAVORITES_ENABLED]. */
 @Composable
 internal fun ExploreFavoriteButton(
     isFavorite: Boolean,
     venueName: String,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = FAVORITES_ENABLED,
 ) {
-    IconButton(onClick = onToggle, modifier = modifier) {
-        Icon(
-            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            contentDescription =
-                stringResource(
-                    if (isFavorite) {
-                        R.string.explore_favorite_remove
-                    } else {
-                        R.string.explore_favorite_add
-                    },
-                    venueName,
-                ),
-            tint = if (isFavorite) ErrorRed else Slate400,
-        )
-    }
+    if (!enabled) return
+    VirGoFavoriteToggle(
+        checked = isFavorite,
+        onCheckedChange = { onToggle() },
+        contentDescription =
+            stringResource(
+                if (isFavorite) R.string.explore_favorite_remove else R.string.explore_favorite_add,
+                venueName,
+            ),
+        modifier = modifier,
+    )
 }
 
 /** Insignia de calificación (★ 4.9). */
@@ -142,7 +141,7 @@ internal fun ExploreRatingPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Filled.Star,
+                imageVector = Icons.Rounded.Star,
                 contentDescription = null,
                 tint = WarningYellow,
                 modifier = Modifier.size(StarSize),
@@ -170,11 +169,11 @@ internal fun ExplorePriceDistanceRow(
         ExplorePrice(
             venue = venue,
             style = MaterialTheme.typography.labelLarge,
-            color = VirGoPurple,
+            color = VirGoIndigo,
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Filled.Navigation,
+            imageVector = Icons.Rounded.Navigation,
             contentDescription = null,
             tint = Slate400,
             modifier = Modifier.size(DistanceIconSize),

@@ -9,7 +9,8 @@ class ResetPasswordUseCase
         private val repository: RecoveryRepository,
     ) {
         suspend operator fun invoke(
+            email: String,
             code: String,
             password: String,
-        ): AppResult<Unit> = repository.resetPassword(code, password)
+        ): AppResult<Unit> = repository.resetPassword(email, code, password)
     }

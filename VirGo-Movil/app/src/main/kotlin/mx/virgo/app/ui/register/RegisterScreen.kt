@@ -2,9 +2,7 @@ package mx.virgo.app.ui.register
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,20 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,9 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -53,34 +40,31 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import mx.virgo.app.LocalSnackbarHost
 import mx.virgo.app.R
-import mx.virgo.app.ui.auth.AuthDivider
+import mx.virgo.app.ui.auth.AuthHero
+import mx.virgo.app.ui.auth.AuthSheet
 import mx.virgo.app.ui.auth.AuthTextField
 import mx.virgo.app.ui.auth.PasswordField
-import mx.virgo.app.ui.auth.SocialAuthRow
 import mx.virgo.app.ui.guest.VenueSample
 import mx.virgo.app.ui.guest.VenueSamples
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.theme.VirGoTheme
+import mx.virgo.core.designsystem.theme.pageBackground
 import mx.virgo.core.domain.AuthRepository
 import mx.virgo.core.domain.RegisterUseCase
 import mx.virgo.core.domain.ValidateEmailUseCase
 import mx.virgo.core.domain.ValidateRegisterFormUseCase
 
-private val CardOverlap = 26.dp
-private val CardCornerRadius = 26.dp
 private val SectionGap = 14.dp
 private val FieldGap = 10.dp
-private val BenefitsPill = RoundedCornerShape(20.dp)
 private val ErrorPillShape = RoundedCornerShape(10.dp)
-private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 fun RegisterScreen(
     venueId: Int?,
     modifier: Modifier = Modifier,
-    onRegisterSuccess: () -> Unit = {},
+    onRegisterSuccess: (String) -> Unit = {},
     onLoginClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
     viewModel: RegisterViewModel = hiltViewModel(),
@@ -98,7 +82,7 @@ fun RegisterScreen(
             when (event) {
                 RegisterEvent.Registered -> {
                     scope.launch { snackbarHost.showSnackbar("$greeting — $successBody") }
-                    onRegisterSuccess()
+                    onRegisterSuccess(state.email.trim())
                 }
             }
         }
@@ -160,12 +144,17 @@ private fun RegisterFlow(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(pageBackground())
                 .imePadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState()),
     ) {
-        RegisterHero(venue = venue, onBackClick = onBackClick)
+        AuthHero(
+            title = stringResource(R.string.register_title),
+            body = venue?.name ?: stringResource(R.string.register_hero_body),
+            onBack = onBackClick,
+            showLogo = false,
+        )
         RegisterCard(
             name = name,
             onNameChange = onNameChange,
@@ -208,33 +197,8 @@ private fun RegisterCard(
     onSubmit: () -> Unit,
     onLoginClick: () -> Unit,
 ) {
-    Surface(
-        modifier =
-            Modifier
-                .offset(y = -CardOverlap)
-                .fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = CardCornerRadius, topEnd = CardCornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.register_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(SectionGap))
-            RegisterBenefits()
-            Spacer(modifier = Modifier.height(SectionGap))
-            SocialAuthRow()
-            Spacer(modifier = Modifier.height(SectionGap))
-            AuthDivider()
-            Spacer(modifier = Modifier.height(SectionGap))
+    AuthSheet {
+        Column(modifier = Modifier.fillMaxWidth()) {
             RolePicker(selected = role, onSelected = onRoleChange)
             RoleNote(role = role)
             Spacer(modifier = Modifier.height(SectionGap))
@@ -257,83 +221,6 @@ private fun RegisterCard(
             Spacer(modifier = Modifier.height(SectionGap))
             RegisterFooter(onLoginClick = onLoginClick)
         }
-    }
-}
-
-@Composable
-private fun RegisterBenefits(modifier: Modifier = Modifier) {
-    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
-        Column(
-            modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            BenefitChip(
-                icon = Icons.Default.Tag,
-                text = stringResource(R.string.register_benefit_prices),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            BenefitChip(
-                icon = Icons.Default.AutoAwesome,
-                text = stringResource(R.string.register_benefit_ai),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            BenefitChip(
-                icon = Icons.Default.CalendarMonth,
-                text = stringResource(R.string.register_benefit_event),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    } else {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            BenefitChip(
-                icon = Icons.Default.Tag,
-                text = stringResource(R.string.register_benefit_prices),
-                modifier = Modifier.weight(1f),
-            )
-            BenefitChip(
-                icon = Icons.Default.AutoAwesome,
-                text = stringResource(R.string.register_benefit_ai),
-                modifier = Modifier.weight(1f),
-            )
-            BenefitChip(
-                icon = Icons.Default.CalendarMonth,
-                text = stringResource(R.string.register_benefit_event),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun BenefitChip(
-    icon: ImageVector,
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier =
-            modifier
-                .clip(BenefitsPill)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(horizontal = 9.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(13.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -521,6 +408,7 @@ fun RegisterScreenPreview() {
                                 email: String,
                                 phone: String,
                                 password: String,
+                                role: mx.virgo.core.domain.AccountRole,
                             ) = AppResult.Failure(AppError.Unknown)
                         },
                     ),

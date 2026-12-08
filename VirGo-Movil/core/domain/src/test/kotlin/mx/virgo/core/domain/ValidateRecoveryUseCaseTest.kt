@@ -60,4 +60,21 @@ class ValidateRecoveryUseCaseTest {
             validate(code, code, now - 1_000, now, password, "password2"),
         )
     }
+
+    @Test
+    fun serverFlowAcceptsSixDigitsAndValidPassword() {
+        assertNull(validate(code, password, password))
+    }
+
+    @Test
+    fun serverFlowRejectsIncompleteOrNonNumericCode() {
+        assertEquals(RecoveryError.WRONG_CODE, validate("12345", password, password))
+        assertEquals(RecoveryError.WRONG_CODE, validate("12a456", password, password))
+    }
+
+    @Test
+    fun serverFlowRejectsShortOrMismatchedPassword() {
+        assertEquals(RecoveryError.SHORT_PASSWORD, validate(code, "pass123", "pass123"))
+        assertEquals(RecoveryError.MISMATCH, validate(code, password, "password2"))
+    }
 }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 052: alta y edición de salón tipo Airbnb. -->
+    <string name="wizard_exit">Salir</string>
+    <string name="wizard_save_and_exit">Guardar y salir</string>
+    <string name="wizard_save_changes">Guardar cambios</string>
+    <string name="wizard_back_to_sections">Volver sin guardar</string>
+    <string name="wizard_edit_title">Editar salón</string>
+    <string name="wizard_changes_saved">Cambios guardados</string>
+    <string name="wizard_counter_less">Menos %1$s</string>
+    <string name="wizard_counter_more">Más %1$s</string>
+
+    <string name="wizard_type_title">¿Qué tipo de lugar es tu salón?</string>
+    <string name="wizard_type_subtitle">Elige uno o varios. Así lo encuentran los clientes.</string>
+    <string name="wizard_error_categories">Elige al menos un tipo de lugar.</string>
+
+    <string name="wizard_location_title">¿Dónde está tu salón?</string>
+    <string name="wizard_location_search">Busca la dirección o mueve el mapa</string>
+    <string name="wizard_location_mine">Usar mi ubicación</string>
+    <string name="wizard_location_locating">Buscando tu ubicación…</string>
+    <string name="wizard_location_hint">Mueve el mapa hasta que el pin quede sobre la entrada.</string>
+    <string name="wizard_error_no_point">Mueve el mapa hasta tu salón para continuar.</string>
+    <string name="wizard_error_no_location">No pudimos obtener tu ubicación. Revisa el permiso o mueve el mapa.</string>
+
+    <string name="wizard_address_title">Confirma la dirección</string>
+    <string name="wizard_address_subtitle">La tomamos del mapa. Corrígela si hace falta.</string>
+    <string name="wizard_address_hint">Calle, número, colonia y municipio</string>
+
+    <string name="wizard_photos_title">Agrega fotos de tu salón</string>
+    <string name="wizard_photos_subtitle">Con fotos recibes más solicitudes. Puedes subir hasta %1$d; la primera será la portada.</string>
+    <string name="wizard_photos_none">Sin fotos</string>
+    <plurals name="wizard_photos_count">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d fotos</item>
+    </plurals>
+
+    <string name="wizard_basics_title">Lo básico de tu salón</string>
+    <string name="wizard_basics_subtitle">Puedes escribir el número o usar los botones.</string>
+    <string name="wizard_capacity">Personas</string>
+    <string name="wizard_capacity_hint">Capacidad máxima</string>
+    <string name="wizard_capacity_value">Hasta %1$s personas</string>
+    <string name="wizard_min_hours">Horas mínimas</string>
+    <string name="wizard_min_hours_hint">Lo mínimo que se puede rentar</string>
+    <string name="wizard_min_hours_value">mínimo %1$s h</string>
+
+    <string name="wizard_amenities_title">¿Qué ofrece tu salón?</string>
+    <string name="wizard_amenities_subtitle">Marca todo lo que incluye.</string>
+
+    <string name="wizard_text_title">Ponle nombre y cuéntanos de él</string>
+    <string name="wizard_text_subtitle">Un nombre claro y una buena descripción ayudan a que te elijan.</string>
+    <string name="wizard_text_count">%1$d de %2$d caracteres</string>
+
+    <string name="wizard_price_title">Ponle precio</string>
+    <string name="wizard_price_subtitle">Puedes cambiarlo cuando quieras.</string>
+    <string name="wizard_price_hint">En pesos mexicanos, sin comas</string>
+    <string name="wizard_price_per_hour">$%1$s MXN por hora</string>
+    <string name="wizard_price_per_day">$%1$s MXN por día</string>
+
+    <string name="wizard_review_title">Revisa tu salón</string>
+    <string name="wizard_review_subtitle">Así lo verán los clientes. Toca una sección para corregirla.</string>
+    <string name="wizard_preview_no_name">Tu salón</string>
+
+    <string name="wizard_section_photos">Fotos</string>
+    <string name="wizard_section_location">Ubicación</string>
+    <string name="wizard_section_type">Tipo de lugar</string>
+    <string name="wizard_section_basics">Lo básico</string>
+    <string name="wizard_section_amenities">Lo que ofrece</string>
+    <string name="wizard_section_text">Nombre y descripción</string>
+    <string name="wizard_section_price">Precio</string>
+</resources>

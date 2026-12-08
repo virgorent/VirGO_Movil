@@ -24,9 +24,18 @@ internal fun AuthSession.toStoredSession(nowMillis: Long): StoredSession {
     require(expiresIn in 1..MAX_EXPIRES_IN_SECONDS) { "Invalid session lifetime" }
     val declaredExpiry = Math.addExact(nowMillis, Math.multiplyExact(expiresIn, MILLIS_PER_SECOND))
     val expiresAt = boundedAccessExpiry(accessToken, declaredExpiry)
-    require(Instant.parse(refreshTokenExpiresAt).toEpochMilli() >= expiresAt) { "Invalid session expiry" }
+    val refreshExpiresAt = Instant.parse(refreshTokenExpiresAt).toEpochMilli()
+    require(refreshExpiresAt >= expiresAt) { "Invalid session expiry" }
     val account = StoredAccount(user.id, user.name, user.email, user.role)
-    return StoredSession(accessToken, account, nowMillis, expiresAt).also {
+    // `058`: el refresh token se guarda cifrado junto con la sesión para renovarla sin contraseña.
+    return StoredSession(
+        accessToken = accessToken,
+        account = account,
+        issuedAtMillis = nowMillis,
+        expiresAtMillis = expiresAt,
+        refreshToken = refreshToken.takeIf { it.isNotBlank() },
+        refreshExpiresAtMillis = refreshExpiresAt,
+    ).also {
         require(it.isValidAt(nowMillis)) { "Invalid session data" }
     }
 }

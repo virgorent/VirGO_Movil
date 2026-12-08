@@ -14,4 +14,6 @@ data class Venue(
     val priceUnit: String? = null,
     val categories: List<String> = emptyList(),
     val photos: List<String> = emptyList(),
+    /** Distancia a la persona (`043`); solo en búsquedas cercanas. */
+    val distanceKm: Double? = null,
 )

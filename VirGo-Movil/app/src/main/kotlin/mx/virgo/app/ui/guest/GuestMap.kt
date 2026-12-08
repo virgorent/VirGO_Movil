@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -320,7 +320,7 @@ private fun CompactPin(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Place,
+            imageVector = Icons.Rounded.Place,
             contentDescription = stringResource(R.string.guest_pin_cd, pin.venue.name, pin.venue.kmText()),
             tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(PinTargetSize / 2),
@@ -381,7 +381,7 @@ private fun UserLocationMarker(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Person,
+            imageVector = Icons.Rounded.Person,
             contentDescription = stringResource(R.string.guest_you_here),
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(22.dp),

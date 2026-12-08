@@ -26,11 +26,12 @@ class RecoveryRepositoryImpl
 
         @Suppress("TooGenericExceptionCaught")
         override suspend fun resetPassword(
+            email: String,
             code: String,
             password: String,
         ): AppResult<Unit> =
             try {
-                authApi.resetPassword(ResetPasswordRequestDto(code = code, password = password))
+                authApi.resetPassword(ResetPasswordRequestDto(email = email, code = code, password = password))
                 AppResult.Success(Unit)
             } catch (cancellation: CancellationException) {
                 throw cancellation

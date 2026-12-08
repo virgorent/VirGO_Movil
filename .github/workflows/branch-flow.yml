@@ -1,0 +1,33 @@
+name: branch-flow
+
+# Hace cumplir el flujo develop → release → main: release solo acepta PRs desde develop y main solo
+# desde release, ambos del mismo repositorio. Es check obligatorio en los rulesets de release y main.
+on:
+  pull_request:
+    branches: [release, main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar el origen del PR
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          case "$BASE" in
+            release) expected=develop ;;
+            main) expected=release ;;
+            *) echo "Rama destino sin regla de flujo: $BASE"; exit 0 ;;
+          esac
+          if [ "$HEAD_REPO" != "$REPO" ] || [ "$HEAD" != "$expected" ]; then
+            echo "::error::Flujo inválido: '$BASE' solo acepta PRs desde '$expected' de este repositorio (llegó '$HEAD' de '$HEAD_REPO'). Flujo: develop → release → main; las correcciones de QA van a develop."
+            exit 1
+          fi
+          echo "Flujo válido: $HEAD → $BASE"

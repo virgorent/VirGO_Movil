@@ -6,17 +6,19 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import mx.virgo.core.designsystem.motion.LocalReducedMotion
+import mx.virgo.core.designsystem.motion.systemReducedMotion
 
 internal val LightColorScheme =
     lightColorScheme(
-        primary = VirGoPurpleDark,
+        primary = VirGoIndigo,
         onPrimary = CardBackground,
         primaryContainer = VirGoPurpleContainer,
-        onPrimaryContainer = VirGoPurpleDark,
+        onPrimaryContainer = VirGoIndigo,
         secondary = AccessibleMuted,
         onSecondary = CardBackground,
-        tertiary = VirGoCoral,
-        onTertiary = VirGoInk,
+        tertiary = VirGoPinkStrong,
+        onTertiary = CardBackground,
         tertiaryContainer = VirGoCoralContainer,
         onTertiaryContainer = VirGoInk,
         background = CardBackground,
@@ -41,8 +43,8 @@ internal val DarkColorScheme =
         onPrimaryContainer = VirGoPurpleLight,
         secondary = Slate200,
         onSecondary = Slate900,
-        tertiary = VirGoPurpleLight,
-        onTertiary = DarkOnPrimary,
+        tertiary = VirGoNightPink,
+        onTertiary = VirGoNight,
         tertiaryContainer = Slate700,
         onTertiaryContainer = Slate50,
         background = Slate900,
@@ -69,6 +71,7 @@ fun VirGoTheme(
 
     CompositionLocalProvider(
         LocalSpacing provides spacing,
+        LocalReducedMotion provides systemReducedMotion(),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

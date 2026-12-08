@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 047 Ayuda -->
+    <string name="help_faq_title">Preguntas frecuentes</string>
+    <string name="help_contact_title">Escríbenos</string>
+    <string name="help_contact_lead">¿No encontraste tu respuesta? Mándanos un mensaje y te contestamos por correo.</string>
+    <string name="help_name">Nombre</string>
+    <string name="help_email">Correo</string>
+    <string name="help_message">Mensaje</string>
+    <string name="help_message_count">%1$d de %2$d caracteres (mínimo 10)</string>
+    <string name="help_send">Enviar mensaje</string>
+    <string name="help_sending">Enviando…</string>
+    <string name="help_sent">¡Listo! Recibimos tu mensaje y te responderemos por correo.</string>
+    <string name="help_unavailable">El formulario de contacto todavía no está disponible. Intenta más tarde.</string>
+    <string name="help_network">Sin conexión. Revisa tu internet e intenta de nuevo.</string>
+    <string name="help_invalid">Revisa tu nombre, correo y mensaje.</string>
+    <string name="help_rate_limited">Enviaste muchos mensajes seguidos. Intenta en unos minutos.</string>
+    <string-array name="help_questions">
+        <item>¿Cómo reservo un salón?</item>
+        <item>¿Qué diferencia hay entre cotizar y reservar?</item>
+        <item>¿Cómo cancelo una reservación?</item>
+        <item>¿Cómo publico mi salón?</item>
+        <item>¿Cómo me registro como proveedor?</item>
+        <item>¿Mis datos están seguros?</item>
+    </string-array>
+    <string-array name="help_answers">
+        <item>Abre el salón en Explorar, elige la fecha y toca «Reservar». El propietario confirma y te llega un aviso.</item>
+        <item>Una cotización pide precio al salón sin apartar la fecha. Una reservación aparta la fecha cuando el propietario la confirma.</item>
+        <item>En «Mis reservaciones» verás tu folio. Por ahora los cambios y cancelaciones se acuerdan directamente con el salón, por mensaje.</item>
+        <item>Regístrate como propietario, ve a «Mis salones» y toca «Registrar salón». Cuando lo publiques aparecerá en el catálogo.</item>
+        <item>Regístrate eligiendo el rol de proveedor y completa tu perfil con tus servicios y zonas.</item>
+        <item>Tu sesión viaja cifrada y no compartimos tu correo ni teléfono con otros usuarios sin tu permiso.</item>
+    </string-array>
+</resources>

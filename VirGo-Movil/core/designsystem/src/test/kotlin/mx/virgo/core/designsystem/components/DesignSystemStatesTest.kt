@@ -1,8 +1,8 @@
 package mx.virgo.core.designsystem.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -68,12 +68,12 @@ class DesignSystemStatesTest {
                         listOf(
                             VirGoBottomBarItem(
                                 label = "Inicio",
-                                icon = Icons.Filled.Home,
+                                icon = Icons.Rounded.Home,
                                 selected = true,
                             ),
                             VirGoBottomBarItem(
                                 label = "Explorar",
-                                icon = Icons.Filled.Place,
+                                icon = Icons.Rounded.Place,
                                 badgeCount = 3,
                             ),
                         ),
