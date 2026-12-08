@@ -1322,6 +1322,28 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Verificación:** `ChatMarkdownTest`, `AiScreensTest`, suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
 - **Pendiente:** push y PR de `feat/042-rediseno-0.3.0` cuando ccabrera-dev8 lo indique.
 
+### 2026-12-08 · `057` Eliminar y pausar un salón (spec aprobado)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 055»; se renumeró a 057 porque `055` es el spec de push de Karasu, PR #74).
+- **Qué:** sección «Estado del salón» al editar: pausar (sale del catálogo y se puede volver a publicar) y eliminar (baja lógica en el backend, 409 si hay reservas activas a futuro). Mientras no exista el endpoint, «llega pronto».
+- **Por qué:** no había forma de quitar un salón del catálogo; los salones de prueba de producción solo se podían borrar desde la base de datos.
+- **Pendiente:** contrato con Rafa (P-01 a P-03 del spec) y backend `030` en producción antes de programar.
+
+### 2026-12-08 · `057` programado con el contrato propuesto
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Decisión:** ccabrera-dev8 pidió programarlo sin esperar a Rafa («Prográmalo ya»), con `DELETE /api/v1/venues/{id}` y `POST /api/v1/venues/{id}/unpublish` como en §8 del spec.
+- **Qué:** `VenueStateViewModel` aparte del asistente; un 404 se distingue con «Mis salones»: si el salón sigue ahí, el endpoint falta («llega pronto»); si no, ya no existe. 501 cuenta como endpoint ausente. `mine()` oculta salones con estado `deleted`.
+- **Desviaciones:** sin botón «Ir al calendario» (RF-06) ni etiqueta «Pausado» (RF-09, depende de P-02).
+- **Pendiente:** confirmar contrato con Rafa (T5702), backend `030` y prueba en emulador (T5708).
+
+### 2026-12-08 · `057` contrato confirmado y estado «Pausado»
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Qué:** Rafa confirmó las rutas tal cual. `draft` con `publishedAt` es «Pausado» (nuevo `VenueStatus.PAUSED`, etiqueta ámbar); sin `publishedAt` es «Borrador». Las cotizaciones siguen al pausar; reservas, reseñas y fotos se conservan al eliminar.
+- **Pendiente:** que Rafa publique su backend, despliegue y prueba en emulador (T5708). Sigue sin botón «Ir al calendario» (RF-06).
+
 ### 2026-12-07 · `055` Notificaciones push (FCM)
 
 - **Autor:** Karasu + Claude Code.
