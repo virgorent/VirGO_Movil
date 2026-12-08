@@ -8,6 +8,7 @@
     <string name="owner_venues_empty_text">Registra tu primer salón para que los clientes lo encuentren en el catálogo.</string>
     <string name="owner_venues_loading">Cargando tus salones…</string>
     <string name="owner_venues_status_draft">Borrador</string>
+    <string name="owner_venues_status_paused">Pausado</string>
     <string name="owner_venues_status_review">En revisión</string>
     <string name="owner_venues_status_published">Publicado</string>
     <string name="owner_venues_published_message">Tu salón ya aparece en el catálogo.</string>
