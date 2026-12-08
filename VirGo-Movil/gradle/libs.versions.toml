@@ -1,30 +1,38 @@
 [versions]
-agp = "9.3.0"
-kotlin = "2.4.10"
-ksp = "2.3.13"
+agp = "9.5.3"
+kotlin = "2.4.21"
+ksp = "2.3.14"
 hilt = "2.60.1"
-androidxHilt = "1.3.0"
+androidxHilt = "1.4.0"
 composeBom = "2026.06.01"
 ktlint = "14.2.0"
 detekt = "1.23.8"
 activity = "1.13.0"
 coroutines = "1.11.0"
+maplibre = "13.8.0"
 navigation = "2.10.2"
 splashscreen = "1.2.0"
-serializationJson = "1.12.0"
+serializationJson = "1.13.0"
 junit = "4.13.2"
 turbine = "1.2.1"
-robolectric = "4.17"
+robolectric = "4.18.1"
 androidxTest = "1.3.0"
+concurrentFutures = "1.2.0"
 androidxTestCore = "1.7.0"
+androidxTestOrchestrator = "1.6.1"
+androidxTestServices = "1.6.0"
 retrofit = "3.0.0"
 okhttp = "4.12.0"
 datastore = "1.3.0"
-tink = "1.18.0"
+tink = "1.24.0"
 pitest = "1.19.0"
 timber = "5.0.1"
+coil = "3.6.3"
 
 [libraries]
+maplibre-android = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
@@ -40,8 +48,12 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "concurrentFutures" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTest" }
 androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestCore" }
+androidx-test-orchestrator = { group = "androidx.test", name = "orchestrator", version.ref = "androidxTestOrchestrator" }
+androidx-test-services = { group = "androidx.test.services", name = "test-services", version.ref = "androidxTestServices" }
 
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }

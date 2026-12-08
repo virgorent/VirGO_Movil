@@ -10,8 +10,11 @@ android {
 
     defaultConfig {
         applicationId = "mx.virgo.app"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.1"
+        // Suite en dispositivo físico (spec 039): cada prueba arranca con los datos de la app borrados.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
     val signingKeyStorePath = System.getenv("SIGNING_KEYSTORE_FILE")
@@ -41,6 +44,11 @@ android {
     }
 
     buildTypes {
+        // Permite tener la versión de prueba junto a la de Play en el mismo teléfono.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -57,6 +65,7 @@ android {
     }
 
     testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
         unitTests {
             isIncludeAndroidResources = true
         }
@@ -80,14 +89,21 @@ configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
             "src/test/java",
             "src/test/kotlin",
             "src/testDebug/kotlin",
+            "src/androidTest/kotlin",
         ),
     )
 }
 
 dependencies {
+    constraints {
+        // AGP 9.5 alinea androidTest con la app; androidx.test.ext:junit 1.3.0 pide 1.2.0.
+        implementation(libs.androidx.concurrent.futures)
+    }
     implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.splashscreen)
+    // 043: mapa de salones cercanos (BSD-2, sin clave).
+    implementation(libs.maplibre.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
@@ -108,4 +124,13 @@ dependencies {
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.core.ktx)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestUtil(libs.androidx.test.orchestrator)
+    // Sin test-services, Orchestrator no puede borrar los datos de la app entre pruebas.
+    androidTestUtil(libs.androidx.test.services)
 }

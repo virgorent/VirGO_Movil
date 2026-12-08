@@ -1,9 +1,5 @@
-Manrope:
-Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
-Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
-
-DM Sans:
-Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+Poppins:
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

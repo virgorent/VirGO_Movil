@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontListFontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.ResourceFont
 import mx.virgo.core.designsystem.R
@@ -46,7 +45,7 @@ class DesignSystemThemeTest {
     }
 
     @Test
-    fun allFifteenTypographyRolesUseTheirLocalFontFamily() {
+    fun allFifteenTypographyRolesUsePoppins() {
         val headingStyles =
             mapOf(
                 "displayLarge" to VirGoTypography.displayLarge,
@@ -58,46 +57,35 @@ class DesignSystemThemeTest {
                 "titleLarge" to VirGoTypography.titleLarge,
                 "titleMedium" to VirGoTypography.titleMedium,
                 "titleSmall" to VirGoTypography.titleSmall,
+                "labelLarge" to VirGoTypography.labelLarge,
             )
         val textStyles =
             mapOf(
                 "bodyLarge" to VirGoTypography.bodyLarge,
                 "bodyMedium" to VirGoTypography.bodyMedium,
                 "bodySmall" to VirGoTypography.bodySmall,
-                "labelLarge" to VirGoTypography.labelLarge,
                 "labelMedium" to VirGoTypography.labelMedium,
                 "labelSmall" to VirGoTypography.labelSmall,
             )
 
         assertEquals("Material 3 typography must cover all 15 roles", 15, headingStyles.size + textStyles.size)
-        assertResourceFontFamily(
-            "Manrope",
-            ManropeFontFamily,
-            R.font.manrope_variable,
-            setOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold),
-        )
-        assertResourceFontFamily(
-            "DM Sans",
-            DmSansFontFamily,
-            R.font.dm_sans_variable,
-            setOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
-        )
-        headingStyles.forEach { (role, style) ->
-            assertEquals("$role must use Manrope", ManropeFontFamily, style.fontFamily)
-        }
-        textStyles.forEach { (role, style) ->
-            assertEquals("$role must use DM Sans", DmSansFontFamily, style.fontFamily)
+        assertPoppinsFamily(PoppinsFontFamily)
+        (headingStyles + textStyles).forEach { (role, style) ->
+            assertEquals("$role must use Poppins", PoppinsFontFamily, style.fontFamily)
         }
     }
 
     @Test
     @Config(sdk = [26, 36])
-    fun packagedVariableFontResourcesCanBeOpenedAndLoaded() {
+    fun packagedFontResourcesCanBeOpenedAndLoaded() {
         val resources = RuntimeEnvironment.getApplication().resources
         val fonts =
             mapOf(
-                "manrope_variable" to R.font.manrope_variable,
-                "dm_sans_variable" to R.font.dm_sans_variable,
+                "poppins_regular" to R.font.poppins_regular,
+                "poppins_medium" to R.font.poppins_medium,
+                "poppins_semibold" to R.font.poppins_semibold,
+                "poppins_bold" to R.font.poppins_bold,
+                "poppins_extrabold" to R.font.poppins_extrabold,
             )
 
         fonts.forEach { (name, resourceId) ->
@@ -119,17 +107,17 @@ class DesignSystemThemeTest {
                 .bufferedReader()
                 .use { it.readText() }
 
-        listOf("Manrope", "DM Sans", "SIL OPEN FONT LICENSE", "Version 1.1").forEach { requiredText ->
+        listOf("Poppins", "SIL OPEN FONT LICENSE", "Version 1.1").forEach { requiredText ->
             assertTrue("Packaged font license must contain $requiredText", license.contains(requiredText))
         }
     }
 
     @Test
     fun lightSchemeUsesAccessibleSemanticVariantsWithoutChangingBrandTokens() {
-        assertEquals("Light primary uses the AA brand variant", VirGoPurpleDark, LightColorScheme.primary)
+        assertEquals("Light primary uses the 042 indigo", VirGoIndigo, LightColorScheme.primary)
         assertEquals("Light primary text", CardBackground, LightColorScheme.onPrimary)
         assertEquals("Light badge background", VirGoPurpleContainer, LightColorScheme.primaryContainer)
-        assertEquals("Light badge text", VirGoPurpleDark, LightColorScheme.onPrimaryContainer)
+        assertEquals("Light badge text", VirGoIndigo, LightColorScheme.onPrimaryContainer)
         assertEquals("Light field background", VirGoSoft, LightColorScheme.surfaceVariant)
         assertEquals("Light placeholder text", AccessibleMuted, LightColorScheme.onSurfaceVariant)
         assertEquals("Light control outline", AccessibleOutline, LightColorScheme.outline)
@@ -168,24 +156,21 @@ class DesignSystemThemeTest {
         assertControlBorderContrast("dark", DarkColorScheme)
     }
 
-    private fun assertResourceFontFamily(
-        name: String,
-        family: FontFamily,
-        resourceId: Int,
-        expectedWeights: Set<FontWeight>,
-    ) {
-        assertTrue("$name must use packaged fonts, not a system fallback", family is FontListFontFamily)
+    private fun assertPoppinsFamily(family: FontFamily) {
+        assertTrue("Poppins must use packaged fonts, not a system fallback", family is FontListFontFamily)
         val fonts = (family as FontListFontFamily).fonts
-        assertEquals("$name must declare each required weight once", expectedWeights.size, fonts.size)
-        assertEquals("$name supported weights", expectedWeights, fonts.map { it.weight }.toSet())
-        fonts.forEach { font ->
-            assertTrue("$name must use resource-backed fonts", font is ResourceFont)
-            assertEquals("$name must reference its packaged variable font", resourceId, (font as ResourceFont).resId)
-            assertEquals(
-                "$name weight ${font.weight.weight} must select the variable weight axis",
-                FontVariation.Settings(FontVariation.weight(font.weight.weight)),
-                font.variationSettings,
+        val expected =
+            mapOf(
+                FontWeight.Normal to R.font.poppins_regular,
+                FontWeight.Medium to R.font.poppins_medium,
+                FontWeight.SemiBold to R.font.poppins_semibold,
+                FontWeight.Bold to R.font.poppins_bold,
+                FontWeight.ExtraBold to R.font.poppins_extrabold,
             )
+        assertEquals("Poppins must declare each required weight once", expected.size, fonts.size)
+        fonts.forEach { font ->
+            assertTrue("Poppins must use resource-backed fonts", font is ResourceFont)
+            assertEquals("Poppins ${font.weight.weight} file", expected[font.weight], (font as ResourceFont).resId)
         }
     }
 
@@ -211,6 +196,11 @@ class DesignSystemThemeTest {
                 primaryContainer,
                 4.5f,
             )
+            // T014: the beta uses primary as text colour (beta label, account role) on surface/background.
+            assertContrast("$theme primary text/surface", primary, surface, 4.5f)
+            assertContrast("$theme primary text/background", primary, background, 4.5f)
+            assertContrast("$theme onSurfaceVariant text/background", onSurfaceVariant, background, 4.5f)
+            assertContrast("$theme onBackground text/background", onBackground, background, 4.5f)
         }
     }
 

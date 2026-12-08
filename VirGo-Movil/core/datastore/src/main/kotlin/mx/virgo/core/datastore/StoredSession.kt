@@ -6,11 +6,20 @@ data class StoredSession(
     val account: StoredAccount,
     val issuedAtMillis: Long,
     val expiresAtMillis: Long,
+    /** `058`: `null` en sesiones guardadas antes de la renovación; esas vencen a los 15 minutos. */
+    val refreshToken: String? = null,
+    val refreshExpiresAtMillis: Long = 0,
 ) {
     fun isValidAt(nowMillis: Long): Boolean =
         accessToken.isNotBlank() &&
             account.isValid() &&
             hasValidLifetime(nowMillis)
+
+    /** `058`: el token de acceso pudo vencer, pero el refresh token sigue sirviendo para renovarlo. */
+    fun canRenewAt(nowMillis: Long): Boolean =
+        !refreshToken.isNullOrBlank() &&
+            account.isValid() &&
+            refreshExpiresAtMillis > nowMillis
 
     private fun hasValidLifetime(nowMillis: Long): Boolean =
         issuedAtMillis > 0 &&

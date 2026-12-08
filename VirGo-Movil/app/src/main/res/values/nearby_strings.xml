@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 043 Salones cercanos -->
+    <string name="nearby_toggle">Cerca de mí</string>
+    <string name="nearby_locating">Buscando tu ubicación…</string>
+    <string name="nearby_unavailable">No pudimos usar tu ubicación; te mostramos todos los salones.</string>
+    <string name="nearby_radius">%1$d km</string>
+    <string name="nearby_radius_label">Radio de búsqueda</string>
+    <string name="nearby_map_description">Mapa con %1$d salones cercanos. La lista de abajo muestra los mismos salones.</string>
+    <string name="nearby_clear">Ver todos</string>
+</resources>

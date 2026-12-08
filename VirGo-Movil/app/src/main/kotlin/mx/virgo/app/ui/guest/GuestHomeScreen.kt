@@ -18,10 +18,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,10 +46,10 @@ import mx.virgo.app.R
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.designsystem.components.VirGoCard
 import mx.virgo.core.designsystem.components.VirGoOutlinedButton
-import mx.virgo.core.designsystem.theme.VirGoPurple
-import mx.virgo.core.designsystem.theme.VirGoPurpleDark
+import mx.virgo.core.designsystem.theme.VirGoIndigo
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import mx.virgo.core.domain.GetVenuesUseCase
+import mx.virgo.core.domain.NearbyQuery
 import mx.virgo.core.domain.Venue
 import mx.virgo.core.domain.VenueRepository
 
@@ -182,7 +182,7 @@ private fun GuestCard(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Filled.Place,
+                        imageVector = Icons.Rounded.Place,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
@@ -306,7 +306,7 @@ private fun GuestPreviewDetails(
             )
             IconButton(onClick = onClose, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                 Icon(
-                    imageVector = Icons.Filled.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.guest_preview_close),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -348,7 +348,7 @@ private fun GuestPreviewLocked(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Filled.Lock,
+            imageVector = Icons.Rounded.Lock,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(12.dp),
@@ -374,7 +374,7 @@ private fun VenuePhoto(
                     .size(PhotoSize)
                     .clip(RoundedCornerShape(PinCorner))
                     .background(
-                        brush = Brush.linearGradient(colors = listOf(VirGoPurple, VirGoPurpleDark)),
+                        brush = Brush.linearGradient(colors = listOf(VirGoIndigo, VirGoIndigo)),
                     ),
             contentAlignment = Alignment.Center,
         ) {
@@ -412,7 +412,7 @@ private fun VenueDistanceBadge(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Filled.Navigation,
+                imageVector = Icons.Rounded.Navigation,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(11.dp),
@@ -443,5 +443,6 @@ private object PreviewVenueRepository : VenueRepository {
     override suspend fun getVenues(
         zone: String?,
         category: String?,
+        nearby: NearbyQuery?,
     ): AppResult<List<Venue>> = AppResult.Success(emptyList())
 }

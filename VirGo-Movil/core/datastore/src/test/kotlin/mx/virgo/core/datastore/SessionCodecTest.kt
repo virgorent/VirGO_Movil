@@ -21,6 +21,40 @@ class SessionCodecTest {
         assertEquals(session, SessionCodec.decode(SessionCodec.encode(session)))
     }
 
+    @Test
+    fun refreshTokenSurvivesTheRoundTrip() {
+        val renewable = session.copy(refreshToken = "refresh-1", refreshExpiresAtMillis = issued + DAY_MILLIS)
+        assertEquals(renewable, SessionCodec.decode(SessionCodec.encode(renewable)))
+    }
+
+    @Test
+    fun versionOneRecordsAreStillReadWithoutRefreshToken() {
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bytes).use { output ->
+            output.writeInt(1)
+            output.writeUTF(session.accessToken)
+            output.writeUTF(session.account.accountId)
+            output.writeUTF(session.account.name)
+            output.writeUTF(session.account.email)
+            output.writeUTF(session.account.role)
+            output.writeLong(session.issuedAtMillis)
+            output.writeLong(session.expiresAtMillis)
+        }
+        val decoded = SessionCodec.decode(bytes.toByteArray())
+        assertEquals(session, decoded)
+        assertFalse(decoded.canRenewAt(issued))
+    }
+
+    @Test
+    fun renewableAfterAccessExpiresOnlyWhileRefreshIsValid() {
+        val renewable = session.copy(refreshToken = "refresh-1", refreshExpiresAtMillis = issued + DAY_MILLIS)
+        val afterAccess = session.expiresAtMillis + 1
+        assertFalse(renewable.isValidAt(afterAccess))
+        assertTrue(renewable.canRenewAt(afterAccess))
+        assertFalse(renewable.canRenewAt(issued + DAY_MILLIS))
+        assertFalse(renewable.copy(refreshToken = " ").canRenewAt(afterAccess))
+    }
+
     @Test(expected = IOException::class)
     fun truncatedRecordIsRejected() {
         val encoded = SessionCodec.encode(session)
@@ -53,3 +87,5 @@ class SessionCodecTest {
         assertFalse(session.account.toString().contains(session.account.accountId))
     }
 }
+
+private const val DAY_MILLIS = 86_400_000L

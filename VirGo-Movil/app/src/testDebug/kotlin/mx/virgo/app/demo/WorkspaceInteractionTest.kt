@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import mx.virgo.app.R
+import mx.virgo.app.workspace.DemoRole
 import mx.virgo.core.designsystem.theme.VirGoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
