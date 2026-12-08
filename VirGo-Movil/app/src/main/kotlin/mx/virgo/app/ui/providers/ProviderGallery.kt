@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 import mx.virgo.app.R
 import mx.virgo.app.ui.media.PhotoGallery
 import mx.virgo.app.ui.media.PhotoGalleryActions
-import mx.virgo.app.ui.media.rememberImagePicker
+import mx.virgo.app.ui.media.rememberCheckedImagePicker
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.designsystem.components.EmptyState
@@ -165,7 +165,7 @@ fun ProviderGallery(
     viewModel: ProviderGalleryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    val pickImage = rememberImagePicker(viewModel::addPhoto)
+    val pickImage = rememberCheckedImagePicker(viewModel::addPhoto)
     ProviderGalleryContent(
         state,
         PhotoGalleryActions(onAdd = pickImage, onRemove = viewModel::removePhoto, onCover = viewModel::makeCover),

@@ -107,6 +107,8 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
+    // 056: etiquetado de fotos en el teléfono (ML Kit, modelo base incluido; sin red ni costo).
+    implementation(libs.mlkit.image.labeling)
 
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))

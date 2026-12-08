@@ -43,7 +43,7 @@ import java.io.InputStream
 
 /** Selector de fotos del sistema (sin permiso de almacenamiento); entrega la imagen ya leída. */
 @Composable
-fun rememberImagePicker(onImage: (ImageUpload) -> Unit): () -> Unit {
+fun rememberImagePicker(onImage: suspend (ImageUpload) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val picker =

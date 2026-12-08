@@ -42,7 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
-import mx.virgo.app.ui.media.rememberImagePicker
+import mx.virgo.app.ui.media.rememberCheckedImagePicker
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.clearFocusOnTap
@@ -67,7 +67,7 @@ internal fun VenueWizardRoute(
     LaunchedEffect(state.outcome) { state.outcome?.let(onClose) }
     LaunchedEffect(venueState.done) { venueState.done?.let(onClose) }
     val search by viewModel.addressSearch.state.collectAsState()
-    val pickImage = rememberImagePicker(viewModel::addPhoto)
+    val pickImage = rememberCheckedImagePicker(viewModel::addPhoto)
     // Sin permiso, `LocationProvider` devuelve `null` y la pantalla lo explica.
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
