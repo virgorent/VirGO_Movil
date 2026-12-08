@@ -46,6 +46,16 @@ jobs:
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/virgo-release.jks"
+      - name: Require Firebase config for push
+        env:
+          VIRGO_FIREBASE_APPID: ${{ secrets.VIRGO_FIREBASE_APPID }}
+          VIRGO_FIREBASE_APIKEY: ${{ secrets.VIRGO_FIREBASE_APIKEY }}
+          VIRGO_FIREBASE_PROJECTID: ${{ secrets.VIRGO_FIREBASE_PROJECTID }}
+          VIRGO_FIREBASE_SENDERID: ${{ secrets.VIRGO_FIREBASE_SENDERID }}
+        run: |
+          for name in VIRGO_FIREBASE_APPID VIRGO_FIREBASE_APIKEY VIRGO_FIREBASE_PROJECTID VIRGO_FIREBASE_SENDERID; do
+            if [ -z "${!name}" ]; then echo "::error::Falta el secreto $name: el AAB saldría sin notificaciones push"; exit 1; fi
+          done
       - name: Build release APK and AAB
         working-directory: VirGo-Movil
         env:
@@ -54,6 +64,11 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           VIRGO_API_BASE_URL: ${{ vars.VIRGO_API_BASE_URL }}
+          # 055: configuración pública de Firebase para push. Sin estos secretos el AAB sale sin push.
+          VIRGO_FIREBASE_APPID: ${{ secrets.VIRGO_FIREBASE_APPID }}
+          VIRGO_FIREBASE_APIKEY: ${{ secrets.VIRGO_FIREBASE_APIKEY }}
+          VIRGO_FIREBASE_PROJECTID: ${{ secrets.VIRGO_FIREBASE_PROJECTID }}
+          VIRGO_FIREBASE_SENDERID: ${{ secrets.VIRGO_FIREBASE_SENDERID }}
         run: ./gradlew assembleRelease bundleRelease
       - name: Verify APK signature
         run: |
