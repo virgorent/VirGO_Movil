@@ -47,7 +47,7 @@ este borrador no cambia la autoridad ni el alcance aprobado de otros specs.
 | RF-09 | Después de cerrar sesión, la app borra el token cifrado y el estado local del workspace, y vuelve al inicio de visitante, incluso si la revocación falla. |
 | RF-10 | Si el logout falla por red, timeout o 5xx, la app cierra la sesión local y avisa que no pudo confirmar la revocación en el servidor; no reintenta en segundo plano ni conserva el token. |
 | RF-11 | Si el logout responde 401, se considera que la sesión ya no existía; se cierra localmente sin mostrar un error. |
-| RF-12 | La sesión sigue expirando a los 15 minutos; al expirar se borra el token y se muestra el mismo aviso que un 401. No se usa el refresh token. |
+| RF-12 | La sesión sigue expirando a los 15 minutos; al expirar se borra el token y se muestra el mismo aviso que un 401. No se usa el refresh token. **Reemplazado por `058-renovar-sesion` (2026-12-08):** el token de acceso sigue durando 15 minutos, pero se renueva con el refresh token. |
 | RF-13 | El perfil no persiste `phone` ni `isVerified`; solo viven en el estado de la pantalla y se pierden al cerrar la app. |
 | RF-14 | El perfil real se identifica como «Datos de tu cuenta». Las secciones sin servicio siguen mostrando «Próximamente», como en la beta `034`. |
 | RF-15 | Todos los textos visibles están en `strings.xml`; el perfil usa el sistema de diseño y cumple contraste AA y áreas táctiles de 48 dp. |

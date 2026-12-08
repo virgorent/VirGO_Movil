@@ -63,7 +63,9 @@ class TokenStoreImpl
             if (encoded == null) return null
             return try {
                 val plaintext = aead.decrypt(Base64.getDecoder().decode(encoded), SESSION_AAD)
-                SessionCodec.decode(plaintext).takeIf { it.isValidAt(System.currentTimeMillis()) }
+                val now = System.currentTimeMillis()
+                // `058`: con el acceso vencido, la sesión sigue si todavía se puede renovar.
+                SessionCodec.decode(plaintext).takeIf { it.isValidAt(now) || it.canRenewAt(now) }
             } catch (ignored: GeneralSecurityException) {
                 null
             } catch (ignored: IllegalArgumentException) {
