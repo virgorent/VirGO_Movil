@@ -25,7 +25,7 @@ class OwnerVenuesRepositoryImpl
     ) : OwnerVenuesRepository {
         override suspend fun mine(): AppResult<List<OwnerVenue>> =
             safeCall {
-                // `055`: por si el servidor llega a devolver salones eliminados, nunca se muestran.
+                // `057`: por si el servidor llega a devolver salones eliminados, nunca se muestran.
                 AppResult.Success(
                     api
                         .mine()
@@ -66,7 +66,7 @@ class OwnerVenuesRepositoryImpl
             contractCall { AppResult.Success(VenueStatus.fromWire(api.unpublish(id).status)) }
 
         /**
-         * `409` trae el motivo en `title` (reservas activas); se muestra tal cual (`055` RF-06).
+         * `409` trae el motivo en `title` (reservas activas); se muestra tal cual (`057` RF-06).
          * `404` y `501` cuentan como endpoint ausente (RF-08), igual que en `unpublish`.
          */
         override suspend fun delete(id: String): AppResult<Unit> =

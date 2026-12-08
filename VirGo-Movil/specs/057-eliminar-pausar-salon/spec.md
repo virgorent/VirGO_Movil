@@ -1,10 +1,10 @@
-# Spec — 055 Eliminar y pausar un salón
+# Spec — 057 Eliminar y pausar un salón
 
 | Campo | Valor |
 |---|---|
-| Módulo | `055-eliminar-pausar-salon` |
+| Módulo | `057-eliminar-pausar-salon` |
 | Versión | 0.1.0 |
-| Estado | Aprobado por ccabrera-dev8 (2026-12-08, «Apruebo 055») |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-08, «Apruebo 055»; se renumeró a 057 porque `055` es el spec de push) |
 | Fecha | 2026-12-08 |
 | Constitución | v1.2.0 |
 | Rol | Propietario de salón |

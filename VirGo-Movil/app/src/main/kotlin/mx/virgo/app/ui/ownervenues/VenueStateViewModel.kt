@@ -16,13 +16,13 @@ import mx.virgo.core.domain.GetMyVenuesUseCase
 import mx.virgo.core.domain.UnpublishVenueUseCase
 import javax.inject.Inject
 
-/** `055`: lo que el dueño pidió hacer con el salón. */
+/** `057`: lo que el dueño pidió hacer con el salón. */
 enum class VenueStateAction {
     PAUSE,
     DELETE,
 }
 
-/** `055` RF-06 a RF-08: por qué no se pudo. */
+/** `057` RF-06 a RF-08: por qué no se pudo. */
 enum class VenueStateError {
     /** 409: reservaciones activas a futuro; `refusal` trae el texto del servidor si vino. */
     ACTIVE_BOOKINGS,

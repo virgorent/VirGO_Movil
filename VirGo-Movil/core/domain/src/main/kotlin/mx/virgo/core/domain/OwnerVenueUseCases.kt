@@ -41,7 +41,7 @@ class PublishVenueUseCase
         suspend operator fun invoke(venueId: String): AppResult<VenueStatus> = repository.publish(venueId)
     }
 
-/** `055` RF-02: pausa un salón publicado. */
+/** `057` RF-02: pausa un salón publicado. */
 class UnpublishVenueUseCase
     @Inject
     constructor(
@@ -50,7 +50,7 @@ class UnpublishVenueUseCase
         suspend operator fun invoke(venueId: String): AppResult<VenueStatus> = repository.unpublish(venueId)
     }
 
-/** `055` RF-04: elimina un salón (baja lógica en el backend). */
+/** `057` RF-04: elimina un salón (baja lógica en el backend). */
 class DeleteVenueUseCase
     @Inject
     constructor(

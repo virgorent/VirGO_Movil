@@ -19,7 +19,7 @@ enum class VenueWizardOutcome {
     SAVED,
     PUBLISHED,
 
-    /** `055`: pausado o eliminado desde «Estado del salón». */
+    /** `057`: pausado o eliminado desde «Estado del salón». */
     PAUSED,
     DELETED,
 }
@@ -29,7 +29,7 @@ data class OwnerVenuesUiState(
     val venues: List<OwnerVenue> = emptyList(),
     val error: AppError? = null,
     val outcome: VenueWizardOutcome? = null,
-    /** Nombre del salón para el aviso de `055` («Eliminamos «…».»). */
+    /** Nombre del salón para el aviso de `057` («Eliminamos «…».»). */
     val outcomeName: String = "",
 )
 

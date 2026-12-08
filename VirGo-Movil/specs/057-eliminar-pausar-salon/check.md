@@ -1,8 +1,8 @@
-# Verificación — 055 Eliminar y pausar un salón
+# Verificación — 057 Eliminar y pausar un salón
 
 | Campo | Valor |
 |---|---|
-| Módulo | `055-eliminar-pausar-salon` |
+| Módulo | `057-eliminar-pausar-salon` |
 | Spec | [spec.md](spec.md) · Plan: [plan.md](plan.md) · Tareas: [task.md](task.md) |
 
 ## 1. Criterios de aceptación
@@ -27,7 +27,7 @@
 
 - RF-06: no hay botón «Ir al calendario»; el texto del aviso dice que se cancelen desde el calendario. Se agrega cuando haya navegación directa desde «Editar salón».
 - RF-09: el salón pausado se sigue viendo como «Borrador» hasta que Rafa responda P-02 (cómo distinguirlo).
-- Contrato propuesto (§8) sin confirmar (T5502): si el backend cambia rutas o códigos, se ajusta el repositorio.
+- Contrato propuesto (§8) sin confirmar (T5702): si el backend cambia rutas o códigos, se ajusta el repositorio.
 
 ## 4. Memoria
 

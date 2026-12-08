@@ -41,13 +41,13 @@ interface OwnerVenuesApi {
         @Path("id") id: String,
     ): PublishVenueResponseDto
 
-    /** `055`: pausa el salón (vuelve a `draft`). Contrato propuesto al backend, P-01 del spec. */
+    /** `057`: pausa el salón (vuelve a `draft`). Contrato propuesto al backend, P-01 del spec. */
     @POST("api/v1/venues/{id}/unpublish")
     suspend fun unpublish(
         @Path("id") id: String,
     ): PublishVenueResponseDto
 
-    /** `055`: baja lógica (backend `030`). 204; 409 con reservas activas a futuro. */
+    /** `057`: baja lógica (backend `030`). 204; 409 con reservas activas a futuro. */
     @DELETE("api/v1/venues/{id}")
     suspend fun delete(
         @Path("id") id: String,

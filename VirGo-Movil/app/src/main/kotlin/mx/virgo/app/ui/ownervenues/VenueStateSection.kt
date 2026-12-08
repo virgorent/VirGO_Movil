@@ -22,7 +22,7 @@ import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
 
 /**
- * `055` RF-01 y RF-03: «Estado del salón» al final de «Editar salón». Pausar solo aparece si está
+ * `057` RF-01 y RF-03: «Estado del salón» al final de «Editar salón». Pausar solo aparece si está
  * publicado; un salón pausado se vuelve a publicar con el botón «Publicar» que ya tiene la pantalla.
  */
 @Composable

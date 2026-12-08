@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 055: pausar y eliminar un salón. -->
+<!-- 057: pausar y eliminar un salón. -->
 <resources>
     <string name="venue_state_title">Estado del salón</string>
     <string name="venue_state_pause">Pausar salón</string>
