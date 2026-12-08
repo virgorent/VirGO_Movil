@@ -32,6 +32,7 @@ El borrado es **definitivo**: no se puede deshacer y el mismo correo puede volve
 | Sesiones, códigos de verificación y de recuperación | Se cierran y se borran |
 | Eventos, invitados y pendientes | Se borran |
 | Favoritos, avisos y mensajes de ayuda | Se borran |
+| Identificador de notificaciones del teléfono | Se borra |
 | Conversaciones del chat y sus mensajes | Se borran para ambas partes |
 | Salones, sus fotos y fechas (propietarios) | Se borran y dejan de aparecer en el catálogo |
 | Perfil de proveedor, galería y agenda (proveedores) | Se borran |

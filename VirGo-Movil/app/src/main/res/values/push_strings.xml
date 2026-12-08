@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 055: notificaciones push. Sin datos personales: el detalle se ve al abrir la app. -->
+    <string name="push_channel_name">Avisos de VirGo</string>
+    <string name="push_channel_description">Cotizaciones, reservas y mensajes nuevos.</string>
+    <string name="push_default_title">VirGo</string>
+    <string name="push_default_body">Tienes una novedad. Toca para verla.</string>
+</resources>

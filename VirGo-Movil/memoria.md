@@ -1344,6 +1344,13 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** Rafa confirmó las rutas tal cual. `draft` con `publishedAt` es «Pausado» (nuevo `VenueStatus.PAUSED`, etiqueta ámbar); sin `publishedAt` es «Borrador». Las cotizaciones siguen al pausar; reservas, reseñas y fotos se conservan al eliminar.
 - **Pendiente:** que Rafa publique su backend, despliegue y prueba en emulador (T5708). Sigue sin botón «Ir al calendario» (RF-06).
 
+### 2026-12-07 · `055` Notificaciones push (FCM)
+
+- **Autor:** Karasu + Claude Code.
+- **Aprobación:** Karasu («sí, programa las notificaciones push»). Reemplaza el borrador `041` (PR #56).
+- **Qué:** registro del token FCM con `POST /devices` al tener sesión y retiro con `DELETE /devices/{id}` antes del logout; `deviceId` y token cifrados con Tink; servicio FCM no exportado; canal «Avisos de VirGo» con texto genérico; al tocar abre la pantalla del rol (mismo mapa que los avisos) o «Avisos»; permiso `POST_NOTIFICATIONS` una sola vez después del login. Firebase se inicia a mano con cuatro datos públicos en `local.properties` o CI: sin ellos la app compila y funciona sin push, y nunca se sube `google-services.json`.
+- **Legal:** aviso de privacidad (token de notificaciones, Firebase Cloud Messaging como encargado) y página de borrar cuenta.
+- **Pendiente:** prueba real en teléfono con el backend `105` desplegado (CA-05).
 ### 2026-12-08 · `056` Revisión de fotos con ML en el teléfono
 
 - **Autor:** Karasu + Claude Code.
