@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.ui.media.rememberImagePicker
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -55,10 +56,16 @@ internal fun VenueWizardRoute(
     venue: OwnerVenue?,
     viewModel: VenueWizardViewModel,
     onClose: (VenueWizardOutcome?) -> Unit,
+    stateViewModel: VenueStateViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(key) { viewModel.start(key, venue) }
+    LaunchedEffect(key) {
+        viewModel.start(key, venue)
+        stateViewModel.reset()
+    }
     val state by viewModel.state.collectAsState()
+    val venueState by stateViewModel.state.collectAsState()
     LaunchedEffect(state.outcome) { state.outcome?.let(onClose) }
+    LaunchedEffect(venueState.done) { venueState.done?.let(onClose) }
     val search by viewModel.addressSearch.state.collectAsState()
     val pickImage = rememberImagePicker(viewModel::addPhoto)
     // Sin permiso, `LocationProvider` devuelve `null` y la pantalla lo explica.
@@ -95,7 +102,18 @@ internal fun VenueWizardRoute(
         },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        if (state.key == key) VenueWizardContent(state, actions, place, photos)
+        val stateSection: @Composable () -> Unit = {
+            val venueId = state.venueId
+            if (state.mode == WizardMode.EDIT && venueId != null) {
+                VenueStateSection(
+                    name = state.form.name,
+                    published = state.published,
+                    state = venueState,
+                    actions = VenueStateActions(stateViewModel::ask) { stateViewModel.apply(venueId) },
+                )
+            }
+        }
+        if (state.key == key) VenueWizardContent(state, actions, place, photos, stateSection)
     }
 }
 
@@ -105,6 +123,7 @@ internal fun VenueWizardContent(
     actions: VenueWizardActions,
     place: VenuePlaceActions = VenuePlaceActions(),
     photos: VenuePhotoActions = VenuePhotoActions(),
+    stateSection: @Composable () -> Unit = {},
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -115,7 +134,7 @@ internal fun VenueWizardContent(
                 .clearFocusOnTap(),
         ) {
             if (state.mode == WizardMode.EDIT && state.section == null) {
-                EditVenueList(state, actions)
+                EditVenueList(state, actions, stateSection)
             } else {
                 WizardTopBar(state, actions)
                 if (state.mode == WizardMode.CREATE) {

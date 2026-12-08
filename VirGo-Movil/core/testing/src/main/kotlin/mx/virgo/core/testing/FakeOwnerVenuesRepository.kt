@@ -15,6 +15,8 @@ class FakeOwnerVenuesRepository : OwnerVenuesRepository {
     var createFailure: AppResult.Failure? = null
     var updateFailure: AppResult.Failure? = null
     var publishFailure: AppResult.Failure? = null
+    var unpublishFailure: AppResult.Failure? = null
+    var deleteFailure: AppResult.Failure? = null
 
     var createCalls: Int = 0
         private set
@@ -23,6 +25,10 @@ class FakeOwnerVenuesRepository : OwnerVenuesRepository {
     var publishCalls: Int = 0
         private set
     var lastIncludeServices: Boolean? = null
+        private set
+    var unpublishCalls: Int = 0
+        private set
+    var deleteCalls: Int = 0
         private set
 
     override suspend fun mine(): AppResult<List<OwnerVenue>> = mineFailure ?: AppResult.Success(venues.toList())
@@ -55,6 +61,21 @@ class FakeOwnerVenuesRepository : OwnerVenuesRepository {
         val index = venues.indexOfFirst { it.id == id }
         if (index >= 0) venues[index] = venues[index].copy(status = VenueStatus.PUBLISHED)
         return AppResult.Success(VenueStatus.PUBLISHED)
+    }
+
+    override suspend fun unpublish(id: String): AppResult<VenueStatus> {
+        unpublishCalls += 1
+        unpublishFailure?.let { return it }
+        val index = venues.indexOfFirst { it.id == id }
+        if (index >= 0) venues[index] = venues[index].copy(status = VenueStatus.DRAFT)
+        return AppResult.Success(VenueStatus.DRAFT)
+    }
+
+    override suspend fun delete(id: String): AppResult<Unit> {
+        deleteCalls += 1
+        deleteFailure?.let { return it }
+        venues.removeAll { it.id == id }
+        return AppResult.Success(Unit)
     }
 }
 

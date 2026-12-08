@@ -93,6 +93,83 @@ class OwnerVenuesScreenTest {
     }
 
     @Test
+    fun pausedAndDeletedOutcomesNameTheVenue() {
+        var outcome by mutableStateOf(VenueWizardOutcome.PAUSED)
+        compose.setContent {
+            VirGoTheme {
+                OwnerVenuesContent(
+                    OwnerVenuesUiState(
+                        loading = false,
+                        venues = listOf(draft),
+                        outcome = outcome,
+                        outcomeName = "Terraza",
+                    ),
+                    {},
+                    {},
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Pausamos «Terraza». Ya no aparece en el catálogo.").assertIsDisplayed()
+        outcome = VenueWizardOutcome.DELETED
+        compose.onNodeWithText("Eliminamos «Terraza».").assertIsDisplayed()
+    }
+
+    @Test
+    fun stateSectionOffersPauseOnlyWhenPublished() {
+        var published by mutableStateOf(true)
+        compose.setContent {
+            VirGoTheme { VenueStateSection("Terraza", published, VenueStateUiState(), VenueStateActions()) }
+        }
+        compose.onNodeWithText("Pausar salón").assertIsDisplayed()
+        compose.onNodeWithText("Eliminar salón").assertIsDisplayed()
+        published = false
+        compose.onAllNodesWithText("Pausar salón").assertCountEquals(0)
+        compose.onNodeWithText("Eliminar salón").assertIsDisplayed()
+    }
+
+    @Test
+    fun deleteAsksBeforeConfirming() {
+        var state by mutableStateOf(VenueStateUiState())
+        var confirmed = 0
+        compose.setContent {
+            VirGoTheme {
+                VenueStateSection(
+                    "Terraza",
+                    true,
+                    state,
+                    VenueStateActions(onAsk = { state = state.copy(asking = it) }, onConfirm = { confirmed++ }),
+                )
+            }
+        }
+        compose.onNodeWithText("Eliminar salón").performClick()
+        compose.onNodeWithText("¿Eliminar «Terraza»?").assertIsDisplayed()
+        compose.onNodeWithText("Volver").performClick()
+        compose.onAllNodesWithText("¿Eliminar «Terraza»?").assertCountEquals(0)
+        assertEquals(0, confirmed)
+        compose.onNodeWithText("Pausar salón").performClick()
+        compose.onNodeWithText("Sí, pausar").performClick()
+        assertEquals(1, confirmed)
+    }
+
+    @Test
+    fun refusalShowsTheServerReasonOrTheDefault() {
+        var state by mutableStateOf(
+            VenueStateUiState(error = VenueStateError.ACTIVE_BOOKINGS, refusal = "Tiene 2 reservaciones activas."),
+        )
+        compose.setContent { VirGoTheme { VenueStateSection("Terraza", false, state, VenueStateActions()) } }
+        compose.onNodeWithText("Tiene 2 reservaciones activas.").assertIsDisplayed()
+        state = VenueStateUiState(error = VenueStateError.ACTIVE_BOOKINGS)
+        compose
+            .onNodeWithText(
+                "No puedes eliminar este salón porque tiene reservaciones próximas. " +
+                    "Cancélalas desde tu calendario o espera a que pasen.",
+            ).assertIsDisplayed()
+        state = VenueStateUiState(error = VenueStateError.UNAVAILABLE)
+        compose.onNodeWithText("Esta función llega pronto.").assertIsDisplayed()
+    }
+
+    @Test
     fun eachScreenHasABigQuestionProgressAndFixedButtons() {
         val state = VenueWizardUiState(key = "k", step = VenueStep.TYPE)
         var next = 0

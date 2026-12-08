@@ -24,7 +24,16 @@ class OwnerVenuesRepositoryImpl
         private val api: OwnerVenuesApi,
     ) : OwnerVenuesRepository {
         override suspend fun mine(): AppResult<List<OwnerVenue>> =
-            safeCall { AppResult.Success(api.mine().data.map { it.toOwnerVenue() }) }
+            safeCall {
+                // `055`: por si el servidor llega a devolver salones eliminados, nunca se muestran.
+                AppResult.Success(
+                    api
+                        .mine()
+                        .data
+                        .filterNot { it.status == DELETED }
+                        .map { it.toOwnerVenue() },
+                )
+            }
 
         /**
          * Si el `POST` se queda sin respuesta (red o tiempo), el servidor pudo haberlo creado:
@@ -53,6 +62,23 @@ class OwnerVenuesRepositoryImpl
         override suspend fun publish(id: String): AppResult<VenueStatus> =
             safeCall { AppResult.Success(VenueStatus.fromWire(api.publish(id).status)) }
 
+        override suspend fun unpublish(id: String): AppResult<VenueStatus> =
+            contractCall { AppResult.Success(VenueStatus.fromWire(api.unpublish(id).status)) }
+
+        /**
+         * `409` trae el motivo en `title` (reservas activas); se muestra tal cual (`055` RF-06).
+         * `404` y `501` cuentan como endpoint ausente (RF-08), igual que en `unpublish`.
+         */
+        override suspend fun delete(id: String): AppResult<Unit> =
+            contractCall {
+                val response = api.delete(id)
+                if (response.code() == HTTP_CONFLICT) {
+                    AppResult.Failure(AppError.Refused(response.problemTitle()))
+                } else {
+                    response.unit()
+                }
+            }
+
         @Suppress("TooGenericExceptionCaught")
         private suspend fun <T> safeCall(block: suspend () -> AppResult<T>): AppResult<T> =
             try {
@@ -63,6 +89,9 @@ class OwnerVenuesRepositoryImpl
                 AppResult.Failure(error.toAppError())
             }
     }
+
+private const val HTTP_CONFLICT = 409
+private const val DELETED = "deleted"
 
 private fun AppError.isUnanswered(): Boolean = this == AppError.Network || this == AppError.Timeout
 

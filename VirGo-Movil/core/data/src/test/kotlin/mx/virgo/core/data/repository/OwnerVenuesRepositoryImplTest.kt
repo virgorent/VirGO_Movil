@@ -140,6 +140,65 @@ class OwnerVenuesRepositoryImplTest {
         }
 
     @Test
+    fun unpublishReturnsTheVenueToDraft() =
+        runTest {
+            server.enqueue(MockResponse().setBody("""{"id":"v1","status":"draft"}"""))
+
+            assertEquals(AppResult.Success(VenueStatus.DRAFT), repository.unpublish("v1"))
+            val request = server.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/api/v1/venues/v1/unpublish", request.path)
+        }
+
+    @Test
+    fun deleteSucceedsOnNoContent() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(204))
+
+            assertEquals(AppResult.Success(Unit), repository.delete("v1"))
+            val request = server.takeRequest()
+            assertEquals("DELETE", request.method)
+            assertEquals("/api/v1/venues/v1", request.path)
+        }
+
+    @Test
+    fun deleteConflictKeepsTheServerReason() =
+        runTest {
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(409)
+                    .setHeader("Content-Type", "application/problem+json")
+                    .setBody("""{"title":"El salón tiene 2 reservaciones activas.","status":409}"""),
+            )
+
+            assertEquals(
+                AppResult.Failure(AppError.Refused("El salón tiene 2 reservaciones activas.")),
+                repository.delete("v1"),
+            )
+        }
+
+    @Test
+    fun deleteMapsOtherStatusCodes() =
+        runTest {
+            server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(AppResult.Failure(AppError.NotFound), repository.delete("v1"))
+            server.enqueue(MockResponse().setResponseCode(401))
+            assertEquals(AppResult.Failure(AppError.Unauthorized), repository.delete("v1"))
+            server.enqueue(MockResponse().setResponseCode(501))
+            assertEquals(AppResult.Failure(AppError.NotFound), repository.delete("v1"))
+            server.enqueue(MockResponse().setResponseCode(501))
+            assertEquals(AppResult.Failure(AppError.NotFound), repository.unpublish("v1"))
+        }
+
+    @Test
+    fun mineHidesDeletedVenues() =
+        runTest {
+            server.enqueue(MockResponse().setBody(MINE_BODY.replace("\"status\":\"draft\"", "\"status\":\"deleted\"")))
+
+            assertTrue((repository.mine() as AppResult.Success).value.isEmpty())
+        }
+
+    @Test
     fun validationErrorsKeepServerFieldKeys() =
         runTest {
             server.enqueue(MockResponse().setBody("""{"data":[]}"""))
