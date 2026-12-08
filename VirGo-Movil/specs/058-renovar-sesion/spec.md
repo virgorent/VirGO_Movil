@@ -92,3 +92,4 @@ El login del backend ya entrega un `refreshToken` válido por 30 días, pero la 
 | P-01 | ¿Te sirve el contrato de arriba, con la misma respuesta que el login? | Rafa |
 | P-02 | ¿El refresh token se rota en cada uso? Si llega uno ya usado, ¿se revoca toda la sesión (detección de reutilización)? | Rafa |
 | P-03 | ¿Hay límite de frecuencia en `/auth/refresh`? Si responde 429, la app lo trata como error de red y reintenta después. | Rafa |
+| P-04 | ¿Cada renovación vuelve a contar los 30 días del refresh token (vigencia deslizante)? Así la sesión no se cierra mientras la persona use la app al menos una vez al mes. Si no, se pide la contraseña cada 30 días desde el login. | Rafa |
