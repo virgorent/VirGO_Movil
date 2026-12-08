@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 056: revisión de la foto en el teléfono antes de subirla. -->
+    <string name="photo_check_title">Revisa la foto</string>
+    <string name="photo_check_unrelated">Esta foto no parece de un salón o evento. ¿Subirla de todos modos?</string>
+    <string name="photo_check_upload">Subir</string>
+    <string name="photo_check_pick_another">Elegir otra</string>
+</resources>

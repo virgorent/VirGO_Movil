@@ -4,7 +4,7 @@ title: Aviso de privacidad — VirGo
 
 # Aviso de privacidad de VirGo
 
-**Última actualización:** 7 de diciembre de 2026
+**Última actualización:** 8 de diciembre de 2026
 
 Este aviso explica qué datos personales trata la aplicación **VirGo** para Android, publicada en Google Play por **KarasuDev**, para qué los usa y cómo puedes ejercer tus derechos. También cubre el sitio web de VirGo ([sección 11](#sitio-web)). Se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).
 
@@ -92,6 +92,7 @@ Usamos la versión gratuita de la API de Gemini. Según sus condiciones, Google 
 - El acceso a la base de datos está restringido a la API.
 - Solo tú y la otra parte pueden ver una conversación, cotización o reserva.
 - Las fotos se suben directamente al almacenamiento con un enlace temporal; antes de publicarlas comprobamos que sean imágenes JPG o PNG de máximo 5 MB.
+- Antes de subir una foto, la app la revisa **en tu teléfono** con un modelo de reconocimiento de imágenes (Google ML Kit, incluido en la app) para avisarte si no parece de un salón o evento. Esa revisión no envía la foto a ningún servicio ni guarda su resultado.
 
 ## 6. Cuánto tiempo conservamos tus datos
 

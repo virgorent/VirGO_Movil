@@ -1329,6 +1329,13 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** registro del token FCM con `POST /devices` al tener sesión y retiro con `DELETE /devices/{id}` antes del logout; `deviceId` y token cifrados con Tink; servicio FCM no exportado; canal «Avisos de VirGo» con texto genérico; al tocar abre la pantalla del rol (mismo mapa que los avisos) o «Avisos»; permiso `POST_NOTIFICATIONS` una sola vez después del login. Firebase se inicia a mano con cuatro datos públicos en `local.properties` o CI: sin ellos la app compila y funciona sin push, y nunca se sube `google-services.json`.
 - **Legal:** aviso de privacidad (token de notificaciones, Firebase Cloud Messaging como encargado) y página de borrar cuenta.
 - **Pendiente:** prueba real en teléfono con el backend `105` desplegado (CA-05).
+### 2026-12-08 · `056` Revisión de fotos con ML en el teléfono
+
+- **Autor:** Karasu + Claude Code.
+- **Estado:** pedido por Karasu (2026-12-08); **pendiente de su visto bueno**.
+- **Qué:** ML Kit Image Labeling (modelo base incluido, sin red ni costo) etiqueta la foto antes de subirla a un salón o a la galería del proveedor; si ninguna etiqueta segura (≥ 0.6) es de salones o eventos, pregunta «Subir / Elegir otra». Si el etiquetado falla, se sube como antes.
+- **Límite:** no bloquea contenido explícito: el modelo base no tiene etiquetas para eso (verificado en la lista oficial). Tampoco sugiere categorías (no encaja en el orden del asistente).
+- **Legal:** aviso de privacidad: la revisión corre en el teléfono y la foto no se envía a ningún servicio para ello.
 ### 2026-12-08 · `058` Mantener la sesión abierta con el refresh token
 
 - **Autor:** ccabrera-dev8 + Claude Code.

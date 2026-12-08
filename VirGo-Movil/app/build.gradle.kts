@@ -130,6 +130,8 @@ dependencies {
     // 055: notificaciones push con Firebase Cloud Messaging.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    // 056: etiquetado de fotos en el teléfono (ML Kit, modelo base incluido; sin red ni costo).
+    implementation(libs.mlkit.image.labeling)
 
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))
