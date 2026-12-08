@@ -23,8 +23,10 @@ class FirebasePushTokenSource
             if (FirebaseApp.getApps(context).isEmpty()) return null
             return suspendCancellableCoroutine { continuation ->
                 FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                    if (!task.isSuccessful) Timber.w("No se obtuvo el token de push")
-                    if (continuation.isActive) continuation.resume(task.result.takeIf { task.isSuccessful })
+                    // task.result lanza si la tarea falló (sin red o sin Google Play Services): se revisa antes.
+                    val token = if (task.isSuccessful) task.result else null
+                    if (token == null) Timber.w("No se obtuvo el token de push")
+                    if (continuation.isActive) continuation.resume(token)
                 }
             }
         }
