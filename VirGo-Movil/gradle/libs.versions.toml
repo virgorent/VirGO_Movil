@@ -28,8 +28,10 @@ tink = "1.24.0"
 pitest = "1.19.0"
 timber = "5.0.1"
 coil = "3.6.3"
+mlkitImageLabeling = "17.0.9"
 
 [libraries]
+mlkit-image-labeling = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkitImageLabeling" }
 maplibre-android = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
