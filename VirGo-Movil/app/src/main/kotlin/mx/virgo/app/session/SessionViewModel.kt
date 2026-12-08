@@ -21,6 +21,7 @@ internal const val LOGOUT_TIMEOUT_MILLIS = 10_000L
 
 /** `055`: retirar el dispositivo de push no debe retrasar el cierre de sesión. */
 internal const val PUSH_UNREGISTER_TIMEOUT_MILLIS = 5_000L
+
 /** `058`: margen para renovar antes de que venza el token de acceso. */
 internal const val RENEW_AHEAD_MILLIS = 60_000L
 
