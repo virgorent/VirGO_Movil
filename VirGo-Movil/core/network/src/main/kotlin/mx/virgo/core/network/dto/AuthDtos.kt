@@ -19,6 +19,12 @@ data class LoginResponseDto(
     val user: UserDto,
 )
 
+/** `058`: cuerpo de `POST /api/v1/auth/refresh` (backend `013`). */
+@Serializable
+data class RefreshRequestDto(
+    val refreshToken: String,
+)
+
 @Serializable
 data class UserDto(
     val id: String,

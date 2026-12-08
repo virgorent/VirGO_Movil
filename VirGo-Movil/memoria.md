@@ -1329,3 +1329,12 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** registro del token FCM con `POST /devices` al tener sesión y retiro con `DELETE /devices/{id}` antes del logout; `deviceId` y token cifrados con Tink; servicio FCM no exportado; canal «Avisos de VirGo» con texto genérico; al tocar abre la pantalla del rol (mismo mapa que los avisos) o «Avisos»; permiso `POST_NOTIFICATIONS` una sola vez después del login. Firebase se inicia a mano con cuatro datos públicos en `local.properties` o CI: sin ellos la app compila y funciona sin push, y nunca se sube `google-services.json`.
 - **Legal:** aviso de privacidad (token de notificaciones, Firebase Cloud Messaging como encargado) y página de borrar cuenta.
 - **Pendiente:** prueba real en teléfono con el backend `105` desplegado (CA-05).
+### 2026-12-08 · `058` Mantener la sesión abierta con el refresh token
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 058»).
+- **Por qué:** la sesión se cerraba a los 15 minutos aunque la persona usara la app (`030` RF-12), y al abrirla otro día había que entrar de nuevo.
+- **Qué:** el refresh token se guarda cifrado (`SessionCodec` v2; la v1 se sigue leyendo). Se renueva un minuto antes de vencer, al abrir con el acceso vencido y tras un 401 (`SessionAuthenticator`), con una sola renovación a la vez. Sin red no se cierra la sesión. El token de acceso sigue durando 15 minutos.
+- **Decisión técnica:** la renovación usa su propio cliente HTTP para no competir por cupo con las peticiones que la esperan.
+- **Pendiente:** backend `013` (`POST /auth/refresh`) con Rafa, sus preguntas P-01 a P-04 y prueba en emulador (T5808). Sin el endpoint la app se comporta como antes.
+- **Contrato confirmado (Rafa, 2026-12-08):** rota en cada uso, desliza 30 días, un token reutilizado revoca la sesión, 429 con `Retry-After`. Su backend sigue en rama local, sin PR.

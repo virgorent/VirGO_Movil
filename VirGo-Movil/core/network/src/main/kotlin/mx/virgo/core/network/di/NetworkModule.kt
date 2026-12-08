@@ -1,10 +1,12 @@
 package mx.virgo.core.network.di
 
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import mx.virgo.core.common.AuthTokenProvider
+import mx.virgo.core.common.SessionRenewer
 import mx.virgo.core.network.BuildConfig
 import mx.virgo.core.network.api.AuthApi
 import mx.virgo.core.network.api.ContactApi
@@ -14,6 +16,7 @@ import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
+import mx.virgo.core.network.api.RefreshApi
 import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
@@ -25,6 +28,7 @@ import mx.virgo.core.network.createHealthApi
 import mx.virgo.core.network.createNoticesApi
 import mx.virgo.core.network.createOkHttpClient
 import mx.virgo.core.network.createProvidersApi
+import mx.virgo.core.network.createRefreshApi
 import mx.virgo.core.network.createUploadsApi
 import mx.virgo.core.network.createUsersApi
 import mx.virgo.core.network.createVenuesApi
@@ -38,8 +42,20 @@ import javax.inject.Singleton
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideOkHttpClient(authTokenProvider: AuthTokenProvider): OkHttpClient =
-        createOkHttpClient(authTokenProvider = authTokenProvider, isDebug = BuildConfig.IS_DEBUGGABLE)
+    fun provideOkHttpClient(
+        authTokenProvider: AuthTokenProvider,
+        // `058`: perezoso para romper el ciclo cliente HTTP → renovación → cliente HTTP.
+        renewer: Lazy<SessionRenewer>,
+    ): OkHttpClient =
+        createOkHttpClient(
+            authTokenProvider = authTokenProvider,
+            isDebug = BuildConfig.IS_DEBUGGABLE,
+            renewer = { renewer.get() },
+        )
+
+    @Provides
+    @Singleton
+    fun provideRefreshApi(): RefreshApi = createRefreshApi(BuildConfig.API_BASE_URL, BuildConfig.IS_DEBUGGABLE)
 
     @Provides
     @Singleton

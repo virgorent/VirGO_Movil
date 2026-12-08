@@ -21,6 +21,8 @@ internal const val LOGOUT_TIMEOUT_MILLIS = 10_000L
 
 /** `055`: retirar el dispositivo de push no debe retrasar el cierre de sesión. */
 internal const val PUSH_UNREGISTER_TIMEOUT_MILLIS = 5_000L
+/** `058`: margen para renovar antes de que venza el token de acceso. */
+internal const val RENEW_AHEAD_MILLIS = 60_000L
 
 @HiltViewModel
 class SessionViewModel
@@ -51,8 +53,12 @@ class SessionViewModel
             viewModelScope.launch {
                 repository.expiration.collectLatest { expiresAt ->
                     if (expiresAt > 0) {
-                        delay(repository.remainingMillis)
-                        viewModelScope.launch { repository.expire() }
+                        // `058` RF-02: se renueva un minuto antes; sin refresh token o sin endpoint vence como antes.
+                        delay((repository.remainingMillis - RENEW_AHEAD_MILLIS).coerceAtLeast(0L))
+                        if (repository.renewAhead() == Renewal.UNAVAILABLE) {
+                            delay(repository.remainingMillis)
+                            viewModelScope.launch { repository.expire() }
+                        }
                     }
                 }
             }
