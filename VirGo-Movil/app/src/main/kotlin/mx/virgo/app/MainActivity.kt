@@ -1,5 +1,6 @@
 package mx.virgo.app
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
+import mx.virgo.app.push.PushLinks
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -22,11 +24,23 @@ class MainActivity : ComponentActivity() {
                 .start()
         }
         super.onCreate(savedInstanceState)
+        // 055: abierta desde una notificación (solo la primera vez, no al rotar).
+        if (savedInstanceState == null) offerPushLink(intent)
         // 042 RF-07: la barra de estado va sobre la franja índigo, con íconos claros.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
         setContent {
             VirGoApp()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        offerPushLink(intent)
+    }
+
+    private fun offerPushLink(intent: Intent?) {
+        intent ?: return
+        PushLinks.offer(intent.getStringExtra(PushLinks.EXTRA_TYPE), intent.getStringExtra(PushLinks.EXTRA_ID))
     }
 }
 

@@ -17,6 +17,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import mx.virgo.app.R
+import mx.virgo.app.push.PushLinks
 import mx.virgo.app.ui.account.AccountProfileScreen
 import mx.virgo.app.ui.account.LocalProfileSections
 import mx.virgo.app.ui.account.SessionIdentity
@@ -117,6 +120,7 @@ private fun BetaWorkspace(
     }
     val back: () -> Unit = { history = history.substringBeforeLast("|", role.home) }
     BackHandler(enabled = history.contains("|"), onBack = back)
+    PushLinkEffect(role, navigate)
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -460,3 +464,17 @@ private fun workspaceScreen(
     SHARED_SCREENS[route]
         ?: CONNECTED_SCREENS[role]?.get(route)
         ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.SECTION
+
+/** `055`: al tocar una notificación se abre la pantalla del rol; si no hay una, «Avisos». */
+@Composable
+private fun PushLinkEffect(
+    role: DemoRole,
+    navigate: (String) -> Unit,
+) {
+    val pushLink by PushLinks.link.collectAsState()
+    LaunchedEffect(pushLink) {
+        val link = pushLink ?: return@LaunchedEffect
+        navigate(pushRoute(role, link))
+        PushLinks.consume(link)
+    }
+}
