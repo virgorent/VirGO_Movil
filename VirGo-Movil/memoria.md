@@ -1321,3 +1321,11 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** bienvenida con tarjetas de sugerencias, respuestas sin burbuja con avatar, negritas y listas, botón de copiar, puntos de «escribiendo», caja redonda fija y un solo aviso de IA.
 - **Verificación:** `ChatMarkdownTest`, `AiScreensTest`, suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
 - **Pendiente:** push y PR de `feat/042-rediseno-0.3.0` cuando ccabrera-dev8 lo indique.
+
+### 2026-12-08 · `055` Eliminar y pausar un salón (spec aprobado)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 055»).
+- **Qué:** sección «Estado del salón» al editar: pausar (sale del catálogo y se puede volver a publicar) y eliminar (baja lógica en el backend, 409 si hay reservas activas a futuro). Mientras no exista el endpoint, «llega pronto».
+- **Por qué:** no había forma de quitar un salón del catálogo; los salones de prueba de producción solo se podían borrar desde la base de datos.
+- **Pendiente:** contrato con Rafa (P-01 a P-03 del spec) y backend `030` en producción antes de programar.

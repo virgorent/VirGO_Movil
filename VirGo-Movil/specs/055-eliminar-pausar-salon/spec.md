@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `055-eliminar-pausar-salon` |
 | Versión | 0.1.0 |
-| Estado | Borrador |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-08, «Apruebo 055») |
 | Fecha | 2026-12-08 |
 | Constitución | v1.2.0 |
 | Rol | Propietario de salón |
