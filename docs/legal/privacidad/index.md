@@ -4,7 +4,7 @@ title: Aviso de privacidad — VirGo
 
 # Aviso de privacidad de VirGo
 
-**Última actualización:** 3 de diciembre de 2026
+**Última actualización:** 7 de diciembre de 2026
 
 Este aviso explica qué datos personales trata la aplicación **VirGo** para Android, publicada en Google Play por **KarasuDev**, para qué los usa y cómo puedes ejercer tus derechos. También cubre el sitio web de VirGo ([sección 11](#sitio-web)). Se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).
 
@@ -38,13 +38,14 @@ VirGo es una plataforma para buscar y contratar salones y proveedores de eventos
 | Eventos, invitados (nombre y teléfono) y pendientes | Cuando planeas un evento | No |
 | Solicitudes de cotización y reservas (fecha, invitados, servicios y el mensaje que escribas) | Cuando cotizas o reservas un salón o proveedor | No |
 | Mensajes del chat | Cuando escribes a un salón, a un proveedor o a un cliente | No |
+| Identificador de notificaciones del teléfono (token de Firebase) | Al iniciar sesión, para avisarte de cotizaciones, reservas y mensajes aunque la app esté cerrada. Se borra al cerrar sesión o borrar tu cuenta | No |
 | Favoritos y avisos dentro de la app | Cuando guardas un favorito o ocurre algo en tus cotizaciones, reservas o mensajes | No |
 | Preguntas al asistente y datos de tu evento (tipo, invitados, presupuesto, horas y fecha) | Cuando usas el asistente o las ideas con IA ([sección 4](#ia)) | No |
 | Mensajes de ayuda (nombre, correo y mensaje) | Cuando escribes desde **Ayuda** | No |
 
 **Si eres propietario o proveedor**, también lo que publicas: nombre comercial, descripción, dirección y ubicación del salón, precios y paquetes, fotos, zonas de servicio y tu agenda de servicios (nombre del evento y del cliente, lugar, fecha y monto). Lo que publicas en el catálogo, incluidas las fotos, lo puede ver cualquier persona que use la app.
 
-**Permisos:** la app solo pide **ubicación aproximada**, y solo cuando la usas. Para subir fotos usa el selector de fotos de Android, que no da acceso a tus archivos. La app **no** pide cámara, contactos ni micrófono, **no** muestra anuncios y **no** usa herramientas de analítica o publicidad de terceros. No tratamos datos personales sensibles. Te pedimos no escribir datos sensibles en el chat, en las cotizaciones ni en el asistente. El sitio web usa Google Analytics solo si lo aceptas ([sección 11](#sitio-web)).
+**Permisos:** la app solo pide **ubicación aproximada**, y solo cuando la usas, y en Android 13 o posterior **permiso para mostrar notificaciones**, una sola vez después de iniciar sesión; si lo niegas, la app funciona igual y los avisos siguen dentro de la app. Para subir fotos usa el selector de fotos de Android, que no da acceso a tus archivos. La app **no** pide cámara, contactos ni micrófono, **no** muestra anuncios y **no** usa herramientas de analítica o publicidad de terceros. No tratamos datos personales sensibles. Te pedimos no escribir datos sensibles en el chat, en las cotizaciones ni en el asistente. El sitio web usa Google Analytics solo si lo aceptas ([sección 11](#sitio-web)).
 
 ## 3. Finalidades
 
@@ -73,6 +74,7 @@ Para operar el servicio usamos proveedores que los tratan **por cuenta nuestra**
 | MongoDB Atlas | Base de datos | Estados Unidos |
 | Upstash | Caché y contadores de uso, con identificadores cifrados con *hash* | Estados Unidos |
 | Google (Gmail) | Envío de correos del servicio | Estados Unidos |
+| Google (Firebase Cloud Messaging) | Entrega de notificaciones *push* al teléfono, con un identificador del dispositivo; la notificación no muestra datos personales en la pantalla de bloqueo | Estados Unidos |
 
 Esto implica una transferencia internacional de datos a encargados, permitida por el artículo 37 de la LFPDPPP sin requerir tu consentimiento.
 
@@ -104,6 +106,7 @@ Usamos la versión gratuita de la API de Gemini. Según sus condiciones, Google 
 | Mensajes de ayuda | Hasta 12 meses |
 | Fotos subidas que no se llegan a publicar | Se borran solas al día siguiente |
 | Sesiones y códigos de verificación o recuperación | Se borran automáticamente cuando vencen |
+| Identificador de notificaciones del teléfono | Hasta que cierras sesión o borras tu cuenta; si deja de ser válido, se borra |
 | Registros técnicos del servidor | 7 días |
 
 ## 7. Tus derechos ARCO y eliminación de cuenta
@@ -120,7 +123,7 @@ VirGo está dirigida a **personas mayores de 18 años**. No recopilamos a sabien
 
 ## 9. Cambios a este aviso
 
-Si cambia lo que la app recopila (por ejemplo, al agregar pagos o notificaciones *push*), actualizaremos este aviso **antes** de activar esa función y cambiaremos la fecha de arriba.
+Si cambia lo que la app recopila (por ejemplo, al agregar pagos), actualizaremos este aviso **antes** de activar esa función y cambiaremos la fecha de arriba.
 
 ## 10. Autoridad
 

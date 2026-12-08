@@ -1,9 +1,25 @@
+import java.util.Properties
+
 plugins {
     id("virgo.android.application")
     id("virgo.android.compose")
     id("virgo.hilt")
     alias(libs.plugins.kotlin.serialization)
 }
+
+// `055`: datos públicos del proyecto Firebase para push. No van en el repositorio: se leen de
+// local.properties (virgo.firebase.*) o de variables de entorno (VIRGO_FIREBASE_*). Sin ellos, la app
+// compila y funciona igual, solo sin notificaciones push.
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+
+fun firebaseValue(key: String): String =
+    (localProperties.getProperty("virgo.firebase.$key") ?: System.getenv("VIRGO_FIREBASE_${key.uppercase()}"))
+        .orEmpty()
+        .replace("\"", "")
 
 android {
     namespace = "mx.virgo.app"
@@ -15,6 +31,10 @@ android {
         // Suite en dispositivo físico (spec 039): cada prueba arranca con los datos de la app borrados.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${firebaseValue("appId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseValue("apiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebaseValue("projectId")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${firebaseValue("senderId")}\"")
     }
 
     val signingKeyStorePath = System.getenv("SIGNING_KEYSTORE_FILE")
@@ -107,6 +127,9 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
+    // 055: notificaciones push con Firebase Cloud Messaging.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))

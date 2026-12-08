@@ -1321,3 +1321,11 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** bienvenida con tarjetas de sugerencias, respuestas sin burbuja con avatar, negritas y listas, botón de copiar, puntos de «escribiendo», caja redonda fija y un solo aviso de IA.
 - **Verificación:** `ChatMarkdownTest`, `AiScreensTest`, suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
 - **Pendiente:** push y PR de `feat/042-rediseno-0.3.0` cuando ccabrera-dev8 lo indique.
+
+### 2026-12-07 · `055` Notificaciones push (FCM)
+
+- **Autor:** Karasu + Claude Code.
+- **Aprobación:** Karasu («sí, programa las notificaciones push»). Reemplaza el borrador `041` (PR #56).
+- **Qué:** registro del token FCM con `POST /devices` al tener sesión y retiro con `DELETE /devices/{id}` antes del logout; `deviceId` y token cifrados con Tink; servicio FCM no exportado; canal «Avisos de VirGo» con texto genérico; al tocar abre la pantalla del rol (mismo mapa que los avisos) o «Avisos»; permiso `POST_NOTIFICATIONS` una sola vez después del login. Firebase se inicia a mano con cuatro datos públicos en `local.properties` o CI: sin ellos la app compila y funciona sin push, y nunca se sube `google-services.json`.
+- **Legal:** aviso de privacidad (token de notificaciones, Firebase Cloud Messaging como encargado) y página de borrar cuenta.
+- **Pendiente:** prueba real en teléfono con el backend `105` desplegado (CA-05).

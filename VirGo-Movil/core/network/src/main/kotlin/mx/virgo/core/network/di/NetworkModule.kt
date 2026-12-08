@@ -8,6 +8,7 @@ import mx.virgo.core.common.AuthTokenProvider
 import mx.virgo.core.network.BuildConfig
 import mx.virgo.core.network.api.AuthApi
 import mx.virgo.core.network.api.ContactApi
+import mx.virgo.core.network.api.DevicesApi
 import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.ImageUploader
@@ -18,6 +19,7 @@ import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
 import mx.virgo.core.network.createAuthApi
 import mx.virgo.core.network.createContactApi
+import mx.virgo.core.network.createDevicesApi
 import mx.virgo.core.network.createFavoritesApi
 import mx.virgo.core.network.createHealthApi
 import mx.virgo.core.network.createNoticesApi
@@ -66,6 +68,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideImageUploader(api: UploadsApi): ImageUploader = ImageUploader(api)
+
+    @Provides
+    @Singleton
+    fun provideDevicesApi(client: OkHttpClient): DevicesApi = createDevicesApi(BuildConfig.API_BASE_URL, client)
 
     @Provides
     @Singleton
