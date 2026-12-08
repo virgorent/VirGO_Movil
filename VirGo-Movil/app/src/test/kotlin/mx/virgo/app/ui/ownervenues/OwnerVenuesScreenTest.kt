@@ -69,6 +69,7 @@ class OwnerVenuesScreenTest {
         }
         compose.onNodeWithText("Borrador").assertIsDisplayed()
         compose.onNodeWithText("Publicado").assertIsDisplayed()
+        compose.onAllNodesWithText("Pausado").assertCountEquals(0)
         compose.onNodeWithText("Salón Las Palmas").performClick()
         assertEquals("v1", opened?.id)
     }
@@ -113,6 +114,15 @@ class OwnerVenuesScreenTest {
         compose.onNodeWithText("Pausamos «Terraza». Ya no aparece en el catálogo.").assertIsDisplayed()
         outcome = VenueWizardOutcome.DELETED
         compose.onNodeWithText("Eliminamos «Terraza».").assertIsDisplayed()
+    }
+
+    @Test
+    fun pausedVenueShowsItsOwnBadge() {
+        val paused = OwnerVenue("v3", sampleVenueDraft(), VenueStatus.PAUSED)
+        compose.setContent {
+            VirGoTheme { OwnerVenuesContent(OwnerVenuesUiState(loading = false, venues = listOf(paused)), {}, {}, {}) }
+        }
+        compose.onNodeWithText("Pausado").assertIsDisplayed()
     }
 
     @Test

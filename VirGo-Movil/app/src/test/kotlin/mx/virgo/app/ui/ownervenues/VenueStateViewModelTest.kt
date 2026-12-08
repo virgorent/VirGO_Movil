@@ -52,7 +52,7 @@ class VenueStateViewModelTest {
         assertEquals(VenueStateAction.PAUSE, vm.state.value.asking)
         vm.apply(VENUE)
         assertEquals(1, repository.unpublishCalls)
-        assertEquals(VenueStatus.DRAFT, repository.venues.single().status)
+        assertEquals(VenueStatus.PAUSED, repository.venues.single().status)
         assertEquals(VenueWizardOutcome.PAUSED, vm.state.value.done)
         assertNull(vm.state.value.asking)
     }

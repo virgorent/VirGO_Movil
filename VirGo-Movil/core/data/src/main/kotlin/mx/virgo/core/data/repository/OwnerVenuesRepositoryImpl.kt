@@ -63,7 +63,11 @@ class OwnerVenuesRepositoryImpl
             safeCall { AppResult.Success(VenueStatus.fromWire(api.publish(id).status)) }
 
         override suspend fun unpublish(id: String): AppResult<VenueStatus> =
-            contractCall { AppResult.Success(VenueStatus.fromWire(api.unpublish(id).status)) }
+            contractCall {
+                // Pausar conserva `publishedAt` (contrato con Rafa, 2026-12-08): un `draft` aquí es «Pausado».
+                val status = VenueStatus.fromWire(api.unpublish(id).status)
+                AppResult.Success(if (status == VenueStatus.DRAFT) VenueStatus.PAUSED else status)
+            }
 
         /**
          * `409` trae el motivo en `title` (reservas activas); se muestra tal cual (`057` RF-06).
@@ -117,7 +121,7 @@ internal fun OwnerVenueDto.toOwnerVenue(): OwnerVenue =
                 categories = categories.toSet(),
                 amenities = amenities.toSet(),
             ),
-        status = VenueStatus.fromWire(status),
+        status = VenueStatus.fromWire(status, publishedAt),
         photos = photos,
         location =
             location?.coordinates?.takeIf { it.size == 2 }?.let { (lng, lat) ->

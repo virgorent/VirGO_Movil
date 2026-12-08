@@ -140,11 +140,11 @@ class OwnerVenuesRepositoryImplTest {
         }
 
     @Test
-    fun unpublishReturnsTheVenueToDraft() =
+    fun unpublishLeavesTheVenuePaused() =
         runTest {
             server.enqueue(MockResponse().setBody("""{"id":"v1","status":"draft"}"""))
 
-            assertEquals(AppResult.Success(VenueStatus.DRAFT), repository.unpublish("v1"))
+            assertEquals(AppResult.Success(VenueStatus.PAUSED), repository.unpublish("v1"))
             val request = server.takeRequest()
             assertEquals("POST", request.method)
             assertEquals("/api/v1/venues/v1/unpublish", request.path)
@@ -188,6 +188,19 @@ class OwnerVenuesRepositoryImplTest {
             assertEquals(AppResult.Failure(AppError.NotFound), repository.delete("v1"))
             server.enqueue(MockResponse().setResponseCode(501))
             assertEquals(AppResult.Failure(AppError.NotFound), repository.unpublish("v1"))
+        }
+
+    @Test
+    fun draftThatWasPublishedIsPaused() =
+        runTest {
+            val paused =
+                MINE_BODY.replace(
+                    "\"status\":\"draft\"",
+                    "\"status\":\"draft\",\"publishedAt\":\"2026-12-01T10:00:00Z\"",
+                )
+            server.enqueue(MockResponse().setBody(paused))
+
+            assertEquals(VenueStatus.PAUSED, (repository.mine() as AppResult.Success).value.single().status)
         }
 
     @Test

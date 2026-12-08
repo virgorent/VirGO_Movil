@@ -67,8 +67,8 @@ class FakeOwnerVenuesRepository : OwnerVenuesRepository {
         unpublishCalls += 1
         unpublishFailure?.let { return it }
         val index = venues.indexOfFirst { it.id == id }
-        if (index >= 0) venues[index] = venues[index].copy(status = VenueStatus.DRAFT)
-        return AppResult.Success(VenueStatus.DRAFT)
+        if (index >= 0) venues[index] = venues[index].copy(status = VenueStatus.PAUSED)
+        return AppResult.Success(VenueStatus.PAUSED)
     }
 
     override suspend fun delete(id: String): AppResult<Unit> {

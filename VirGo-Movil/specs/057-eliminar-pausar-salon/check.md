@@ -26,8 +26,8 @@
 ## 3. Desviaciones
 
 - RF-06: no hay botón «Ir al calendario»; el texto del aviso dice que se cancelen desde el calendario. Se agrega cuando haya navegación directa desde «Editar salón».
-- RF-09: el salón pausado se sigue viendo como «Borrador» hasta que Rafa responda P-02 (cómo distinguirlo).
-- Contrato propuesto (§8) sin confirmar (T5702): si el backend cambia rutas o códigos, se ajusta el repositorio.
+- RF-09: resuelto con `publishedAt` (P-02); «Pausado» en «Mis salones» (`pausedVenueShowsItsOwnBadge`, `draftThatWasPublishedIsPaused`).
+- Contrato confirmado por Rafa el 2026-12-08 (T5702); su implementación del backend aún no está publicada.
 
 ## 4. Memoria
 

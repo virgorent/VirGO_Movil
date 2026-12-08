@@ -1337,3 +1337,9 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Qué:** `VenueStateViewModel` aparte del asistente; un 404 se distingue con «Mis salones»: si el salón sigue ahí, el endpoint falta («llega pronto»); si no, ya no existe. 501 cuenta como endpoint ausente. `mine()` oculta salones con estado `deleted`.
 - **Desviaciones:** sin botón «Ir al calendario» (RF-06) ni etiqueta «Pausado» (RF-09, depende de P-02).
 - **Pendiente:** confirmar contrato con Rafa (T5702), backend `030` y prueba en emulador (T5708).
+
+### 2026-12-08 · `057` contrato confirmado y estado «Pausado»
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Qué:** Rafa confirmó las rutas tal cual. `draft` con `publishedAt` es «Pausado» (nuevo `VenueStatus.PAUSED`, etiqueta ámbar); sin `publishedAt` es «Borrador». Las cotizaciones siguen al pausar; reservas, reseñas y fotos se conservan al eliminar.
+- **Pendiente:** que Rafa publique su backend, despliegue y prueba en emulador (T5708). Sigue sin botón «Ir al calendario» (RF-06).

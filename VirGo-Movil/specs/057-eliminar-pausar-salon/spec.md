@@ -36,7 +36,7 @@ Política del backend, acordada por el equipo el 2026-12-08: **baja lógica**. E
 | ID | Requerimiento |
 |---|---|
 | RF-01 | Al editar un salón **publicado**, al final del resumen aparece la sección **«Estado del salón»** con dos acciones: «Pausar salón» y «Eliminar salón». |
-| RF-02 | **Pausar** pide confirmación: «¿Pausar «{nombre}»? Dejará de aparecer en el catálogo y no recibirás solicitudes nuevas. Tus reservaciones actuales siguen igual. Puedes volver a publicarlo cuando quieras.» Con «Sí, pausar» se llama al endpoint de pausa (§8) y el salón pasa a «Borrador». |
+| RF-02 | **Pausar** pide confirmación: «¿Pausar «{nombre}»? Dejará de aparecer en el catálogo y no recibirás solicitudes nuevas. Tus reservaciones actuales siguen igual. Puedes volver a publicarlo cuando quieras.» Con «Sí, pausar» se llama al endpoint de pausa (§8) y el salón pasa a «Pausado». |
 | RF-03 | Un salón **pausado** (`draft` que ya estuvo publicado) muestra «Volver a publicar», que usa el `POST /venues/{id}/publish` que ya existe, y «Eliminar salón». |
 | RF-04 | **Eliminar** pide confirmación con un texto que dice que **no se puede deshacer**: «¿Eliminar «{nombre}»? Se quitará de VirGo para siempre. Las reservaciones y reseñas pasadas se conservan para tus clientes. Esto no se puede deshacer.» El botón de confirmar es rojo y dice «Sí, eliminar». |
 | RF-05 | Al eliminar con éxito (`DELETE /venues/{id}` → 204), la app vuelve a «Mis salones», muestra «Eliminamos «{nombre}».» y el salón ya no está en la lista. |
@@ -96,8 +96,8 @@ Política del backend, acordada por el equipo el 2026-12-08: **baja lógica**. E
 
 **Reglas del backend que la app da por hechas:** al eliminar, el salón pasa a `deleted` y no vuelve en `GET /venues`, `GET /venues/mine` ni en favoritos. Sus fechas bloqueadas a futuro se borran, las cotizaciones abiertas pasan a `expired` y se invalida la caché del catálogo.
 
-| # | Pregunta | Responsable |
-|---|---|---|
-| P-01 | ¿El endpoint de pausa es `POST /venues/{id}/unpublish` o un `PATCH` de `status`? | Rafa |
-| P-02 | Para mostrar «Pausado» en lugar de «Borrador», ¿`GET /venues/mine` puede incluir `publishedAt` (o un `status: "paused"`)? Si no, se queda «Borrador». | Rafa |
-| P-03 | Al pausar, ¿las cotizaciones abiertas siguen vivas? Propuesta: sí, solo se dejan de recibir nuevas. | Equipo |
+| # | Pregunta | Responsable | Respuesta (Rafa, 2026-12-08) |
+|---|---|---|---|
+| P-01 | ¿El endpoint de pausa es `POST /venues/{id}/unpublish` o un `PATCH` de `status`? | Rafa | `POST /api/v1/venues/{id}/unpublish` → 200 `{id, status:"draft"}`. `DELETE /api/v1/venues/{id}` → 204; 409 Problem Details con reservas activas; 404 si no existe o no es del dueño. |
+| P-02 | Para mostrar «Pausado» en lugar de «Borrador», ¿`GET /venues/mine` puede incluir `publishedAt` (o un `status: "paused"`)? Si no, se queda «Borrador». | Rafa | `publishedAt`: `draft` con `publishedAt` es pausado; `null` es borrador que nunca se publicó. Pausar lo conserva y volver a publicar lo actualiza. |
+| P-03 | Al pausar, ¿las cotizaciones abiertas siguen vivas? Propuesta: sí, solo se dejan de recibir nuevas. | Equipo | Sí, siguen activas. Al eliminar, reservas y reseñas pasadas se conservan con el nombre del salón y la baja lógica mantiene el documento y las fotos. |

@@ -22,12 +22,18 @@ enum class VenueStatus {
     DRAFT,
     REVIEW,
     PUBLISHED,
+
+    /** `057` RF-09: `draft` que ya estuvo publicado (`publishedAt` informado); se vuelve a publicar igual. */
+    PAUSED,
     ;
 
     companion object {
-        fun fromWire(value: String?): VenueStatus =
+        fun fromWire(
+            value: String?,
+            publishedAt: String? = null,
+        ): VenueStatus =
             when (value) {
-                "draft" -> DRAFT
+                "draft" -> if (publishedAt.isNullOrBlank()) DRAFT else PAUSED
                 "published" -> PUBLISHED
                 else -> REVIEW
             }

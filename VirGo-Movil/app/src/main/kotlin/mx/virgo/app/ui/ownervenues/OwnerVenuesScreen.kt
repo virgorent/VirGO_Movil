@@ -161,6 +161,7 @@ internal fun StatusBadge(status: VenueStatus) {
             VenueStatus.DRAFT -> R.string.owner_venues_status_draft to VirGoTone.GRAY
             VenueStatus.REVIEW -> R.string.owner_venues_status_review to VirGoTone.AMBER
             VenueStatus.PUBLISHED -> R.string.owner_venues_status_published to VirGoTone.GREEN
+            VenueStatus.PAUSED -> R.string.owner_venues_status_paused to VirGoTone.AMBER
         }
     VirGoBadge(text = stringResource(text), tone = tone)
 }
