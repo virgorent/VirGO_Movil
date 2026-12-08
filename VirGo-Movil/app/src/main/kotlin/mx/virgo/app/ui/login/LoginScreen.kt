@@ -259,7 +259,7 @@ fun LoginScreenPreview() {
                             ) = AppResult.Failure(AppError.Unknown)
                         },
                     ),
-                    SessionRepository(PreviewTokenStore()),
+                    SessionRepository(PreviewTokenStore(), java.time.Clock.systemUTC()),
                 ),
         )
     }

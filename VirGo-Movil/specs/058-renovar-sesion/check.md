@@ -9,20 +9,26 @@
 
 | Criterio | Evidencia | Estado |
 |---|---|---|
-| CA-01 renovación con la app abierta | — | ⏳ |
-| CA-02 sesión al abrir al día siguiente | — | ⏳ |
-| CA-03 refresh rechazado o vencido | — | ⏳ |
-| CA-04 sin internet | — | ⏳ |
-| CA-05 una sola renovación concurrente | — | ⏳ |
-| CA-06 logout invalida el refresh token | — | ⏳ |
-| CA-07 backend sin `/auth/refresh` | — | ⏳ |
+| CA-01 renovación con la app abierta | `SessionRenewalTest.renewalAheadOfExpiryMovesTheDeadline`; temporizador en `SessionViewModel` | 🟡 falta emulador |
+| CA-02 sesión al abrir al día siguiente | `openingTheAppTheNextDayRenewsBeforeShowingTheSession` | 🟡 falta emulador |
+| CA-03 refresh rechazado o vencido | `rejectedRefreshEndsTheSessionWithTheExpiredNotice`, `SessionCodecTest.renewableAfterAccessExpiresOnlyWhileRefreshIsValid` | ✅ |
+| CA-04 sin internet | `withoutNetworkTheSessionIsKept`, `openingWithoutNetworkKeepsTheSessionUntilItCanRenew` | ✅ |
+| CA-05 una sola renovación concurrente | `concurrentRenewalsCallTheServerOnlyOnce`, `alreadyRenewedTokenIsReusedWithoutCallingTheServer` | ✅ |
+| CA-06 logout invalida el refresh token | Backend (`POST /auth/logout` borra la sesión) | ⏳ backend |
+| CA-07 backend sin `/auth/refresh` | `backendWithoutTheEndpointBehavesAsBefore`; 404/501 en `SessionRefreshRepositoryImplTest` | ✅ |
 
 ## 2. Calidad
 
-- [ ] ktlint, detekt y lint en verde.
-- [ ] Pruebas unitarias en verde.
+- [x] ktlint, detekt y lint en verde (2026-12-08).
+- [x] Pruebas unitarias en verde (2026-12-08).
 - [ ] Prueba en emulador (T5808).
 
-## 3. Memoria
+## 3. Notas de implementación
 
-- [ ] Entrada en `memoria.md` al cerrar.
+- La renovación va en un cliente HTTP propio (`createRefreshApi`): si usara el mismo, varias peticiones esperando la renovación podían ocupar todos los cupos de OkHttp para el servidor y trabarla.
+- El `Authenticator` no renueva `POST /auth/logout` ni `/auth/refresh`, y solo reintenta una vez.
+- RF-06 «al volver a primer plano»: el reintento lo hace la siguiente petición con 401; no hay un disparador aparte al volver a primer plano.
+
+## 4. Memoria
+
+- [x] Entrada en `memoria.md` (2026-12-08).
