@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 043/048: solo ubicación aproximada, pedida al tocar «Cerca de mí» o «Usar mi ubicación». -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- 055: notificaciones push (Android 13+). Se pide una sola vez después de iniciar sesión. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".VirGoApplication"
@@ -22,5 +24,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 055: push con Firebase Cloud Messaging; solo lo usa el sistema, no otras apps. -->
+        <service
+            android:name=".push.VirGoMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="virgo_avisos" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_virgo" />
+        <!-- Sin Firebase Analytics ni recolección automática (`105` §7). -->
+        <meta-data
+            android:name="firebase_analytics_collection_deactivated"
+            android:value="true" />
     </application>
 </manifest>

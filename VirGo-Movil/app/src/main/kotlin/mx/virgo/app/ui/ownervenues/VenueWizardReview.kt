@@ -60,6 +60,7 @@ internal fun ReviewStep(
 internal fun EditVenueList(
     state: VenueWizardUiState,
     actions: VenueWizardActions,
+    stateSection: @Composable () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = actions.onCancel, enabled = !state.busy) {
@@ -100,6 +101,7 @@ internal fun EditVenueList(
                     ),
             )
         }
+        stateSection()
     }
 }
 

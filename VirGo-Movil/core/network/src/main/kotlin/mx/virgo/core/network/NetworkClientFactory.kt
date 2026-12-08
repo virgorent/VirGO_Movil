@@ -8,6 +8,7 @@ import mx.virgo.core.common.AuthTokenProvider
 import mx.virgo.core.common.SessionRenewer
 import mx.virgo.core.network.api.AuthApi
 import mx.virgo.core.network.api.ContactApi
+import mx.virgo.core.network.api.DevicesApi
 import mx.virgo.core.network.api.FavoritesApi
 import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
@@ -64,6 +65,11 @@ fun createUploadsApi(
     baseUrl: String,
     client: OkHttpClient = defaultOkHttpClient(),
 ): UploadsApi = createRetrofit(baseUrl, client).create(UploadsApi::class.java)
+
+fun createDevicesApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): DevicesApi = createRetrofit(baseUrl, client).create(DevicesApi::class.java)
 
 fun createNoticesApi(
     baseUrl: String,

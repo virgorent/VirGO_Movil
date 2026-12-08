@@ -21,7 +21,7 @@ class SecurityDeviceTest {
     private val packageName: String = targetContext.packageName
 
     @Test
-    fun appRequestsInternetAndOnlyCoarseLocationAsDangerousPermission() {
+    fun appRequestsInternetAndOnlyApprovedDangerousPermissions() {
         val requested =
             packageManager
                 .getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
@@ -66,6 +66,9 @@ class SecurityDeviceTest {
 
     private companion object {
         const val EMULATOR_HOST = "10.0.2.2"
-        val ALLOWED_DANGEROUS = setOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+        // 043/048: ubicación aproximada; 055: notificaciones push (Android 13+).
+        val ALLOWED_DANGEROUS =
+            setOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
     }
 }

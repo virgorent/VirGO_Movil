@@ -28,6 +28,14 @@ private val NOTICE_LINKS: Map<DemoRole, Map<String, String>> =
             ),
     )
 
+/** `055`: pantalla que abre un push; «Avisos» si el rol no tiene una para ese tipo. */
+internal fun pushRoute(
+    role: DemoRole,
+    link: String,
+): String = noticeRoute(role, link) ?: NOTICES_ROUTE
+
+internal const val NOTICES_ROUTE = "notifications"
+
 internal fun noticeRoute(
     role: DemoRole,
     link: String,

@@ -66,7 +66,7 @@ fun OwnerVenuesRoute(
             viewModel = wizardViewModel,
             onClose = { outcome ->
                 openKey = null
-                listViewModel.refresh(outcome)
+                listViewModel.refresh(outcome, editing?.draft?.name.orEmpty())
             },
         )
     }
@@ -80,7 +80,7 @@ internal fun OwnerVenuesContent(
     onOpen: (OwnerVenue) -> Unit,
 ) {
     VirGoPageBody {
-        state.outcome?.let { OutcomeNotice(it) }
+        state.outcome?.let { OutcomeNotice(it, state.outcomeName) }
         if (state.error != null && state.venues.isNotEmpty()) {
             ErrorBanner(
                 message = listErrorText(state.error),
@@ -161,22 +161,25 @@ internal fun StatusBadge(status: VenueStatus) {
             VenueStatus.DRAFT -> R.string.owner_venues_status_draft to VirGoTone.GRAY
             VenueStatus.REVIEW -> R.string.owner_venues_status_review to VirGoTone.AMBER
             VenueStatus.PUBLISHED -> R.string.owner_venues_status_published to VirGoTone.GREEN
+            VenueStatus.PAUSED -> R.string.owner_venues_status_paused to VirGoTone.AMBER
         }
     VirGoBadge(text = stringResource(text), tone = tone)
 }
 
 @Composable
-private fun OutcomeNotice(outcome: VenueWizardOutcome) {
+private fun OutcomeNotice(
+    outcome: VenueWizardOutcome,
+    name: String,
+) {
     VirGoCard(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         VirGoRow(
             title =
-                stringResource(
-                    if (outcome == VenueWizardOutcome.PUBLISHED) {
-                        R.string.owner_venues_published_message
-                    } else {
-                        R.string.owner_venues_saved_message
-                    },
-                ),
+                when (outcome) {
+                    VenueWizardOutcome.PUBLISHED -> stringResource(R.string.owner_venues_published_message)
+                    VenueWizardOutcome.SAVED -> stringResource(R.string.owner_venues_saved_message)
+                    VenueWizardOutcome.PAUSED -> stringResource(R.string.owner_venues_paused_message, name)
+                    VenueWizardOutcome.DELETED -> stringResource(R.string.owner_venues_deleted_message, name)
+                },
             icon = Icons.Outlined.CheckCircle,
             tone = VirGoTone.GREEN,
             standalone = false,

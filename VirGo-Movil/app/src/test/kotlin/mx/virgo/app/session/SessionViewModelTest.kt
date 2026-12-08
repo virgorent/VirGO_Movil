@@ -41,11 +41,12 @@ class SessionViewModelTest {
 
     private val account = FakeAccountRepository()
     private val store = FakeSessionTokenStore()
+    private val push = FakePushDeviceRegistry()
 
     private suspend fun signedIn(): Pair<SessionRepository, SessionViewModel> {
         val repository = SessionRepository(store, clock)
         repository.establish(sampleAuthSession())
-        return repository to SessionViewModel(repository, LogoutUseCase(account))
+        return repository to SessionViewModel(repository, LogoutUseCase(account), push)
     }
 
     @Test
@@ -150,7 +151,7 @@ class SessionViewModelTest {
     fun startsUnauthenticatedAndObservesLoginAndLogout() =
         runTest {
             val repository = SessionRepository(FakeSessionTokenStore(), clock)
-            val viewModel = SessionViewModel(repository, LogoutUseCase(account))
+            val viewModel = SessionViewModel(repository, LogoutUseCase(account), push)
             assertFalse(viewModel.state.value.loading)
             assertNull(viewModel.state.value.session)
             repository.establish(sampleAuthSession())
@@ -165,7 +166,7 @@ class SessionViewModelTest {
         runTest {
             val repository = SessionRepository(FakeSessionTokenStore(), clock)
             repository.establish(sampleAuthSession())
-            val viewModel = SessionViewModel(repository, LogoutUseCase(account))
+            val viewModel = SessionViewModel(repository, LogoutUseCase(account), push)
             advanceTimeBy(STORED_LIFETIME)
             runCurrent()
             assertNull(viewModel.state.value.session)
@@ -177,7 +178,7 @@ class SessionViewModelTest {
         runTest {
             val repository = SessionRepository(FakeSessionTokenStore(), clock)
             repository.establish(sampleAuthSession())
-            val viewModel = SessionViewModel(repository, LogoutUseCase(account))
+            val viewModel = SessionViewModel(repository, LogoutUseCase(account), push)
             advanceTimeBy(1)
             repository.establish(sampleAuthSession())
             advanceTimeBy(STORED_LIFETIME - 1)
@@ -186,6 +187,37 @@ class SessionViewModelTest {
             advanceTimeBy(1)
             runCurrent()
             assertNull(viewModel.state.value.session)
+        }
+
+    @Test
+    fun activeSessionRegistersThePushDevice() =
+        runTest {
+            signedIn()
+            runCurrent()
+            assertEquals(listOf("sync"), push.events)
+        }
+
+    @Test
+    fun logoutRetiresThePushDeviceBeforeRevokingTheSession() =
+        runTest {
+            val (_, viewModel) = signedIn()
+            runCurrent()
+            viewModel.logout()
+            runCurrent()
+            assertEquals(listOf("sync", "unregister", "forget"), push.events)
+            assertEquals(1, account.logoutCalls)
+        }
+
+    @Test
+    fun expiredSessionOnlyForgetsThePushDeviceLocally() =
+        runTest {
+            val repository = SessionRepository(FakeSessionTokenStore(), clock)
+            repository.establish(sampleAuthSession())
+            SessionViewModel(repository, LogoutUseCase(account), push)
+            runCurrent()
+            advanceTimeBy(STORED_LIFETIME)
+            runCurrent()
+            assertEquals(listOf("sync", "forget"), push.events)
         }
 }
 
