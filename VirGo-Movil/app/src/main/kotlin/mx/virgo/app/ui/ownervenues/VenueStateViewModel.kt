@@ -86,9 +86,12 @@ class VenueStateViewModel
                         VenueStateAction.PAUSE -> unpublishVenue(venueId)
                         VenueStateAction.DELETE -> deleteVenue(venueId)
                     }
-                when (result) {
-                    is AppResult.Success -> mutableState.value = VenueStateUiState(done = action.outcome())
-                    is AppResult.Failure -> fail(venueId, result.error)
+                when {
+                    result is AppResult.Success -> mutableState.value = VenueStateUiState(done = action.outcome())
+                    // 409 al pausar = ya no estaba publicado (otro teléfono lo pausó): el fin es el mismo.
+                    action == VenueStateAction.PAUSE && (result as AppResult.Failure).error.isConflict() ->
+                        mutableState.value = VenueStateUiState(done = VenueWizardOutcome.PAUSED)
+                    else -> fail(venueId, (result as AppResult.Failure).error)
                 }
             }
         }
@@ -116,6 +119,8 @@ class VenueStateViewModel
         private suspend fun stillMine(venueId: String): Boolean =
             (getMyVenues() as? AppResult.Success)?.value?.any { it.id == venueId } ?: true
     }
+
+private fun AppError.isConflict(): Boolean = this == AppError.Conflict || this is AppError.Refused
 
 private fun VenueStateAction.outcome(): VenueWizardOutcome =
     when (this) {

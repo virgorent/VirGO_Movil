@@ -91,6 +91,16 @@ class VenueStateViewModelTest {
     }
 
     @Test
+    fun pauseConflictMeansItWasAlreadyPaused() {
+        repository.unpublishFailure = AppResult.Failure(AppError.Conflict)
+        val vm = viewModel()
+        vm.ask(VenueStateAction.PAUSE)
+        vm.apply(VENUE)
+        assertEquals(VenueWizardOutcome.PAUSED, vm.state.value.done)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
     fun notFoundWhileStillListedMeansTheServerLacksTheEndpoint() {
         repository.unpublishFailure = AppResult.Failure(AppError.NotFound)
         val vm = viewModel()
