@@ -27,6 +27,7 @@
 
 - La renovación va en un cliente HTTP propio (`createRefreshApi`): si usara el mismo, varias peticiones esperando la renovación podían ocupar todos los cupos de OkHttp para el servidor y trabarla.
 - El `Authenticator` no renueva `POST /auth/logout` ni `/auth/refresh`, y solo reintenta una vez.
+- Rafa revoca toda la sesión si llega un refresh token ya usado: por eso importa que la app haga una sola renovación a la vez (CA-05) y guarde el token nuevo antes de soltar el `Mutex`.
 - RF-06 «al volver a primer plano»: el reintento lo hace la siguiente petición con 401; no hay un disparador aparte al volver a primer plano.
 
 ## 4. Memoria

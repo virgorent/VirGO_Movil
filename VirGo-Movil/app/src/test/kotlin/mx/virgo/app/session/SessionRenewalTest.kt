@@ -110,6 +110,18 @@ class SessionRenewalTest {
         }
 
     @Test
+    fun rateLimitedRenewalKeepsTheSessionLikeNoNetwork() =
+        runTest {
+            val session = repository()
+            session.establish(sampleAuthSession())
+            answer = AppResult.Failure(AppError.RateLimited)
+
+            assertNull(session.renew("sample-access-token"))
+            assertEquals(Renewal.OFFLINE, session.renewAhead())
+            assertTrue(session.state.value.session != null)
+        }
+
+    @Test
     fun openingTheAppTheNextDayRenewsBeforeShowingTheSession() =
         runTest {
             repository().establish(sampleAuthSession())

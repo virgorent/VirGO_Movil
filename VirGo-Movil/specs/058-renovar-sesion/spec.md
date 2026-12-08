@@ -87,9 +87,9 @@ El login del backend ya entrega un `refreshToken` válido por 30 días, pero la 
 | Cerrar sesión | `POST /api/v1/auth/logout` (ya existe) | Borra la sesión del servidor; el refresh token deja de servir. |
 | Borrar cuenta | `DELETE /api/v1/users/me` (ya existe) | Borra todas las sesiones de la cuenta. |
 
-| # | Pregunta | Responsable |
-|---|---|---|
-| P-01 | ¿Te sirve el contrato de arriba, con la misma respuesta que el login? | Rafa |
-| P-02 | ¿El refresh token se rota en cada uso? Si llega uno ya usado, ¿se revoca toda la sesión (detección de reutilización)? | Rafa |
-| P-03 | ¿Hay límite de frecuencia en `/auth/refresh`? Si responde 429, la app lo trata como error de red y reintenta después. | Rafa |
-| P-04 | ¿Cada renovación vuelve a contar los 30 días del refresh token (vigencia deslizante)? Así la sesión no se cierra mientras la persona use la app al menos una vez al mes. Si no, se pide la contraseña cada 30 días desde el login. | Rafa |
+| # | Pregunta | Responsable | Respuesta (Rafa, 2026-12-08) |
+|---|---|---|---|
+| P-01 | ¿Te sirve el contrato de arriba, con la misma respuesta que el login? | Rafa | Sí, tal cual; devuelve lo mismo que el login. |
+| P-02 | ¿El refresh token se rota en cada uso? Si llega uno ya usado, ¿se revoca toda la sesión (detección de reutilización)? | Rafa | Sí a las dos: rota en cada uso y un token reutilizado revoca toda la sesión. Logout y borrar cuenta también invalidan los refresh tokens. |
+| P-03 | ¿Hay límite de frecuencia en `/auth/refresh`? Si responde 429, la app lo trata como error de red y reintenta después. | Rafa | Usa el límite global y responde 429 con `Retry-After`. La app lo trata como sin red: conserva la sesión y reintenta con la siguiente petición. |
+| P-04 | ¿Cada renovación vuelve a contar los 30 días del refresh token (vigencia deslizante)? Así la sesión no se cierra mientras la persona use la app al menos una vez al mes. Si no, se pide la contraseña cada 30 días desde el login. | Rafa | Sí: cada renovación válida desliza la vigencia otros 30 días. |
