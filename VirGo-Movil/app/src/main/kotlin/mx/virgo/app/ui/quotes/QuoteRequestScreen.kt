@@ -144,7 +144,16 @@ private fun RequestForm(
         }
     }
     QuoteTextField(
-        label = stringResource(R.string.quote_message),
+        label =
+            stringResource(
+                if (state.draft.targetType ==
+                    QuoteTarget.PROVIDER
+                ) {
+                    R.string.quote_message_provider
+                } else {
+                    R.string.quote_message
+                },
+            ),
         value = state.draft.message,
         errorText = state.errorFor(QuoteField.MESSAGE),
         onValueChange = actions.onMessage,

@@ -78,6 +78,8 @@ private fun ConversationDto.toConversation(): Conversation =
         lastMessage = lastMessage.orEmpty(),
         lastAt = lastAt.toInstantOrNull(),
         unread = unread.coerceAtLeast(0),
+        target = ConversationTarget.entries.firstOrNull { it.wire == target.type } ?: ConversationTarget.VENUE,
+        otherUserId = otherUserId,
     )
 
 private fun MessageDto.toMessage(): Message = Message(id, text, sentAt.toInstantOrNull(), mine)

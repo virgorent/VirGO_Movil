@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 063: denunciar y bloquear (requisito de Google Play para contenido de usuarios). -->
+    <string name="safety_report">Denunciar</string>
+    <string name="safety_block">Bloquear</string>
+    <string name="safety_report_title">¿Por qué lo denuncias?</string>
+    <string name="safety_reason_spam">Spam o publicidad</string>
+    <string name="safety_reason_inappropriate">Contenido inapropiado</string>
+    <string name="safety_reason_harassment">Acoso u ofensas</string>
+    <string name="safety_reason_fraud">Fraude o estafa</string>
+    <string name="safety_reason_other">Otro motivo</string>
+    <string name="safety_details">Cuéntanos más (opcional)</string>
+    <string name="safety_send">Enviar denuncia</string>
+    <string name="safety_reported">Gracias. Revisaremos tu denuncia.</string>
+    <string name="safety_block_title">¿Bloquear a esta persona?</string>
+    <string name="safety_block_body">Ninguno de los dos podrá mandar mensajes al otro. Puedes desbloquearla en Perfil → Personas bloqueadas.</string>
+    <string name="safety_blocked">Bloqueaste a esta persona.</string>
+    <string name="safety_failed">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="messages_blocked">No puedes enviar mensajes a esta persona.</string>
+</resources>

@@ -128,7 +128,10 @@ class ProviderAgendaViewModel
         fun openForm(gig: Gig?) {
             ui.value =
                 ui.value.copy(
-                    form = gig?.let(GigForm::from) ?: GigForm(date = ui.value.monday.toString()),
+                    form =
+                        gig?.let(
+                            GigForm::from,
+                        ) ?: GigForm(date = maxOf(ui.value.monday, LocalDate.now()).toString()),
                     notice = null,
                 )
         }

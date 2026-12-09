@@ -58,6 +58,8 @@
     <string name="provider_publish">Publicar</string>
     <string name="provider_saved">Guardado.</string>
     <string name="provider_published">Publicado.</string>
+    <string name="provider_pause">Pausar perfil</string>
+    <string name="provider_paused">Pausado: ya no apareces en el catálogo. Toca «Publicar» para volver.</string>
     <string name="provider_save_failed">No pudimos guardar. Inténtalo de nuevo.</string>
 
     <!-- 027 · Inicio y agenda -->

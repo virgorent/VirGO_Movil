@@ -19,7 +19,7 @@ Guía para subir una versión de la app Android de VirGo (`mx.virgo.app`) a Goog
 | B2 | ~~La app no tiene icono~~ | Móvil | ✅ Resuelto en el PR #10: icono adaptativo provisional ("V" blanca sobre morado) y `docs/play/icon-512.png`. Cambiarlo por el logo final antes de producción |
 | B3 | ~~`allowBackup` no está declarado~~ | Móvil | ✅ Resuelto en el PR #10: `allowBackup="false"` y `dataExtractionRules` que excluyen el DataStore y el *keyset* del token |
 | B4 | ~~No hay aviso de privacidad ni página de eliminación de cuenta~~ | Equipo | ✅ Resuelto en el PR #14: `docs/legal/` publicado con GitHub Pages (`main`, `/docs`); las URL de la sección 6 responden 200 |
-| B5 | Eliminar la cuenta desde la app | Móvil | 🔄 La API ya tiene `DELETE /api/v1/users/me` en producción (PR #26 del backend, probado el 2026-11-15). Falta el botón en Perfil. Mientras tanto, la URL de `eliminar-cuenta/` permite pedirlo por correo |
+| B5 | Eliminar la cuenta desde la app | Móvil | ✅ Botón en Perfil para todos los roles (`021`, `053` RF-15), con `DELETE /api/v1/users/me`. La URL de `eliminar-cuenta/` sigue como vía alterna |
 | B6 | ~~No hay cuenta de prueba en producción para el revisor de Google~~ | Base de datos | ✅ Resuelto: `revisor.play@virgo.mx` existe en la base `virgo` y su contraseña está en *Detalles de acceso* de Play Console. **No se borra.** Faltan datos de ejemplo para que el catálogo no salga vacío |
 
 ## 2. Qué necesitas instalado

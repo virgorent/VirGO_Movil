@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.refresh.RefreshableContent
+import mx.virgo.app.ui.safety.LocalSafetyActions
+import mx.virgo.app.ui.safety.SafetySubject
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
@@ -47,7 +49,9 @@ import mx.virgo.core.designsystem.components.VirGoRow
 import mx.virgo.core.designsystem.components.VirGoRowDivider
 import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.domain.Conversation
+import mx.virgo.core.domain.ConversationTarget
 import mx.virgo.core.domain.Message
+import mx.virgo.core.domain.ReportTarget
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -113,7 +117,11 @@ private fun Inbox(
                     title = stringResource(R.string.messages_empty),
                     text =
                         stringResource(
-                            if (state.isOwner) R.string.messages_empty_owner else R.string.messages_empty_client,
+                            when {
+                                state.isProvider -> R.string.messages_empty_provider
+                                state.isOwner -> R.string.messages_empty_owner
+                                else -> R.string.messages_empty_client
+                            },
                         ),
                     iconVector = Icons.Outlined.ChatBubbleOutline,
                 )
@@ -173,7 +181,17 @@ private fun Thread(
             )
         else -> Unit
     }
-    thread.messages.forEach { MessageBubble(it) }
+    // `063` RF-01 y RF-03: denunciar o bloquear a la otra persona del chat.
+    thread.conversation.otherUserId?.let { other ->
+        LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.USER, other, blockUserId = other))
+    }
+    val them =
+        when {
+            state.isOwner -> R.string.messages_them_client
+            thread.conversation.target == ConversationTarget.PROVIDER -> R.string.messages_them_provider
+            else -> R.string.messages_them
+        }
+    thread.messages.forEach { MessageBubble(it, stringResource(them)) }
     Composer(state, actions)
 }
 
@@ -183,6 +201,20 @@ private fun Compose(
     state: MessagesUiState,
     actions: MessagesActions,
 ) {
+    if (composing.fixed) {
+        val name =
+            composing.venues
+                .firstOrNull()
+                ?.second
+                .orEmpty()
+        Text(
+            stringResource(R.string.messages_write_to, name),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Composer(state, actions)
+        return
+    }
     Text(stringResource(R.string.messages_pick_venue), style = MaterialTheme.typography.titleSmall)
     if (composing.venues.isEmpty()) {
         Text(stringResource(R.string.messages_no_venues), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -203,7 +235,7 @@ private fun Composer(
 ) {
     if (state.sendFailed) {
         Text(
-            stringResource(R.string.messages_send_failed),
+            stringResource(if (state.blocked) R.string.messages_blocked else R.string.messages_send_failed),
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -226,9 +258,12 @@ private fun Composer(
 }
 
 @Composable
-private fun MessageBubble(message: Message) {
+private fun MessageBubble(
+    message: Message,
+    them: String,
+) {
     val colors = MaterialTheme.colorScheme
-    val author = stringResource(if (message.mine) R.string.messages_me else R.string.messages_them)
+    val author = if (message.mine) stringResource(R.string.messages_me) else them
     val time = message.sentAt?.let(::formatTime).orEmpty()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.mine) Arrangement.End else Arrangement.Start) {
         Column(

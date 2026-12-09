@@ -20,6 +20,7 @@ import mx.virgo.core.domain.toDraft
 import javax.inject.Inject
 
 /** Callbacks del perfil del proveedor (`026`), agrupados para probar el contenido sin `ViewModel`. */
+@Suppress("LongParameterList") // Un callback por control del formulario.
 class ProviderProfileActions(
     val onDraft: (ProviderDraft) -> Unit = {},
     val onAddPackage: () -> Unit = {},
@@ -28,6 +29,8 @@ class ProviderProfileActions(
     /** `true` publica (RF-03); `false` solo guarda. */
     val onSubmit: (publish: Boolean) -> Unit = {},
     val onRetry: () -> Unit = {},
+    /** `062` RF-04: pausar el perfil publicado. */
+    val onPause: () -> Unit = {},
 )
 
 /** Agrega o quita una zona de servicio. */
@@ -47,6 +50,7 @@ internal fun ProviderDraft.toggleZone(zone: String): ProviderDraft =
 enum class ProfileNotice {
     SAVED,
     PUBLISHED,
+    PAUSED,
     FAILED,
 }
 
@@ -157,6 +161,23 @@ class ProviderProfileViewModel
                 return
             }
             submit(publish = true)
+        }
+
+        /** `062` RF-04: deja de aparecer en el catálogo sin borrar el perfil; se vuelve a publicar con «Publicar». */
+        fun pause() {
+            val current = ui.value
+            if (current.saving || !current.published) return
+            ui.value = current.copy(saving = true, notice = null)
+            viewModelScope.launch {
+                when (val result = repository.unpublish()) {
+                    is AppResult.Success ->
+                        ui.value = ui.value.copy(saving = false, provider = result.value, notice = ProfileNotice.PAUSED)
+                    is AppResult.Failure -> {
+                        session.loadFor(result.error) ?: return@launch
+                        ui.value = ui.value.copy(saving = false, notice = ProfileNotice.FAILED)
+                    }
+                }
+            }
         }
 
         private fun submit(publish: Boolean) {

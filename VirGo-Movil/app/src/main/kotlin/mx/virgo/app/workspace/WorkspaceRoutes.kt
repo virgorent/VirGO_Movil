@@ -68,7 +68,7 @@ private val ROUTE_ALIASES: Map<DemoRole, Map<String, String>> =
                 "invitation" to "guests",
             ),
         DemoRole.OWNER to mapOf("venueEditor" to "ownerVenues", "ownerRequest" to "ownerRequests"),
-        DemoRole.PROVIDER to emptyMap(),
+        DemoRole.PROVIDER to mapOf("providerRequest" to "providerRequests"),
     )
 
 internal fun resolveRoute(

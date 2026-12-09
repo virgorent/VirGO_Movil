@@ -237,6 +237,8 @@ data class ProviderMonthStats(
     }
 }
 
+// Un método por ruta del contrato de proveedores; dividirlo separaría llamadas del mismo recurso.
+@Suppress("TooManyFunctions")
 interface ProvidersRepository {
     suspend fun catalog(category: ProviderCategory? = null): AppResult<List<Provider>>
 
@@ -252,6 +254,9 @@ interface ProvidersRepository {
     suspend fun update(draft: ProviderDraft): AppResult<Provider>
 
     suspend fun publish(): AppResult<Provider>
+
+    /** `062` RF-04: pausa el perfil (`status=draft`); deja de aparecer en el catálogo. */
+    suspend fun unpublish(): AppResult<Provider> = AppResult.Failure(AppError.NotFound)
 
     /** `049`: reemplaza la galería en ese orden (`PATCH /providers/me {gallery:[{url,order}]}`). */
     suspend fun setGallery(urls: List<String>): AppResult<Provider> = AppResult.Failure(AppError.NotFound)
