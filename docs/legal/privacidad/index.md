@@ -93,7 +93,7 @@ Usamos la versión gratuita de la API de Gemini. Según sus condiciones, Google 
 - Solo tú y la otra parte pueden ver una conversación, cotización o reserva.
 - Las fotos se suben directamente al almacenamiento con un enlace temporal; antes de publicarlas comprobamos que sean imágenes JPG o PNG de máximo 5 MB.
 - Antes de subir una foto, la app la revisa **en tu teléfono** con un modelo de reconocimiento de imágenes (Google ML Kit, incluido en la app) para avisarte si no parece de un salón o evento. Esa revisión no envía la foto a ningún servicio ni guarda su resultado.
-- Antes de publicar una foto, el servidor la revisa con **Amazon Rekognition** para detectar contenido inapropiado (desnudez explícita, violencia, símbolos de odio y similares). Si la foto no está permitida, se borra y no se publica. Solo se analiza la imagen, sin tu nombre ni otros datos, y guardamos únicamente si fue aceptada o rechazada. Hemos indicado a AWS que no use esas imágenes para mejorar sus servicios.
+- Antes de publicar una foto, el servidor la revisa con **Amazon Rekognition** para detectar contenido inapropiado (desnudez explícita, violencia, símbolos de odio y similares). Si la foto no está permitida, se borra y no se publica. Solo se analiza la imagen, sin tu nombre ni otros datos. Si la foto es aceptada no guardamos nada del análisis; si es rechazada, el registro técnico guarda solo la categoría detectada, sin la foto ni tu usuario. Hemos indicado a AWS que no use esas imágenes para mejorar sus servicios.
 
 ## 6. Cuánto tiempo conservamos tus datos
 
