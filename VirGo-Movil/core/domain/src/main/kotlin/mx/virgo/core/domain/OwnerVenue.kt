@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 
@@ -21,12 +22,18 @@ enum class VenueStatus {
     DRAFT,
     REVIEW,
     PUBLISHED,
+
+    /** `057` RF-09: `draft` que ya estuvo publicado (`publishedAt` informado); se vuelve a publicar igual. */
+    PAUSED,
     ;
 
     companion object {
-        fun fromWire(value: String?): VenueStatus =
+        fun fromWire(
+            value: String?,
+            publishedAt: String? = null,
+        ): VenueStatus =
             when (value) {
-                "draft" -> DRAFT
+                "draft" -> if (publishedAt.isNullOrBlank()) DRAFT else PAUSED
                 "published" -> PUBLISHED
                 else -> REVIEW
             }
@@ -83,4 +90,10 @@ interface OwnerVenuesRepository {
     ): AppResult<OwnerVenue>
 
     suspend fun publish(id: String): AppResult<VenueStatus>
+
+    /** `057`: quita el salón del catálogo sin borrarlo. Sin endpoint responde `NotFound`. */
+    suspend fun unpublish(id: String): AppResult<VenueStatus> = AppResult.Failure(AppError.NotFound)
+
+    /** `057`: elimina el salón. `Refused` trae el motivo del 409 (reservas activas). */
+    suspend fun delete(id: String): AppResult<Unit> = AppResult.Failure(AppError.NotFound)
 }

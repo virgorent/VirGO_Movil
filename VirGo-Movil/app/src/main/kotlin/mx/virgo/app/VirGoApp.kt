@@ -45,6 +45,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import mx.virgo.app.dev.DevMenu
 import mx.virgo.app.navigation.VirGoNavHost
+import mx.virgo.app.push.NotificationPermissionRequest
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionViewModel
 import mx.virgo.core.designsystem.components.LocalVirGoTopBar
@@ -79,6 +80,7 @@ fun VirGoApp() {
                 noticeScope.launch { snackbarHostState.showSnackbar(endMessage) }
             }
         }
+        NotificationPermissionRequest(signedIn = sessionState.session != null)
         val topBar = remember { VirGoTopBarState() }
         StatusBarIcons(lightIcons = topBar.lightIcons)
         CompositionLocalProvider(

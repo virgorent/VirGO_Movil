@@ -1322,6 +1322,42 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Verificación:** `ChatMarkdownTest`, `AiScreensTest`, suite completa en verde y prueba en el teléfono de ccabrera-dev8 (2026-12-07).
 - **Pendiente:** push y PR de `feat/042-rediseno-0.3.0` cuando ccabrera-dev8 lo indique.
 
+### 2026-12-08 · `057` Eliminar y pausar un salón (spec aprobado)
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Aprobación:** ccabrera-dev8 («Apruebo 055»; se renumeró a 057 porque `055` es el spec de push de Karasu, PR #74).
+- **Qué:** sección «Estado del salón» al editar: pausar (sale del catálogo y se puede volver a publicar) y eliminar (baja lógica en el backend, 409 si hay reservas activas a futuro). Mientras no exista el endpoint, «llega pronto».
+- **Por qué:** no había forma de quitar un salón del catálogo; los salones de prueba de producción solo se podían borrar desde la base de datos.
+- **Pendiente:** contrato con Rafa (P-01 a P-03 del spec) y backend `030` en producción antes de programar.
+
+### 2026-12-08 · `057` programado con el contrato propuesto
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Decisión:** ccabrera-dev8 pidió programarlo sin esperar a Rafa («Prográmalo ya»), con `DELETE /api/v1/venues/{id}` y `POST /api/v1/venues/{id}/unpublish` como en §8 del spec.
+- **Qué:** `VenueStateViewModel` aparte del asistente; un 404 se distingue con «Mis salones»: si el salón sigue ahí, el endpoint falta («llega pronto»); si no, ya no existe. 501 cuenta como endpoint ausente. `mine()` oculta salones con estado `deleted`.
+- **Desviaciones:** sin botón «Ir al calendario» (RF-06) ni etiqueta «Pausado» (RF-09, depende de P-02).
+- **Pendiente:** confirmar contrato con Rafa (T5702), backend `030` y prueba en emulador (T5708).
+
+### 2026-12-08 · `057` contrato confirmado y estado «Pausado»
+
+- **Autor:** ccabrera-dev8 + Claude Code.
+- **Qué:** Rafa confirmó las rutas tal cual. `draft` con `publishedAt` es «Pausado» (nuevo `VenueStatus.PAUSED`, etiqueta ámbar); sin `publishedAt` es «Borrador». Las cotizaciones siguen al pausar; reservas, reseñas y fotos se conservan al eliminar.
+- **Pendiente:** que Rafa publique su backend, despliegue y prueba en emulador (T5708). Sigue sin botón «Ir al calendario» (RF-06).
+
+### 2026-12-07 · `055` Notificaciones push (FCM)
+
+- **Autor:** Karasu + Claude Code.
+- **Aprobación:** Karasu («sí, programa las notificaciones push»). Reemplaza el borrador `041` (PR #56).
+- **Qué:** registro del token FCM con `POST /devices` al tener sesión y retiro con `DELETE /devices/{id}` antes del logout; `deviceId` y token cifrados con Tink; servicio FCM no exportado; canal «Avisos de VirGo» con texto genérico; al tocar abre la pantalla del rol (mismo mapa que los avisos) o «Avisos»; permiso `POST_NOTIFICATIONS` una sola vez después del login. Firebase se inicia a mano con cuatro datos públicos en `local.properties` o CI: sin ellos la app compila y funciona sin push, y nunca se sube `google-services.json`.
+- **Legal:** aviso de privacidad (token de notificaciones, Firebase Cloud Messaging como encargado) y página de borrar cuenta.
+- **Pendiente:** prueba real en teléfono con el backend `105` desplegado (CA-05).
+### 2026-12-08 · `056` Revisión de fotos con ML en el teléfono
+
+- **Autor:** Karasu + Claude Code.
+- **Estado:** pedido por Karasu (2026-12-08); **pendiente de su visto bueno**.
+- **Qué:** ML Kit Image Labeling (modelo base incluido, sin red ni costo) etiqueta la foto antes de subirla a un salón o a la galería del proveedor; si ninguna etiqueta segura (≥ 0.6) es de salones o eventos, pregunta «Subir / Elegir otra». Si el etiquetado falla, se sube como antes.
+- **Límite:** no bloquea contenido explícito: el modelo base no tiene etiquetas para eso (verificado en la lista oficial). Tampoco sugiere categorías (no encaja en el orden del asistente).
+- **Legal:** aviso de privacidad: la revisión corre en el teléfono y la foto no se envía a ningún servicio para ello.
 ### 2026-12-08 · `058` Mantener la sesión abierta con el refresh token
 
 - **Autor:** ccabrera-dev8 + Claude Code.

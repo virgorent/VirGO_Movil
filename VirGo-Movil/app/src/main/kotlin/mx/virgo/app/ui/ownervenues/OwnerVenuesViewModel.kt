@@ -18,6 +18,10 @@ import mx.virgo.core.domain.OwnerVenue
 enum class VenueWizardOutcome {
     SAVED,
     PUBLISHED,
+
+    /** `057`: pausado o eliminado desde «Estado del salón». */
+    PAUSED,
+    DELETED,
 }
 
 data class OwnerVenuesUiState(
@@ -25,6 +29,8 @@ data class OwnerVenuesUiState(
     val venues: List<OwnerVenue> = emptyList(),
     val error: AppError? = null,
     val outcome: VenueWizardOutcome? = null,
+    /** Nombre del salón para el aviso de `057` («Eliminamos «…».»). */
+    val outcomeName: String = "",
 )
 
 @HiltViewModel
@@ -44,8 +50,11 @@ class OwnerVenuesViewModel
         }
 
         /** Recarga la lista; `outcome` se muestra una vez arriba de la lista. */
-        fun refresh(outcome: VenueWizardOutcome? = null) {
-            mutableState.value = mutableState.value.copy(outcome = outcome)
+        fun refresh(
+            outcome: VenueWizardOutcome? = null,
+            name: String = "",
+        ) {
+            mutableState.value = mutableState.value.copy(outcome = outcome, outcomeName = name)
             refreshController.launch {
                 mutableState.value = mutableState.value.copy(loading = !loaded, error = null)
                 val result = getMyVenues()

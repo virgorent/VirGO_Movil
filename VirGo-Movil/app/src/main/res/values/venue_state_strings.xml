@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 057: pausar y eliminar un salón. -->
+<resources>
+    <string name="venue_state_title">Estado del salón</string>
+    <string name="venue_state_pause">Pausar salón</string>
+    <string name="venue_state_pause_hint">Deja de aparecer en el catálogo. Lo vuelves a publicar cuando quieras.</string>
+    <string name="venue_state_delete">Eliminar salón</string>
+    <string name="venue_state_delete_hint">Se quita de VirGo para siempre.</string>
+    <string name="venue_state_pause_title">¿Pausar «%1$s»?</string>
+    <string name="venue_state_pause_body">Dejará de aparecer en el catálogo y no recibirás solicitudes nuevas. Tus reservaciones actuales siguen igual. Puedes volver a publicarlo cuando quieras.</string>
+    <string name="venue_state_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="venue_state_delete_body">Se quitará de VirGo para siempre. Las reservaciones y reseñas pasadas se conservan para tus clientes. Esto no se puede deshacer.</string>
+    <string name="venue_state_yes_pause">Sí, pausar</string>
+    <string name="venue_state_yes_delete">Sí, eliminar</string>
+    <string name="venue_state_back">Volver</string>
+    <string name="venue_state_saving">Guardando…</string>
+    <string name="venue_state_error_bookings">No puedes eliminar este salón porque tiene reservaciones próximas. Cancélalas desde tu calendario o espera a que pasen.</string>
+    <string name="venue_state_error_gone">Este salón ya no existe. Actualizamos tu lista.</string>
+    <string name="venue_state_error_unavailable">Esta función llega pronto.</string>
+    <string name="venue_state_error_failed">No pudimos guardar el cambio. Inténtalo de nuevo.</string>
+    <string name="owner_venues_paused_message">Pausamos «%1$s». Ya no aparece en el catálogo.</string>
+    <string name="owner_venues_deleted_message">Eliminamos «%1$s».</string>
+</resources>

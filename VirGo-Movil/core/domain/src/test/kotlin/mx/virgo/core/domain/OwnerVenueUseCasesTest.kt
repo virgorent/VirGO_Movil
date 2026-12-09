@@ -35,6 +35,16 @@ class OwnerVenueUseCasesTest {
             calls += "publish:$id"
             return publishResult
         }
+
+        override suspend fun unpublish(id: String): AppResult<VenueStatus> {
+            calls += "unpublish:$id"
+            return AppResult.Success(VenueStatus.DRAFT)
+        }
+
+        override suspend fun delete(id: String): AppResult<Unit> {
+            calls += "delete:$id"
+            return AppResult.Failure(AppError.Refused("Tiene reservaciones activas."))
+        }
     }
 
     private val repository = RecordingRepository()
@@ -69,5 +79,14 @@ class OwnerVenueUseCasesTest {
         runTest {
             assertEquals(AppResult.Success(emptyList<OwnerVenue>()), GetMyVenuesUseCase(repository)())
             assertEquals(listOf("mine"), repository.calls)
+        }
+
+    @Test
+    fun unpublishAndDeleteDelegate() =
+        runTest {
+            assertEquals(AppResult.Success(VenueStatus.DRAFT), UnpublishVenueUseCase(repository)("v1"))
+            val deleted = DeleteVenueUseCase(repository)("v1")
+            assertEquals(AppError.Refused("Tiene reservaciones activas."), (deleted as AppResult.Failure).error)
+            assertEquals(listOf("unpublish:v1", "delete:v1"), repository.calls)
         }
 }

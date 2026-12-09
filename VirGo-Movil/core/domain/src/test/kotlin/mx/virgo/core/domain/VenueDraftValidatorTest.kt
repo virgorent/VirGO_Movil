@@ -132,5 +132,7 @@ class VenueDraftValidatorTest {
         assertEquals(VenueStatus.REVIEW, VenueStatus.fromWire("review"))
         assertEquals(VenueStatus.REVIEW, VenueStatus.fromWire("unknown"))
         assertEquals(VenueStatus.REVIEW, VenueStatus.fromWire(null))
+        assertEquals(VenueStatus.PAUSED, VenueStatus.fromWire("draft", "2026-12-01T10:00:00Z"))
+        assertEquals(VenueStatus.DRAFT, VenueStatus.fromWire("draft", ""))
     }
 }

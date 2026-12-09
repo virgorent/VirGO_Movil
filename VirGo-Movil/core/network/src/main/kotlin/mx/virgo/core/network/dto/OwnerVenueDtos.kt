@@ -22,6 +22,8 @@ data class OwnerVenueDto(
     val categories: List<String> = emptyList(),
     val amenities: List<String> = emptyList(),
     val status: String? = null,
+    /** `057`: fecha de la última publicación; con `status` `draft` significa «Pausado». */
+    val publishedAt: String? = null,
     val photos: List<String> = emptyList(),
     val location: VenueLocationDto? = null,
 )
