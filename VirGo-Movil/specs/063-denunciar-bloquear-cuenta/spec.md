@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Módulo | `063-denunciar-bloquear-cuenta` |
-| Estado | Pendiente de aprobación de ccabrera-dev8 |
+| Estado | Aprobado por ccabrera-dev8 en chat (2026-12-09) |
 | Versión | 0.1.0 |
 | Fecha | 2026-12-09 |
 | Constitución | v1.2.0 |
