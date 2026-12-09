@@ -59,7 +59,7 @@ class RecoveryRepositoryImplTest {
 
             val result = repository.forgotPassword("ana@ejemplo.mx")
 
-            assertEquals(AppError.Server("trace-429"), (result as AppResult.Failure).error)
+            assertEquals("trace-429", ((result as AppResult.Failure).error as AppError.Server).traceId)
         }
 
     @Test
@@ -69,7 +69,7 @@ class RecoveryRepositoryImplTest {
 
             val result = repository.forgotPassword("ana@ejemplo.mx")
 
-            assertEquals(AppError.Server("trace-abc-123"), (result as AppResult.Failure).error)
+            assertEquals("trace-abc-123", ((result as AppResult.Failure).error as AppError.Server).traceId)
         }
 
     @Test

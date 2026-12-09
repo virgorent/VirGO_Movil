@@ -28,6 +28,7 @@ import mx.virgo.app.R
 import mx.virgo.app.ui.media.PhotoGallery
 import mx.virgo.app.ui.media.PhotoGalleryActions
 import mx.virgo.app.ui.media.rememberCheckedImagePicker
+import mx.virgo.app.ui.media.uploadMessage
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.designsystem.components.EmptyState
@@ -60,6 +61,8 @@ data class GalleryUiState(
     val uploading: Boolean = false,
     val saving: Boolean = false,
     val problem: GalleryProblem? = null,
+    /** `061`: mensaje del servidor al rechazar la foto; tiene prioridad sobre el texto genérico. */
+    val message: String? = null,
 ) {
     val idle: Boolean get() = !uploading && !saving
 }
@@ -99,14 +102,14 @@ class ProviderGalleryViewModel
                 !current.idle -> return
                 current.photos.size >= ImageUpload.MAX_PHOTOS ->
                     ui.value =
-                        current.copy(problem = GalleryProblem.TOO_MANY)
-                !image.isAccepted -> ui.value = current.copy(problem = GalleryProblem.BAD_IMAGE)
+                        current.copy(problem = GalleryProblem.TOO_MANY, message = null)
+                !image.isAccepted -> ui.value = current.copy(problem = GalleryProblem.BAD_IMAGE, message = null)
                 else -> upload(image)
             }
         }
 
         private fun upload(image: ImageUpload) {
-            ui.value = ui.value.copy(uploading = true, problem = null)
+            ui.value = ui.value.copy(uploading = true, problem = null, message = null)
             viewModelScope.launch {
                 when (val url = media.upload(image, VenueMediaRepository.PROVIDER_PHOTO)) {
                     is AppResult.Success -> save(ui.value.photos + url.value)
@@ -127,7 +130,7 @@ class ProviderGalleryViewModel
         }
 
         private suspend fun save(urls: List<String>) {
-            ui.value = ui.value.copy(uploading = false, saving = true, problem = null)
+            ui.value = ui.value.copy(uploading = false, saving = true, problem = null, message = null)
             when (val saved = providers.setGallery(urls)) {
                 is AppResult.Success -> ui.value = ui.value.copy(saving = false, photos = saved.value.gallery)
                 is AppResult.Failure -> fail(saved.error, upload = false)
@@ -144,7 +147,8 @@ class ProviderGalleryViewModel
                     upload && error is AppError.Validation -> GalleryProblem.BAD_IMAGE
                     else -> GalleryProblem.SERVER
                 }
-            ui.value = ui.value.copy(uploading = false, saving = false, problem = problem)
+            val message = if (upload) uploadMessage(error) else null
+            ui.value = ui.value.copy(uploading = false, saving = false, problem = problem, message = message)
         }
     }
 
@@ -201,7 +205,7 @@ internal fun ProviderGalleryContent(
                     PhotoGallery(state.photos, state.idle, state.uploading, actions)
                     state.problem?.let {
                         Text(
-                            stringResource(it.text()),
+                            state.message ?: stringResource(it.text()),
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         )

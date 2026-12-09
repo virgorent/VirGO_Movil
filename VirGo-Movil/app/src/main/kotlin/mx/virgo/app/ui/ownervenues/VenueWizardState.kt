@@ -56,6 +56,8 @@ data class VenueWizardUiState(
     val savedPhotos: List<String> = emptyList(),
     val uploading: Boolean = false,
     val photoProblem: MediaProblem? = null,
+    /** `061`: mensaje del servidor al rechazar la foto (moderación); tiene prioridad sobre el texto genérico. */
+    val photoMessage: String? = null,
     val fieldErrors: Map<VenueField, FieldProblem> = emptyMap(),
     val busy: Boolean = false,
     val locating: Boolean = false,

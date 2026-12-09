@@ -1376,3 +1376,8 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Pendiente:** aprobación del spec (T5901). Sin cambios en el backend.
 
 - Aprobado por ccabrera-dev8 («Apruebo 059») e implementado T5902–T5909: 404 → error con «Reintentar» o «ya no está disponible», sin pantallas «Próximamente», textos demo solo en debug y recarga con cada aviso (`PushEvents`). Falta T5910 (emulador).
+
+### 2026-12-08 · `061` Mensaje del servidor al rechazar una foto
+
+- A pedido de Karasu (backend #112, spec `907`, Rekognition): 400 muestra `errors.file[0]`, 503 muestra `title`; aplica al asistente del salón y a la galería del proveedor. `AppError.Server` gana `title`.
+- `060` (modelo de desnudos en el teléfono) queda en pausa en `feat/060-filtro-desnudos`, sin subir: la moderación del servidor lo cubre.

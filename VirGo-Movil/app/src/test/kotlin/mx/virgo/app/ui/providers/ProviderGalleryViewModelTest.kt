@@ -110,6 +110,23 @@ class ProviderGalleryViewModelTest {
         assertEquals(GalleryProblem.SERVER, vm.state.value.problem)
     }
 
+    /** `061`: la foto rechazada por la moderación muestra el texto del servidor. */
+    @Test
+    fun moderatedPhotoShowsTheServerMessage() {
+        val blocked = "La foto no está permitida: contiene contenido inapropiado."
+        repos.upload = AppResult.Failure(AppError.Validation(mapOf("file" to listOf(blocked))))
+        val vm = vm()
+        vm.addPhoto(jpg)
+        assertEquals(GalleryProblem.BAD_IMAGE, vm.state.value.problem)
+        assertEquals(blocked, vm.state.value.message)
+        repos.upload = AppResult.Failure(AppError.Server(null, "No pudimos revisar la foto. Intenta de nuevo."))
+        vm.addPhoto(jpg)
+        assertEquals("No pudimos revisar la foto. Intenta de nuevo.", vm.state.value.message)
+        repos.upload = AppResult.Failure(AppError.Validation(emptyMap()))
+        vm.addPhoto(jpg)
+        assertEquals(null, vm.state.value.message)
+    }
+
     @Test
     fun coverAndRemove() {
         repos.mine = AppResult.Success(provider(listOf("https://cdn/a.jpg", "https://cdn/b.jpg")))

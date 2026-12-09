@@ -90,7 +90,7 @@ class AccountRepositoryImplTest {
                     .setBody("""{"title":"Error","status":500,"traceId":"trace-9"}"""),
             )
 
-            assertEquals(AppResult.Failure(AppError.Server("trace-9")), repository.getProfile())
+            assertEquals("trace-9", ((repository.getProfile() as AppResult.Failure).error as AppError.Server).traceId)
         }
 
     @Test
