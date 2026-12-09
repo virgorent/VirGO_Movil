@@ -14,8 +14,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.refresh.RefreshableContent
+import mx.virgo.app.ui.ConfirmDeleteDialog
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
@@ -55,13 +60,11 @@ internal fun OwnerReviewsContent(
     VirGoPageBody {
         VenuePicker(state.venues.map { it.id to it.draft.name }, state.venueId, actions.onVenue)
         val reviews = state.reviews
-        if (state.status in listOf(ReviewsStatus.FAILED, ReviewsStatus.UNAVAILABLE) && reviews != null) {
+        if (state.status == ReviewsStatus.FAILED && reviews != null) {
             ErrorBanner(stringResource(R.string.tools_error))
         }
         when {
             state.status == ReviewsStatus.LOADING -> LoadingState()
-            state.status == ReviewsStatus.UNAVAILABLE && reviews == null ->
-                Text(stringResource(R.string.reviews_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.status == ReviewsStatus.FAILED && reviews == null -> ErrorBanner(stringResource(R.string.tools_error))
             reviews == null || reviews.reviews.isEmpty() ->
                 Text(stringResource(R.string.reviews_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -162,15 +165,28 @@ fun ReviewForm(
     bookingId: String,
     viewModel: ReviewFormViewModel = hiltViewModel(key = "review-$bookingId"),
 ) {
+    LaunchedEffect(venueId) { viewModel.load(venueId) }
     val state by viewModel.state.collectAsState()
-    ReviewFormContent(state, onEdit = viewModel::edit, onPublish = { viewModel.publish(venueId, bookingId) })
+    ReviewFormContent(
+        state,
+        onEdit = viewModel::edit,
+        onPublish = { viewModel.publish(venueId, bookingId) },
+        mineActions = MyReviewActions(onEdit = viewModel::startEditing, onDelete = viewModel::delete),
+    )
 }
+
+/** `064` RF-03: acciones sobre la reseña propia. */
+class MyReviewActions(
+    val onEdit: () -> Unit = {},
+    val onDelete: () -> Unit = {},
+)
 
 @Composable
 internal fun ReviewFormContent(
     state: ReviewFormState,
     onEdit: (ReviewFormState) -> Unit,
     onPublish: () -> Unit,
+    mineActions: MyReviewActions = MyReviewActions(),
 ) {
     state.outcome?.let { outcome ->
         Text(
@@ -187,10 +203,13 @@ internal fun ReviewFormContent(
         )
     }
     if (!state.open) {
-        if (state.outcome == null) {
-            VirGoOutlinedButton(onClick = { onEdit(state.copy(open = true)) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.reviews_rate_venue))
-            }
+        val mine = state.mine
+        when {
+            mine != null -> MyReview(mine, state.sending, mineActions)
+            state.outcome == null || state.outcome == ReviewOutcome.DELETED ->
+                VirGoOutlinedButton(onClick = { onEdit(state.copy(open = true)) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.reviews_rate_venue))
+                }
         }
         return
     }
@@ -216,9 +235,42 @@ internal fun ReviewFormContent(
     VirGoButton(
         onClick = onPublish,
         enabled = state.canPublish,
-        text = stringResource(R.string.reviews_publish),
+        text = stringResource(if (state.mine == null) R.string.reviews_publish else R.string.reviews_save),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** `064` RF-03: la reseña que ya escribió esta persona, con editar y borrar. */
+@Composable
+private fun MyReview(
+    mine: Review,
+    sending: Boolean,
+    actions: MyReviewActions,
+) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    Text(stringResource(R.string.reviews_yours), style = MaterialTheme.typography.titleSmall)
+    Text(
+        pluralStringResource(R.plurals.reviews_stars, mine.stars, mine.stars),
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Text(mine.text)
+    Row {
+        TextButton(onClick = actions.onEdit, enabled = !sending) { Text(stringResource(R.string.reviews_edit)) }
+        TextButton(onClick = { confirm = true }, enabled = !sending) {
+            Text(stringResource(R.string.reviews_delete), color = MaterialTheme.colorScheme.error)
+        }
+    }
+    if (confirm) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.reviews_delete_title),
+            body = stringResource(R.string.reviews_delete_body),
+            onConfirm = {
+                confirm = false
+                actions.onDelete()
+            },
+            onDismiss = { confirm = false },
+        )
+    }
 }
 
 private fun ReviewOutcome.text(): Int =
@@ -226,6 +278,8 @@ private fun ReviewOutcome.text(): Int =
         ReviewOutcome.PUBLISHED -> R.string.reviews_published
         ReviewOutcome.ALREADY -> R.string.reviews_already
         ReviewOutcome.NOT_ALLOWED -> R.string.reviews_not_allowed
-        ReviewOutcome.UNAVAILABLE -> R.string.reviews_unavailable
+        ReviewOutcome.GONE -> R.string.reviews_venue_gone
         ReviewOutcome.FAILED -> R.string.reviews_failed
+        ReviewOutcome.UPDATED -> R.string.reviews_updated
+        ReviewOutcome.DELETED -> R.string.reviews_deleted
     }

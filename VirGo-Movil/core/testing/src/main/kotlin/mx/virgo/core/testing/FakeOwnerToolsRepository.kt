@@ -57,6 +57,23 @@ class FakeReviewsRepository : ReviewsRepository {
         reviewId: String,
         text: String,
     ): AppResult<Review> = failure ?: AppResult.Success(sampleReview().copy(reply = ReviewReply(text, null)))
+
+    val updated = mutableListOf<Triple<String, Int, String>>()
+    val deleted = mutableListOf<String>()
+
+    override suspend fun update(
+        reviewId: String,
+        stars: Int,
+        text: String,
+    ): AppResult<Review> {
+        updated += Triple(reviewId, stars, text)
+        return failure ?: AppResult.Success(sampleReview().copy(id = reviewId, stars = stars, text = text, mine = true))
+    }
+
+    override suspend fun delete(reviewId: String): AppResult<Unit> {
+        deleted += reviewId
+        return failure ?: AppResult.Success(Unit)
+    }
 }
 
 fun sampleVenueTools(): OwnerVenueTools =

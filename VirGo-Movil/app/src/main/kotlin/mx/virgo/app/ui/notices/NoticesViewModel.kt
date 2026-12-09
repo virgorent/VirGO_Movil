@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
-import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Notice
 import mx.virgo.core.domain.NoticesRepository
@@ -18,7 +18,6 @@ import javax.inject.Inject
 enum class NoticesStatus {
     LOADING,
     READY,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -36,16 +35,19 @@ class NoticesViewModel
     constructor(
         private val repository: NoticesRepository,
         private val session: SessionRepository,
+        private val pushEvents: PushEvents = PushEvents(),
     ) : ViewModel() {
         private val ui = MutableStateFlow(NoticesUiState())
         val state: StateFlow<NoticesUiState> = ui.asStateFlow()
 
         init {
+            // `059` RF-07: un aviso nuevo recarga sin pantalla de carga.
+            viewModelScope.launch { pushEvents.events.collect { refresh() } }
             refresh()
         }
 
         fun refresh() {
-            ui.value = ui.value.copy(status = NoticesStatus.LOADING)
+            if (ui.value.notices.isEmpty()) ui.value = ui.value.copy(status = NoticesStatus.LOADING)
             viewModelScope.launch {
                 ui.value =
                     when (val result = repository.getNotices()) {
@@ -53,15 +55,8 @@ class NoticesViewModel
                             NoticesUiState(NoticesStatus.READY, result.value.sortedByDescending { it.createdAt })
                         is AppResult.Failure -> {
                             if (session.endsSession(result.error)) return@launch
-                            val status =
-                                if (result.error ==
-                                    AppError.NotFound
-                                ) {
-                                    NoticesStatus.UNAVAILABLE
-                                } else {
-                                    NoticesStatus.FAILED
-                                }
-                            ui.value.copy(status = status)
+                            // `059` RF-02: un 404 es un error de carga más, con «Reintentar».
+                            ui.value.copy(status = NoticesStatus.FAILED)
                         }
                     }
             }

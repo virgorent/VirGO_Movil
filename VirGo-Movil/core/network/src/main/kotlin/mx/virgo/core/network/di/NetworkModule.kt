@@ -17,6 +17,7 @@ import mx.virgo.core.network.api.ImageUploader
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
 import mx.virgo.core.network.api.RefreshApi
+import mx.virgo.core.network.api.SafetyApi
 import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
@@ -29,6 +30,7 @@ import mx.virgo.core.network.createNoticesApi
 import mx.virgo.core.network.createOkHttpClient
 import mx.virgo.core.network.createProvidersApi
 import mx.virgo.core.network.createRefreshApi
+import mx.virgo.core.network.createSafetyApi
 import mx.virgo.core.network.createUploadsApi
 import mx.virgo.core.network.createUsersApi
 import mx.virgo.core.network.createVenuesApi
@@ -100,4 +102,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideUsersApi(client: OkHttpClient): UsersApi = createUsersApi(BuildConfig.API_BASE_URL, client)
+
+    @Provides
+    @Singleton
+    fun provideSafetyApi(client: OkHttpClient): SafetyApi = createSafetyApi(BuildConfig.API_BASE_URL, client)
 }

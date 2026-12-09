@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 011 · Proveedores para el cliente -->
-    <string name="providers_unavailable">Los proveedores llegarán pronto.</string>
+    <string name="provider_gone">Este proveedor ya no está disponible.</string>
     <string name="providers_error">No pudimos cargar esta información.</string>
     <string name="providers_search">Buscar por nombre</string>
     <string name="providers_all">Todos</string>
@@ -37,7 +37,6 @@
     <string name="provider_per_event">Por evento</string>
 
     <!-- 026 · Perfil del proveedor -->
-    <string name="provider_profile_unavailable">Tu perfil de proveedor llegará pronto.</string>
     <string name="provider_status_published">Publicado: los clientes ya te ven.</string>
     <string name="provider_status_draft">Borrador: publícalo para aparecer en el catálogo.</string>
     <string name="provider_business_name">Nombre del negocio</string>
@@ -59,11 +58,11 @@
     <string name="provider_publish">Publicar</string>
     <string name="provider_saved">Guardado.</string>
     <string name="provider_published">Publicado.</string>
-    <string name="provider_save_unavailable">Esta parte llegará pronto: el servidor todavía no la guarda.</string>
+    <string name="provider_pause">Pausar perfil</string>
+    <string name="provider_paused">Pausado: ya no apareces en el catálogo. Toca «Publicar» para volver.</string>
     <string name="provider_save_failed">No pudimos guardar. Inténtalo de nuevo.</string>
 
     <!-- 027 · Inicio y agenda -->
-    <string name="provider_agenda_unavailable">Tu agenda llegará pronto.</string>
     <string name="provider_week">Semana del %1$s</string>
     <string name="provider_week_previous">Semana anterior</string>
     <string name="provider_week_next">Semana siguiente</string>
@@ -92,8 +91,6 @@
     <string name="provider_concepts_use">Usar este total</string>
 
     <!-- 029 · Reseñas y estadísticas -->
-    <string name="provider_reviews_unavailable">Tus reseñas llegarán pronto.</string>
-    <string name="provider_stats_unavailable">Tus estadísticas llegarán pronto.</string>
     <string name="provider_stats_months">%1$d meses</string>
     <string name="provider_stats_row">%1$d solicitudes · %2$d aceptadas · %3$d %% conversión</string>
 </resources>

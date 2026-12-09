@@ -49,12 +49,6 @@ internal fun FavoritesContent(
     VirGoPageBody {
         when (state.status) {
             FavoritesStatus.LOADING -> LoadingState()
-            FavoritesStatus.UNAVAILABLE ->
-                EmptyState(
-                    title = stringResource(R.string.favorites_unavailable),
-                    text = stringResource(R.string.favorites_unavailable_text),
-                    iconVector = Icons.Outlined.FavoriteBorder,
-                )
             FavoritesStatus.FAILED -> {
                 ErrorBanner(
                     stringResource(R.string.tools_error),

@@ -47,7 +47,17 @@ fun ClientEvents(
     shortcuts: List<EventShortcut> = emptyList(),
     viewModel: EventsViewModel = hiltViewModel(),
     form: @Composable (String?, () -> Unit, (ClientEvent) -> Unit) -> Unit = { id, back, saved ->
-        EventFormScreen(id, onBack = back, onSaved = saved)
+        EventFormScreen(
+            id,
+            onBack = back,
+            onSaved = saved,
+            onDeleted = {
+                // `064` RF-01: al borrar se vuelve a la lista ya actualizada.
+                back()
+                viewModel.closeDetail()
+                viewModel.refresh()
+            },
+        )
     },
     guests: @Composable (ClientEvent, () -> Unit) -> Unit = { event, back -> GuestsScreen(event, back) },
     tasks: @Composable (String, () -> Unit) -> Unit = { id, back -> TasksScreen(id, back) },

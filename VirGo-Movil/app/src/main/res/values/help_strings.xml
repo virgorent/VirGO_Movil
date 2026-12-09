@@ -11,7 +11,6 @@
     <string name="help_send">Enviar mensaje</string>
     <string name="help_sending">Enviando…</string>
     <string name="help_sent">¡Listo! Recibimos tu mensaje y te responderemos por correo.</string>
-    <string name="help_unavailable">El formulario de contacto todavía no está disponible. Intenta más tarde.</string>
     <string name="help_network">Sin conexión. Revisa tu internet e intenta de nuevo.</string>
     <string name="help_invalid">Revisa tu nombre, correo y mensaje.</string>
     <string name="help_rate_limited">Enviaste muchos mensajes seguidos. Intenta en unos minutos.</string>

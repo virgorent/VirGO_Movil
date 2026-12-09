@@ -34,6 +34,8 @@ import mx.virgo.app.refresh.RefreshableContent
 import mx.virgo.app.ui.quotes.QuoteRequestActions
 import mx.virgo.app.ui.quotes.QuoteRequestScreen
 import mx.virgo.app.ui.quotes.QuoteTarget
+import mx.virgo.app.ui.safety.LocalSafetyActions
+import mx.virgo.app.ui.safety.SafetySubject
 import mx.virgo.app.ui.venuedetail.formatMxn
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -51,6 +53,7 @@ import mx.virgo.core.designsystem.components.VirGoTextField
 import mx.virgo.core.domain.Provider
 import mx.virgo.core.domain.ProviderCategory
 import mx.virgo.core.domain.ProviderPricing
+import mx.virgo.core.domain.ReportTarget
 import mx.virgo.core.domain.VenueReviews
 
 /** «Proveedores» del cliente (`011`): catálogo → comparar o detalle → cotizar. */
@@ -140,8 +143,7 @@ internal fun ProvidersCatalogContent(
         if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
-            Load.FAILED ->
+            Load.FAILED, Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -310,8 +312,13 @@ private fun ProviderDetailRoute(
                     }
                     val provider = state.provider
                     when {
-                        provider != null -> ProviderDetailBody(provider, state.reviews, onQuote, onMessage)
-                        state.load == Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
+                        provider != null ->
+                            ProviderDetailBody(provider, state.reviews, onQuote) {
+                                viewModel.requestChat()
+                                onMessage()
+                            }
+                        // `059` RF-03: el proveedor se borró.
+                        state.load == Load.GONE -> ProviderGone()
                         state.load == Load.FAILED ->
                             ErrorBanner(
                                 stringResource(R.string.providers_error),
@@ -334,7 +341,7 @@ internal fun ProviderDetailBody(
     onMessage: () -> Unit,
 ) {
     VirGoPhotoPager(
-        listOfNotNull(provider.coverUrl) + provider.gallery,
+        (listOfNotNull(provider.coverUrl) + provider.gallery).distinct(),
         pageLabel = { page, total -> stringResource(R.string.venue_photo_page, page, total) },
         photoDescription = { page, total ->
             stringResource(R.string.venue_photo_description, page, total, provider.businessName)
@@ -373,6 +380,7 @@ internal fun ProviderDetailBody(
         modifier = Modifier.fillMaxWidth(),
     )
     ReviewsSection(reviews)
+    LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.PROVIDER, provider.id))
 }
 
 private const val COMPARE_COLUMN_DP = 200

@@ -22,6 +22,7 @@ import java.time.LocalTime
 import javax.inject.Inject
 
 /** Proveedores (`011`, `026`–`029`): `404`/`501` llegan como [AppError.NotFound] («llegará pronto»). */
+@Suppress("TooManyFunctions") // Implementa ProvidersRepository, un método por ruta.
 class ProvidersRepositoryImpl
     @Inject
     constructor(
@@ -55,6 +56,9 @@ class ProvidersRepositoryImpl
         override suspend fun publish(): AppResult<Provider> =
             contractCall { AppResult.Success(api.update(ProviderRequestDto(status = PUBLISHED)).toProvider()) }
 
+        override suspend fun unpublish(): AppResult<Provider> =
+            contractCall { AppResult.Success(api.update(ProviderRequestDto(status = DRAFT)).toProvider()) }
+
         override suspend fun setGallery(urls: List<String>): AppResult<Provider> =
             contractCall {
                 val gallery = urls.mapIndexed { index, url -> ProviderPhotoDto(url, index) }
@@ -70,9 +74,12 @@ class ProvidersRepositoryImpl
                 val saved = gig.id?.let { api.updateGig(it, body) } ?: api.createGig(body)
                 AppResult.Success(saved.toGig())
             }
+
+        override suspend fun deleteGig(id: String): AppResult<Unit> = contractCall { api.deleteGig(id).toUnit() }
     }
 
 private const val PUBLISHED = "published"
+private const val DRAFT = "draft"
 
 internal fun ProviderDto.toProvider(): Provider =
     Provider(

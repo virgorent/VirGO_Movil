@@ -29,8 +29,10 @@ sealed interface AppError {
         val fields: Map<String, List<String>>,
     ) : AppError
 
+    /** 5xx. `title` es el `title` de Problem Details (`061`: p. ej. el 503 de la moderación de fotos). */
     data class Server(
         val traceId: String?,
+        val title: String? = null,
     ) : AppError
 
     data object Unknown : AppError

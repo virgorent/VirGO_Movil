@@ -2,11 +2,15 @@ package mx.virgo.app.ui.events
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -17,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.refresh.RefreshableContent
+import mx.virgo.app.ui.ConfirmDeleteDialog
 import mx.virgo.app.ui.bookings.EventDateField
 import mx.virgo.app.ui.quotes.eventTypeLabel
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -35,11 +40,13 @@ fun EventFormScreen(
     eventId: String?,
     onBack: () -> Unit,
     onSaved: (ClientEvent) -> Unit,
+    onDeleted: () -> Unit = onBack,
     viewModel: EventFormViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(eventId) { viewModel.start(eventId) }
     val state by viewModel.state.collectAsState()
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
+    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
     key(eventId) {
         RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
             EventFormContent(
@@ -49,6 +56,7 @@ fun EventFormScreen(
                     onSave = viewModel::save,
                     onRetry = { viewModel.refreshController.manualRefresh { eventId?.let(viewModel::load) } },
                     onBack = onBack,
+                    onDelete = viewModel::delete,
                 ),
             )
         }
@@ -78,6 +86,31 @@ internal fun EventFormContent(
             else -> FormFields(state, actions)
         }
         SecondaryAction(stringResource(R.string.guests_form_cancel), actions.onBack)
+        if (state.eventId != null && state.original != null) DeleteEvent(state, actions.onDelete)
+    }
+}
+
+/** `064` RF-01: borrar el evento, con confirmación. */
+@Composable
+private fun DeleteEvent(
+    state: EventFormUiState,
+    onDelete: () -> Unit,
+) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    if (state.deleteFailed) ErrorBanner(message = stringResource(R.string.event_delete_failed))
+    TextButton(onClick = { confirm = true }, enabled = !state.deleting && !state.saving) {
+        Text(stringResource(R.string.event_delete), color = MaterialTheme.colorScheme.error)
+    }
+    if (confirm) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.event_delete_title),
+            body = stringResource(R.string.event_delete_body),
+            onConfirm = {
+                confirm = false
+                onDelete()
+            },
+            onDismiss = { confirm = false },
+        )
     }
 }
 

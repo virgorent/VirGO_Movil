@@ -5,9 +5,6 @@
     <!-- Común -->
     <string name="action_back">Regresar</string>
     <string name="action_close">Cerrar</string>
-    <string name="common_soon_title">Próximamente</string>
-    <string name="common_soon_google">El acceso con Google llegará en una próxima versión</string>
-    <string name="common_soon_apple">El acceso con Apple llegará en una próxima versión</string>
     <string name="common_snackbar_ok">Entendido</string>
     <string name="sample_photo_credits">Datos y fotos de ejemplo · Créditos</string>
     <string name="sample_photo_credits_title">Créditos de las imágenes</string>
@@ -45,8 +42,6 @@
     <string name="field_email_placeholder">ana@correo.com</string>
 
     <!-- Acceso social -->
-    <string name="social_google">Google</string>
-    <string name="social_apple">Apple</string>
     <string name="auth_divider">o con tu correo</string>
 
     <!-- Invitado (A1) -->
@@ -145,9 +140,7 @@
     <string name="explore_for_you">Para ti</string>
     <string name="explore_for_you_cd">Ver recomendaciones para ti</string>
     <string name="explore_providers">Proveedores</string>
-    <string name="explore_providers_soon">Los proveedores llegarán en una próxima versión</string>
     <string name="explore_notices_cd">Avisos sin leer: %1$d</string>
-    <string name="explore_notices_soon">Los avisos se leerán en una próxima versión</string>
     <string name="explore_mode_map">Mapa</string>
     <string name="explore_mode_list">Lista</string>
     <string name="explore_mode_cd">Ver en %1$s</string>

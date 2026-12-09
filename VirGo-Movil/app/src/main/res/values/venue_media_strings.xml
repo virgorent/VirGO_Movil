@@ -8,7 +8,6 @@
     <string name="venue_media_is_cover">Foto %1$d, es la portada</string>
     <string name="venue_media_make_cover">Usar foto %1$d como portada</string>
     <string name="venue_media_remove">Quitar foto %1$d</string>
-    <string name="venue_media_upload_unavailable">Subir fotos todavía no está disponible en el servidor. Intenta más tarde.</string>
     <string name="venue_media_bad_image">Elige una imagen JPG o PNG de hasta 5 MB.</string>
     <string name="venue_media_too_many">Llegaste al máximo de fotos. Quita una para agregar otra.</string>
 </resources>

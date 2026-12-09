@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -142,4 +143,7 @@ interface EventsRepository {
         id: String,
         input: EventInput,
     ): AppResult<ClientEvent>
+
+    /** `064` RF-01: baja definitiva del evento con sus invitados y pendientes (`DELETE /events/{id}`). */
+    suspend fun delete(id: String): AppResult<Unit> = AppResult.Failure(AppError.NotFound)
 }
