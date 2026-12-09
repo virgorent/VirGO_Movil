@@ -14,6 +14,7 @@ import mx.virgo.core.network.api.OwnerToolsApi
 import mx.virgo.core.network.dto.CreateReviewDto
 import mx.virgo.core.network.dto.ReplyReviewDto
 import mx.virgo.core.network.dto.ReviewDto
+import mx.virgo.core.network.dto.UpdateReviewDto
 import mx.virgo.core.network.dto.VenuePricingRequestDto
 import mx.virgo.core.network.dto.VenueSetupsRequestDto
 import mx.virgo.core.network.dto.VenueToolsDto
@@ -104,6 +105,20 @@ class OwnerToolsRepositoryImpl
             text: String,
         ): AppResult<Review> =
             contractCall { AppResult.Success(api.reply(reviewId, ReplyReviewDto(text.trim())).toReview()) }
+
+        override suspend fun update(
+            reviewId: String,
+            stars: Int,
+            text: String,
+        ): AppResult<Review> =
+            contractCall {
+                AppResult.Success(
+                    api.updateReview(reviewId, UpdateReviewDto(stars, text.trim())).toReview(),
+                )
+            }
+
+        override suspend fun delete(reviewId: String): AppResult<Unit> =
+            contractCall { api.deleteReview(reviewId).toUnit() }
     }
 
 private fun Response<Unit>.requireSuccess() {
@@ -135,4 +150,5 @@ internal fun ReviewDto.toReview(): Review =
         text = text.orEmpty(),
         createdAt = createdAt,
         reply = reply?.let { ReviewReply(it.text, it.at) },
+        mine = mine,
     )

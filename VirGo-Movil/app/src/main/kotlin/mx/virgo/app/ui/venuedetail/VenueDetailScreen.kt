@@ -174,7 +174,7 @@ private fun VenueDetailLoaded(
                         onAction = actions.onRetry,
                     )
                 }
-                VenueDetailBody(venue, distanceKm)
+                VenueDetailBody(venue, distanceKm, reportable = viewer != DetailViewer.GUEST)
             }
         }
         DetailActions(venue, viewer, actions)

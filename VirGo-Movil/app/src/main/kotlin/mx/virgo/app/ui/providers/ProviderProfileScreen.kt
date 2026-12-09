@@ -26,6 +26,7 @@ import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
+import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.components.VirGoTextField
@@ -48,6 +49,7 @@ fun ProviderProfile(viewModel: ProviderProfileViewModel = hiltViewModel()) {
                 onPackage = viewModel::editPackage,
                 onSubmit = { publish -> if (publish) viewModel.publish() else viewModel.save() },
                 onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                onPause = viewModel::pause,
             ),
         )
     }
@@ -151,6 +153,12 @@ private fun ProfileFooter(
             text = stringResource(R.string.provider_publish),
             modifier = Modifier.fillMaxWidth(),
         )
+    } else {
+        VirGoOutlinedButton(
+            onClick = actions.onPause,
+            enabled = !state.saving,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.provider_pause)) }
     }
 }
 
@@ -228,6 +236,7 @@ private fun noticeText(notice: ProfileNotice): Int =
     when (notice) {
         ProfileNotice.SAVED -> R.string.provider_saved
         ProfileNotice.PUBLISHED -> R.string.provider_published
+        ProfileNotice.PAUSED -> R.string.provider_paused
         ProfileNotice.FAILED -> R.string.provider_save_failed
     }
 

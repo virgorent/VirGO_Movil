@@ -66,9 +66,12 @@ private val ROUTE_ALIASES: Map<DemoRole, Map<String, String>> =
                 "reminders" to "tasks",
                 "share" to "guests",
                 "invitation" to "guests",
+                // `062` RF-06: el detalle y la comparación se abren desde «Proveedores», no como secciones.
+                "provider" to "providers",
+                "compare" to "providers",
             ),
         DemoRole.OWNER to mapOf("venueEditor" to "ownerVenues", "ownerRequest" to "ownerRequests"),
-        DemoRole.PROVIDER to emptyMap(),
+        DemoRole.PROVIDER to mapOf("providerRequest" to "providerRequests"),
     )
 
 internal fun resolveRoute(

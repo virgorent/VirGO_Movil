@@ -15,4 +15,8 @@
     <string name="messages_send">Enviar mensaje</string>
     <string name="messages_me">Tú:</string>
     <string name="messages_them">Salón:</string>
+    <string name="messages_them_provider">Proveedor:</string>
+    <string name="messages_them_client">Cliente:</string>
+    <string name="messages_empty_provider">Aquí verás los mensajes de los clientes que te escriban.</string>
+    <string name="messages_write_to">Escríbele a %1$s</string>
 </resources>

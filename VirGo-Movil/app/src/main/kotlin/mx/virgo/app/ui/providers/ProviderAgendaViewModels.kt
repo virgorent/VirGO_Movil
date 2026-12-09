@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import mx.virgo.app.push.PushEvents
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Gig
 import mx.virgo.core.domain.GigSchedule
@@ -32,7 +33,11 @@ data class GigForm(
     val start: String = "",
     val end: String = "",
     val amount: String = "",
+    /** `064` RF-02: los servicios de una cotización aceptada no se borran desde la agenda. */
+    val quoteId: String? = null,
 ) {
+    val canDelete: Boolean get() = id != null && quoteId == null
+
     fun toGig(): Gig? {
         val day = runCatching { LocalDate.parse(date.trim()) }.getOrNull()
         val from = runCatching { LocalTime.parse(start.trim()) }.getOrNull()
@@ -48,6 +53,7 @@ data class GigForm(
                 start = from,
                 end = to,
                 amount = amount.trim().takeIf { it.isNotEmpty() }?.toBigDecimalOrNull(),
+                quoteId = quoteId,
             )
         } else {
             null
@@ -65,6 +71,7 @@ data class GigForm(
                 gig.start?.toString().orEmpty(),
                 gig.end?.toString().orEmpty(),
                 gig.amount?.toPlainString().orEmpty(),
+                gig.quoteId,
             )
     }
 }
@@ -72,6 +79,10 @@ data class GigForm(
 enum class GigNotice {
     INVALID,
     FAILED,
+
+    /** `064` RF-02: el servidor respondió 409 porque viene de una cotización. */
+    FROM_QUOTE,
+    DELETE_FAILED,
 }
 
 data class ProviderAgendaUiState(
@@ -81,6 +92,7 @@ data class ProviderAgendaUiState(
     val form: GigForm? = null,
     val saving: Boolean = false,
     val notice: GigNotice? = null,
+    val deleting: Boolean = false,
 ) {
     val week: List<Gig> get() = GigSchedule.inWeek(gigs, monday)
     val overlaps: Map<Gig, List<Gig>> get() = GigSchedule.overlaps(week)
@@ -128,7 +140,10 @@ class ProviderAgendaViewModel
         fun openForm(gig: Gig?) {
             ui.value =
                 ui.value.copy(
-                    form = gig?.let(GigForm::from) ?: GigForm(date = ui.value.monday.toString()),
+                    form =
+                        gig?.let(
+                            GigForm::from,
+                        ) ?: GigForm(date = maxOf(ui.value.monday, LocalDate.now()).toString()),
                     notice = null,
                 )
         }
@@ -161,6 +176,28 @@ class ProviderAgendaViewModel
                         session.loadFor(result.error) ?: return@launch
                         // `059` RF-04: un 404 al guardar es un error de guardado; el formulario se conserva.
                         ui.value = ui.value.copy(saving = false, notice = GigNotice.FAILED)
+                    }
+                }
+            }
+        }
+
+        /** `064` RF-02: borra el servicio abierto; un 404 cuenta como ya borrado. */
+        fun delete() {
+            val current = ui.value
+            val id = current.form?.takeIf { it.canDelete }?.id ?: return
+            if (current.deleting || current.saving) return
+            ui.value = current.copy(deleting = true, notice = null)
+            viewModelScope.launch {
+                val result = repository.deleteGig(id)
+                val error = (result as? AppResult.Failure)?.error
+                when {
+                    error == null || error == AppError.NotFound ->
+                        ui.value =
+                            ui.value.copy(deleting = false, form = null, gigs = ui.value.gigs.filterNot { it.id == id })
+                    session.loadFor(error) == null -> ui.value = ui.value.copy(deleting = false)
+                    else -> {
+                        val notice = if (error == AppError.Conflict) GigNotice.FROM_QUOTE else GigNotice.DELETE_FAILED
+                        ui.value = ui.value.copy(deleting = false, notice = notice)
                     }
                 }
             }

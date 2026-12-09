@@ -26,6 +26,7 @@ data class EventFormActions(
     val onSave: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onDelete: () -> Unit = {},
 )
 
 data class EventFormUiState(
@@ -39,6 +40,10 @@ data class EventFormUiState(
     val saving: Boolean = false,
     val error: EventError? = null,
     val saved: ClientEvent? = null,
+    /** `064` RF-01: borrado en curso, terminado o fallido. */
+    val deleting: Boolean = false,
+    val deleted: Boolean = false,
+    val deleteFailed: Boolean = false,
 )
 
 /** Crear o editar un evento (007). */
@@ -132,6 +137,23 @@ class EventFormViewModel
                             mutableState.value.copy(saving = false, saved = result.value)
                     is AppResult.Failure -> fail(result.error)
                 }
+            }
+        }
+
+        /** `064` RF-01: borra el evento que se está editando; un 404 cuenta como ya borrado. */
+        fun delete() {
+            val current = mutableState.value
+            val id = current.eventId ?: return
+            if (current.deleting || current.saving) return
+            mutableState.value = current.copy(deleting = true, deleteFailed = false)
+            viewModelScope.launch {
+                val result = repository.delete(id)
+                val gone = result is AppResult.Success || (result as? AppResult.Failure)?.error == AppError.NotFound
+                if (!gone && session.endsOn((result as AppResult.Failure).error)) {
+                    mutableState.value = mutableState.value.copy(deleting = false)
+                    return@launch
+                }
+                mutableState.value = mutableState.value.copy(deleting = false, deleted = gone, deleteFailed = !gone)
             }
         }
 

@@ -48,6 +48,8 @@ import mx.virgo.app.navigation.VirGoNavHost
 import mx.virgo.app.push.NotificationPermissionRequest
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionViewModel
+import mx.virgo.app.ui.safety.LocalSafetyActions
+import mx.virgo.app.ui.safety.ReportBlockActions
 import mx.virgo.core.designsystem.components.LocalVirGoTopBar
 import mx.virgo.core.designsystem.components.VirGoTopBarState
 import mx.virgo.core.designsystem.components.clearFocusOnTap
@@ -87,6 +89,7 @@ fun VirGoApp() {
             LocalVirGoTopBar provides topBar,
             LocalSnackbarHost provides snackbarHostState,
             LocalDevMenu provides { DevMenu(navController = navController) },
+            LocalSafetyActions provides { subject -> ReportBlockActions(subject) },
         ) {
             Scaffold(
                 containerColor = topBar.bottomColor ?: MaterialTheme.colorScheme.background,
@@ -146,6 +149,7 @@ private fun SessionEndReason.messageRes(): Int =
         SessionEndReason.ACCOUNT_UNAVAILABLE -> R.string.session_end_unavailable
         SessionEndReason.LOGOUT_UNCONFIRMED -> R.string.session_end_unconfirmed
         SessionEndReason.ACCOUNT_DELETED -> R.string.session_end_deleted
+        SessionEndReason.PASSWORD_CHANGED -> R.string.session_end_password_changed
         SessionEndReason.DELETE_EXPIRED -> R.string.session_end_delete_expired
     }
 

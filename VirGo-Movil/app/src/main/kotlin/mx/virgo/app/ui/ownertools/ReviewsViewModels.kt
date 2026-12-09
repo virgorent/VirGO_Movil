@@ -14,6 +14,7 @@ import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.GetMyVenuesUseCase
 import mx.virgo.core.domain.OwnerVenue
+import mx.virgo.core.domain.Review
 import mx.virgo.core.domain.ReviewRules
 import mx.virgo.core.domain.ReviewsRepository
 import mx.virgo.core.domain.VenueReviews
@@ -156,6 +157,10 @@ enum class ReviewOutcome {
     /** `059` RF-03: el salón o la reservación ya no existen (404). */
     GONE,
     FAILED,
+
+    /** `064` RF-03: la reseña propia se editó o se borró. */
+    UPDATED,
+    DELETED,
 }
 
 data class ReviewFormState(
@@ -164,6 +169,8 @@ data class ReviewFormState(
     val text: String = "",
     val sending: Boolean = false,
     val outcome: ReviewOutcome? = null,
+    /** `064` RF-03: reseña que ya escribió esta persona para el salón (`mine` del servidor). */
+    val mine: Review? = null,
 ) {
     val canPublish: Boolean get() = !sending && ReviewRules.valid(stars, text)
 }
@@ -179,6 +186,48 @@ class ReviewFormViewModel
         private val ui = MutableStateFlow(ReviewFormState())
         val state: StateFlow<ReviewFormState> = ui.asStateFlow()
 
+        private var loadedVenue: String? = null
+
+        /** `064` RF-03: busca la reseña propia para ofrecer editarla o borrarla. */
+        fun load(venueId: String) {
+            if (loadedVenue == venueId || venueId.isBlank()) return
+            loadedVenue = venueId
+            viewModelScope.launch {
+                val mine =
+                    (
+                        repository.venueReviews(
+                            venueId,
+                        ) as? AppResult.Success
+                    )?.value?.reviews?.firstOrNull { it.mine }
+                if (mine != null) ui.value = ui.value.copy(mine = mine)
+            }
+        }
+
+        /** Abre el formulario con la reseña propia ya capturada. */
+        fun startEditing() {
+            val mine = ui.value.mine ?: return
+            ui.value = ui.value.copy(open = true, stars = mine.stars, text = mine.text, outcome = null)
+        }
+
+        /** `064` RF-03: borra la reseña propia; un 404 cuenta como ya borrada. */
+        fun delete() {
+            val current = ui.value
+            val mine = current.mine ?: return
+            if (current.sending) return
+            ui.value = current.copy(sending = true, outcome = null)
+            viewModelScope.launch {
+                val result = repository.delete(mine.id)
+                val error = (result as? AppResult.Failure)?.error
+                if (error != null && session.endsSession(error)) return@launch
+                ui.value =
+                    if (error == null || error == AppError.NotFound) {
+                        ReviewFormState(outcome = ReviewOutcome.DELETED)
+                    } else {
+                        ui.value.copy(sending = false, outcome = ReviewOutcome.FAILED)
+                    }
+            }
+        }
+
         fun edit(form: ReviewFormState) {
             ui.value =
                 form.copy(text = form.text.take(ReviewRules.MAX_TEXT), outcome = null, sending = ui.value.sending)
@@ -191,10 +240,18 @@ class ReviewFormViewModel
             val current = ui.value
             if (!current.canPublish) return
             ui.value = current.copy(sending = true, outcome = null)
+            val mine = current.mine
             viewModelScope.launch {
+                val result =
+                    if (mine == null) {
+                        repository.create(venueId, bookingId, current.stars, current.text)
+                    } else {
+                        repository.update(mine.id, current.stars, current.text)
+                    }
+                (result as? AppResult.Success)?.let { ui.value = ui.value.copy(mine = it.value.copy(mine = true)) }
                 val outcome =
-                    when (val result = repository.create(venueId, bookingId, current.stars, current.text)) {
-                        is AppResult.Success -> ReviewOutcome.PUBLISHED
+                    when (result) {
+                        is AppResult.Success -> if (mine == null) ReviewOutcome.PUBLISHED else ReviewOutcome.UPDATED
                         is AppResult.Failure ->
                             when {
                                 session.endsSession(result.error) -> return@launch

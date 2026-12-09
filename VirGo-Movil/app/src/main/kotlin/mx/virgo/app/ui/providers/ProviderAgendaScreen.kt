@@ -21,6 +21,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import mx.virgo.app.R
 import mx.virgo.app.refresh.RefreshableContent
+import mx.virgo.app.ui.ConfirmDeleteDialog
 import mx.virgo.app.ui.bookings.formatDate
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
@@ -68,6 +72,7 @@ fun ProviderAgenda(viewModel: ProviderAgendaViewModel = hiltViewModel()) {
                 onSave = viewModel::save,
                 onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
             ),
+            onDelete = viewModel::delete,
         )
     }
 }
@@ -76,12 +81,13 @@ fun ProviderAgenda(viewModel: ProviderAgendaViewModel = hiltViewModel()) {
 internal fun ProviderAgendaContent(
     state: ProviderAgendaUiState,
     actions: ProviderAgendaActions,
+    onDelete: () -> Unit = {},
 ) {
     VirGoPageBody {
         val form = state.form
         if (state.notice == GigNotice.FAILED && form == null) RefreshFailure(actions.onRetry)
         when {
-            form != null -> GigFormBody(form, state, actions)
+            form != null -> GigFormBody(form, state, actions, onDelete)
             state.load == Load.LOADING -> LoadingState()
             state.load == Load.FAILED || state.load == Load.GONE ->
                 ErrorBanner(
@@ -164,6 +170,7 @@ private fun GigFormBody(
     form: GigForm,
     state: ProviderAgendaUiState,
     actions: ProviderAgendaActions,
+    onDelete: () -> Unit,
 ) {
     LabeledField(R.string.provider_gig_event, form.eventName, false) { actions.onForm(form.copy(eventName = it)) }
     LabeledField(R.string.provider_gig_client, form.clientName, false) { actions.onForm(form.copy(clientName = it)) }
@@ -180,6 +187,8 @@ private fun GigFormBody(
                 when (notice) {
                     GigNotice.INVALID -> R.string.provider_gig_invalid
                     GigNotice.FAILED -> R.string.provider_save_failed
+                    GigNotice.FROM_QUOTE -> R.string.provider_gig_from_quote
+                    GigNotice.DELETE_FAILED -> R.string.provider_gig_delete_failed
                 },
             ),
             color = MaterialTheme.colorScheme.error,
@@ -192,6 +201,36 @@ private fun GigFormBody(
         modifier = Modifier.fillMaxWidth(),
     )
     TextButton(onClick = actions.onClose) { Text(stringResource(R.string.provider_cancel)) }
+    DeleteGig(form, state, onDelete)
+}
+
+/** `064` RF-02: borrar un servicio capturado a mano, con confirmación. */
+@Composable
+private fun DeleteGig(
+    form: GigForm,
+    state: ProviderAgendaUiState,
+    onDelete: () -> Unit,
+) {
+    if (form.id != null && form.quoteId != null) {
+        Text(stringResource(R.string.provider_gig_from_quote), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    if (!form.canDelete) return
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { confirm = true }, enabled = !state.deleting && !state.saving) {
+        Text(stringResource(R.string.provider_gig_delete), color = MaterialTheme.colorScheme.error)
+    }
+    if (confirm) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.provider_gig_delete_title),
+            body = stringResource(R.string.provider_gig_delete_body),
+            onConfirm = {
+                confirm = false
+                onDelete()
+            },
+            onDismiss = { confirm = false },
+        )
+    }
 }
 
 class ProviderHomeActions(

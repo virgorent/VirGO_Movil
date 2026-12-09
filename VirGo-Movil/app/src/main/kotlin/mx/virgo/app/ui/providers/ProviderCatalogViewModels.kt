@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
+import mx.virgo.app.ui.messages.ChatRequest
+import mx.virgo.app.ui.messages.ChatRequests
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
+import mx.virgo.core.domain.ConversationTarget
 import mx.virgo.core.domain.Provider
 import mx.virgo.core.domain.ProviderCategory
 import mx.virgo.core.domain.ProvidersRepository
@@ -135,8 +138,16 @@ class ProviderDetailViewModel
     constructor(
         private val repository: ProvidersRepository,
         private val session: SessionRepository,
+        private val chatRequests: ChatRequests = ChatRequests(),
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderDetailUiState())
+
+        /** «Enviar mensaje» abre el chat con este proveedor (`062` RF-01). */
+        fun requestChat() {
+            val provider = ui.value.provider ?: return
+            chatRequests.request(ChatRequest(ConversationTarget.PROVIDER, provider.id, provider.businessName))
+        }
+
         val state: StateFlow<ProviderDetailUiState> = ui.asStateFlow()
         val refreshController = RefreshController(viewModelScope, session)
         private var providerId: String? = null

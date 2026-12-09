@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -56,6 +57,9 @@ import mx.virgo.core.domain.UserProfile
 /** `045`: abre la verificación del correo con el correo de la cuenta; `null` en pruebas y vistas previas. */
 val LocalVerifyEmail = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
+/** `063`: «Tu cuenta» (editar perfil, contraseña, bloqueos); `null` en pruebas y vistas previas. */
+val LocalAccountSettings = staticCompositionLocalOf<(@Composable (UserProfile) -> Unit)?> { null }
+
 /** 042: el espacio de trabajo pone aquí las secciones del rol que no caben en la barra de abajo. */
 val LocalProfileSections = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
@@ -67,18 +71,24 @@ fun AccountProfileScreen(
 ) {
     val state by viewModel.state.collectAsState()
     RefreshableContent(viewModel.refreshController, onRefresh = viewModel::refresh) {
-        AccountProfileContent(
-            state,
-            identity,
-            onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
-            onLogout = onLogout,
-            deleteActions =
-                DeleteAccountActions(
-                    onRequest = viewModel::requestDelete,
-                    onCancel = viewModel::cancelDelete,
-                    onConfirm = viewModel::confirmDelete,
-                ),
-        )
+        CompositionLocalProvider(
+            LocalAccountSettings provides { profile ->
+                AccountSettingsSection(profile.name, profile.phone, onProfileSaved = viewModel::refresh)
+            },
+        ) {
+            AccountProfileContent(
+                state,
+                identity,
+                onRetry = { viewModel.refreshController.manualRefresh { viewModel.retry() } },
+                onLogout = onLogout,
+                deleteActions =
+                    DeleteAccountActions(
+                        onRequest = viewModel::requestDelete,
+                        onCancel = viewModel::cancelDelete,
+                        onConfirm = viewModel::confirmDelete,
+                    ),
+            )
+        }
     }
 }
 
@@ -131,6 +141,7 @@ internal fun AccountProfileContent(
             }
         }
         LocalProfileSections.current?.invoke()
+        profile?.let { LocalAccountSettings.current?.invoke(it) }
         ProfileStatus(state, onRetry)
         Text(
             stringResource(R.string.beta_logout_hint),

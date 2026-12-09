@@ -35,6 +35,8 @@ import androidx.core.net.toUri
 import mx.virgo.app.R
 import mx.virgo.app.ui.ownervenues.venueCategoryLabel
 import mx.virgo.app.ui.place.distanceLabel
+import mx.virgo.app.ui.safety.LocalSafetyActions
+import mx.virgo.app.ui.safety.SafetySubject
 import mx.virgo.core.designsystem.components.VirGoAnimatedIcon
 import mx.virgo.core.designsystem.components.VirGoBadge
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -44,6 +46,7 @@ import mx.virgo.core.designsystem.theme.VirGoIndigo
 import mx.virgo.core.designsystem.theme.VirGoLilacSoft
 import mx.virgo.core.designsystem.theme.VirGoTone
 import mx.virgo.core.domain.PriceUnit
+import mx.virgo.core.domain.ReportTarget
 import mx.virgo.core.domain.VenueDetail
 import mx.virgo.core.domain.directionsUrl
 import mx.virgo.core.domain.geoPointOrNull
@@ -56,6 +59,8 @@ import java.util.Locale
 internal fun VenueDetailBody(
     venue: VenueDetail,
     distanceKm: Double? = null,
+    /** `063`: con sesión se ofrece «Denunciar» al final; el visitante no lo ve. */
+    reportable: Boolean = false,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         venue.capacity.takeIf { it > 0 }?.let {
@@ -80,6 +85,7 @@ internal fun VenueDetailBody(
     }
     OfferSection(venue)
     Directions(venue)
+    if (reportable) LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.VENUE, venue.id))
 }
 
 /** `051` RF-10: abre la ruta en Google Maps (app o navegador), sin pedir permisos a la app. */
