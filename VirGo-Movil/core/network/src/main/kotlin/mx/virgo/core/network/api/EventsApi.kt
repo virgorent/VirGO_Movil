@@ -39,6 +39,11 @@ interface EventsApi {
         @Body request: EventRequestDto,
     ): EventDto
 
+    @DELETE("api/v1/events/{id}")
+    suspend fun delete(
+        @Path("id") id: String,
+    ): Response<Unit>
+
     /** Plan de presupuesto y pagos externos (`015`, `018`; contrato §4). */
     @PATCH("api/v1/events/{id}")
     suspend fun updateFinance(

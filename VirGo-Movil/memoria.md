@@ -1390,3 +1390,14 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Verificación:** `ktlintCheck detekt lint testDebugUnitTest` en verde; 11 pruebas nuevas en `Version034Test`. E2E en emulador pendiente.
 - **Pendiente:** aprobación de los specs y del PR; desplegar el backend `113` antes de publicar.
 
+
+### 2026-12-09 · 064 Borrar evento y servicio de agenda; editar y borrar reseña
+
+- **Aprobado por ccabrera-dev8** en chat («Sí, los cuatro»). Backend: specs `042`, `047`, `076` y `077` en VirGO_Backend #123.
+- **Qué se hizo:**
+  - «Borrar evento» al editar un evento.
+  - «Borrar servicio» en la agenda del proveedor; no se ofrece si el servicio viene de una cotización aceptada.
+  - En «Calificar el salón», la reseña propia aparece con «Editar reseña» y «Borrar reseña».
+  - Un solo diálogo de confirmación compartido para los tres borrados.
+- **Evidencia:** `DeleteAndEditTest` (6 casos); `ktlintCheck`, `detekt`, `lint` y `testDebugUnitTest` en verde.
+- **Costo:** $0.

@@ -74,6 +74,8 @@ class ProvidersRepositoryImpl
                 val saved = gig.id?.let { api.updateGig(it, body) } ?: api.createGig(body)
                 AppResult.Success(saved.toGig())
             }
+
+        override suspend fun deleteGig(id: String): AppResult<Unit> = contractCall { api.deleteGig(id).toUnit() }
     }
 
 private const val PUBLISHED = "published"

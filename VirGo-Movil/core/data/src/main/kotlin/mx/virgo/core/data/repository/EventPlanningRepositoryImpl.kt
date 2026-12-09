@@ -62,7 +62,7 @@ class EventPlanningRepositoryImpl
         ): AppResult<Unit> = eventCall { api.deleteTask(eventId, taskId).toUnit() }
     }
 
-private fun Response<Unit>.toUnit(): AppResult<Unit> =
+internal fun Response<Unit>.toUnit(): AppResult<Unit> =
     if (isSuccessful) AppResult.Success(Unit) else AppResult.Failure(HttpException(this).toAppError())
 
 internal fun EventGuestDto.toGuest(): EventGuest =

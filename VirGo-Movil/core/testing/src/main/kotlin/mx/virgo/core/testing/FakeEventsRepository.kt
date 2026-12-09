@@ -47,6 +47,10 @@ class FakeEventsRepository : EventsRepository {
         events[index] = updated
         return AppResult.Success(updated)
     }
+
+    override suspend fun delete(id: String): AppResult<Unit> =
+        failure
+            ?: if (events.removeAll { it.id == id }) AppResult.Success(Unit) else AppResult.Failure(AppError.NotFound)
 }
 
 private fun EventInput.toEvent(

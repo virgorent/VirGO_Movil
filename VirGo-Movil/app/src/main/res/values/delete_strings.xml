@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- `064`: borrar evento y servicio de agenda; editar y borrar reseña. -->
+<resources>
+    <string name="delete_confirm">Borrar</string>
+    <string name="delete_cancel">Cancelar</string>
+
+    <string name="event_delete">Borrar evento</string>
+    <string name="event_delete_title">¿Borrar este evento?</string>
+    <string name="event_delete_body">También se borran sus invitados y pendientes. No se puede deshacer.</string>
+    <string name="event_delete_failed">No se pudo borrar el evento. Intenta de nuevo.</string>
+
+    <string name="provider_gig_delete">Borrar servicio</string>
+    <string name="provider_gig_delete_title">¿Borrar este servicio?</string>
+    <string name="provider_gig_delete_body">Se quita de tu agenda. No se puede deshacer.</string>
+    <string name="provider_gig_from_quote">Este servicio viene de una cotización aceptada; no se puede borrar desde la agenda.</string>
+    <string name="provider_gig_delete_failed">No se pudo borrar el servicio. Intenta de nuevo.</string>
+
+    <string name="reviews_yours">Tu reseña</string>
+    <string name="reviews_edit">Editar reseña</string>
+    <string name="reviews_delete">Borrar reseña</string>
+    <string name="reviews_delete_title">¿Borrar tu reseña?</string>
+    <string name="reviews_delete_body">La calificación del salón se recalcula. Después puedes volver a calificarlo.</string>
+    <string name="reviews_save">Guardar cambios</string>
+    <string name="reviews_updated">Guardamos los cambios de tu reseña.</string>
+    <string name="reviews_deleted">Borramos tu reseña.</string>
+</resources>

@@ -1,5 +1,6 @@
 package mx.virgo.core.domain
 
+import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -146,6 +147,8 @@ data class Review(
     val text: String,
     val createdAt: String?,
     val reply: ReviewReply?,
+    /** `064` RF-03: la escribió quien consulta (campo `mine` del servidor). */
+    val mine: Boolean = false,
 )
 
 data class VenueReviews(
@@ -178,4 +181,14 @@ interface ReviewsRepository {
         reviewId: String,
         text: String,
     ): AppResult<Review>
+
+    /** `064` RF-03: edita la reseña propia (`PATCH /reviews/{id}`). */
+    suspend fun update(
+        reviewId: String,
+        stars: Int,
+        text: String,
+    ): AppResult<Review> = AppResult.Failure(AppError.NotFound)
+
+    /** `064` RF-03: borra la reseña propia (`DELETE /reviews/{id}`). */
+    suspend fun delete(reviewId: String): AppResult<Unit> = AppResult.Failure(AppError.NotFound)
 }

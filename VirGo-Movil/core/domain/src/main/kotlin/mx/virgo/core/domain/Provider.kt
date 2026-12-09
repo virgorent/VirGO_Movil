@@ -264,4 +264,7 @@ interface ProvidersRepository {
     suspend fun gigs(): AppResult<List<Gig>>
 
     suspend fun saveGig(gig: Gig): AppResult<Gig>
+
+    /** `064` RF-02: borra un servicio capturado a mano; uno de una cotización responde `Conflict`. */
+    suspend fun deleteGig(id: String): AppResult<Unit> = AppResult.Failure(AppError.NotFound)
 }

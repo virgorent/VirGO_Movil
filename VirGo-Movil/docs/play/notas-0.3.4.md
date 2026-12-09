@@ -4,8 +4,8 @@
 |---|---|
 | Versión | `0.3.4`, `versionCode` 7 |
 | Anterior | `0.3.3` (6), en revisión (#92); `0.3.1` (4) en Play |
-| Incluye | Todo lo de la 0.3.3 más `062` (chat y perfil de proveedores) y `063` (denunciar, bloquear, editar perfil y cambiar contraseña) |
-| Requiere backend | PR del backend `113` desplegado con `api-deploy` (rutas `/reports`, `/blocks`, `PATCH /users/me`, `/auth/password/change`) y #116 (cotizar a proveedores) |
+| Incluye | Todo lo de la 0.3.3 más `062` (chat y perfil de proveedores) `063` (denunciar, bloquear, editar perfil y cambiar contraseña) y `064` (borrar evento y servicio de agenda; editar y borrar reseña) |
+| Requiere backend | PR del backend `113` desplegado con `api-deploy` (rutas `/reports`, `/blocks`, `PATCH /users/me`, `/auth/password/change`) , #116 (cotizar a proveedores) y #123 (borrar evento y servicio; editar y borrar reseña) |
 | Pista | La misma de la 0.3.1 (prueba cerrada) |
 | Responsable en Play Console | Karasu (dueña de la cuenta). Los agentes no firman ni suben |
 
@@ -13,7 +13,7 @@ Si la 0.3.3 todavía no se subió a Play, se salta y se sube directo esta: el `v
 
 ## Orden
 
-1. Backend: aprobar #116 y el PR `113`, `develop` → `release` → `main`, correr `api-deploy`.
+1. Backend: aprobar #116, el PR `113` (#117) y #123, `develop` → `release` → `main`, correr `api-deploy`.
 2. App: aprobar este PR, el #92 (develop → release) y release → main; `movil-release` firma el AAB.
 3. Karasu baja el AAB del release `v0.3.4`, lo sube a la prueba cerrada y pega las notas.
 4. Actualizar *Seguridad de los datos* y el cuestionario de *Contenido generado por usuarios* (tabla del final).
@@ -26,6 +26,7 @@ Novedades de VirGo:
 • Proveedores: pausa tu perfil cuando no estés disponible.
 • Denuncia mensajes, reseñas, salones o proveedores y bloquea a quien te moleste.
 • Edita tu nombre y teléfono, y cambia tu contraseña desde Perfil.
+• Borra eventos y servicios de tu agenda, y edita o borra tus reseñas.
 • Notificaciones al momento y pantallas que se actualizan solas.
 • Mejoras de diseño y mensajes más claros.
 ```
