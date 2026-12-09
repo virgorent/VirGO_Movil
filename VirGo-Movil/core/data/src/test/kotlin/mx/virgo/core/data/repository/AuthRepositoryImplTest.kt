@@ -86,7 +86,7 @@ class AuthRepositoryImplTest {
 
             val result = repository.login("ana@ejemplo.mx", "secret1")
 
-            assertEquals(AppError.Server("trace-abc-123"), (result as AppResult.Failure).error)
+            assertEquals("trace-abc-123", ((result as AppResult.Failure).error as AppError.Server).traceId)
         }
 
     @Test

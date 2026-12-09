@@ -75,11 +75,11 @@ class HelpViewModelTest {
     }
 
     @Test
-    fun missingEndpointSaysUnavailable() {
+    fun notFoundIsAServerErrorAndKeepsTheMessage() {
         repo.result = AppResult.Failure(AppError.NotFound)
         val vm = filled()
         vm.send()
-        assertEquals(HelpProblem.UNAVAILABLE, vm.state.value.problem)
+        assertEquals(HelpProblem.SERVER, vm.state.value.problem)
         assertEquals("Necesito ayuda con mi reservación", vm.state.value.message)
     }
 

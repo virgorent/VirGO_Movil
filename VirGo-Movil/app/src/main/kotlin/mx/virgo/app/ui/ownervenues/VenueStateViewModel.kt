@@ -12,7 +12,6 @@ import mx.virgo.app.session.endsSession
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.DeleteVenueUseCase
-import mx.virgo.core.domain.GetMyVenuesUseCase
 import mx.virgo.core.domain.UnpublishVenueUseCase
 import javax.inject.Inject
 
@@ -27,11 +26,8 @@ enum class VenueStateError {
     /** 409: reservaciones activas a futuro; `refusal` trae el texto del servidor si vino. */
     ACTIVE_BOOKINGS,
 
-    /** 404 y el salón ya no está en «Mis salones». */
+    /** `059` RF-04: 404, el salón ya no existe. */
     GONE,
-
-    /** 404 y el salón sigue: el servidor aún no tiene el endpoint. */
-    UNAVAILABLE,
     NETWORK,
     FAILED,
 }
@@ -58,7 +54,6 @@ class VenueStateViewModel
     constructor(
         private val unpublishVenue: UnpublishVenueUseCase,
         private val deleteVenue: DeleteVenueUseCase,
-        private val getMyVenues: GetMyVenuesUseCase,
         private val session: SessionRepository,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VenueStateUiState())
@@ -91,20 +86,17 @@ class VenueStateViewModel
                     // 409 al pausar = ya no estaba publicado (otro teléfono lo pausó): el fin es el mismo.
                     action == VenueStateAction.PAUSE && (result as AppResult.Failure).error.isConflict() ->
                         mutableState.value = VenueStateUiState(done = VenueWizardOutcome.PAUSED)
-                    else -> fail(venueId, (result as AppResult.Failure).error)
+                    else -> fail((result as AppResult.Failure).error)
                 }
             }
         }
 
-        private suspend fun fail(
-            venueId: String,
-            error: AppError,
-        ) {
+        private suspend fun fail(error: AppError) {
             if (session.endsSession(error)) return
             val reason =
                 when (error) {
                     is AppError.Refused, AppError.Conflict -> VenueStateError.ACTIVE_BOOKINGS
-                    AppError.NotFound -> if (stillMine(venueId)) VenueStateError.UNAVAILABLE else VenueStateError.GONE
+                    AppError.NotFound -> VenueStateError.GONE
                     AppError.Network, AppError.Timeout -> VenueStateError.NETWORK
                     else -> VenueStateError.FAILED
                 }
@@ -116,8 +108,6 @@ class VenueStateViewModel
          * Un 404 puede ser «el salón ya no existe» o «el servidor aún no tiene la ruta» (RF-07 y RF-08).
          * Si el salón sigue en «Mis salones», es lo segundo.
          */
-        private suspend fun stillMine(venueId: String): Boolean =
-            (getMyVenues() as? AppResult.Success)?.value?.any { it.id == venueId } ?: true
     }
 
 private fun AppError.isConflict(): Boolean = this == AppError.Conflict || this is AppError.Refused

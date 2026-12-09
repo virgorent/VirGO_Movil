@@ -47,7 +47,6 @@ internal fun ProviderDraft.toggleZone(zone: String): ProviderDraft =
 enum class ProfileNotice {
     SAVED,
     PUBLISHED,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -177,9 +176,9 @@ class ProviderProfileViewModel
                                 notice = if (publish) ProfileNotice.PUBLISHED else ProfileNotice.SAVED,
                             )
                     is AppResult.Failure -> {
-                        val load = session.loadFor(result.error) ?: return@launch
-                        val notice = if (load == Load.UNAVAILABLE) ProfileNotice.UNAVAILABLE else ProfileNotice.FAILED
-                        ui.value = ui.value.copy(saving = false, notice = notice)
+                        session.loadFor(result.error) ?: return@launch
+                        // `059` RF-04: un 404 al guardar es un error de guardado; el formulario se conserva.
+                        ui.value = ui.value.copy(saving = false, notice = ProfileNotice.FAILED)
                     }
                 }
             }

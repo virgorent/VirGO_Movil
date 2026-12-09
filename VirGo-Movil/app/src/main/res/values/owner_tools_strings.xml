@@ -15,7 +15,6 @@
     <string name="tools_setup_banquet">Banquete (personas)</string>
     <string name="tools_setup_auditorium">Auditorio (personas)</string>
     <string name="tools_setup_cocktail">Coctel (personas)</string>
-    <string name="tools_floor_plan_soon">Subir el plano llegará pronto.</string>
     <string name="tools_payments_notice">VirGo no cobra: aquí ves los anticipos de las reservaciones de tus salones.</string>
     <string name="tools_received">Anticipos confirmados</string>
     <string name="tools_to_collect">Por confirmar</string>
@@ -25,7 +24,7 @@
     <string name="tools_stats_line">%1$d solicitudes · %2$d reservaciones · %3$d %% de conversión</string>
 
     <!-- 019 y 025 Reseñas -->
-    <string name="reviews_unavailable">Las reseñas llegarán pronto.</string>
+    <string name="reviews_venue_gone">Este salón ya no está disponible.</string>
     <string name="reviews_empty">Este salón aún no tiene reseñas.</string>
     <string name="reviews_summary">%1$.1f ★ · %2$d reseñas</string>
     <string name="reviews_your_reply">Tu respuesta: %1$s</string>

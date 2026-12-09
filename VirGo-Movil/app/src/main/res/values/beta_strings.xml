@@ -2,8 +2,6 @@
 <resources>
     <string name="beta_label">VirGo · Beta</string>
     <string name="beta_sections">Secciones</string>
-    <string name="beta_soon">Próximamente</string>
-    <string name="beta_pending">Esta sección estará disponible cuando su servicio esté conectado. Por ahora no se pueden realizar operaciones aquí.</string>
     <string name="beta_catalog">Encuentra tu espacio</string>
     <string name="beta_catalog_hint">Salones publicados en VirGo</string>
     <string name="beta_catalog_empty">Aún no hay salones publicados</string>
@@ -26,5 +24,4 @@
     <string name="beta_booking">Reservaciones</string>
     <string name="beta_payment">Pago</string>
     <string name="beta_receipt">Comprobante</string>
-    <string name="beta_recovery">Recuperar contraseña</string>
 </resources>

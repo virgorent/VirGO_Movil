@@ -23,7 +23,6 @@ import javax.inject.Inject
 /** Resultado de guardar en el servidor (`015` RF-08, `018` RF-05). */
 enum class SaveNotice {
     SAVED,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -138,6 +137,6 @@ internal suspend fun financeProblem(
 ): SaveNotice? =
     when {
         session.endsSession(error) -> null
-        error == AppError.NotFound || error is AppError.Validation -> SaveNotice.UNAVAILABLE
+        // `059` RF-04: un 404 o un rechazo al guardar es un error de guardado; lo escrito se conserva.
         else -> SaveNotice.FAILED
     }

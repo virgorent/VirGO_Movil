@@ -23,7 +23,6 @@ import javax.inject.Inject
 enum class ReviewsStatus {
     LOADING,
     READY,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -143,17 +142,8 @@ class OwnerReviewsViewModel
         private suspend fun fail(error: AppError) {
             if (session.endsSession(error)) return
             refreshController.ensureCurrent()
-            ui.value =
-                ui.value.copy(
-                    status =
-                        if (error ==
-                            AppError.NotFound
-                        ) {
-                            ReviewsStatus.UNAVAILABLE
-                        } else {
-                            ReviewsStatus.FAILED
-                        },
-                )
+            // `059` RF-02: un 404 es un error de carga más.
+            ui.value = ui.value.copy(status = ReviewsStatus.FAILED)
         }
     }
 
@@ -162,7 +152,9 @@ enum class ReviewOutcome {
     PUBLISHED,
     ALREADY,
     NOT_ALLOWED,
-    UNAVAILABLE,
+
+    /** `059` RF-03: el salón o la reservación ya no existen (404). */
+    GONE,
     FAILED,
 }
 
@@ -208,7 +200,7 @@ class ReviewFormViewModel
                                 session.endsSession(result.error) -> return@launch
                                 result.error == AppError.Conflict -> ReviewOutcome.ALREADY
                                 result.error == AppError.Forbidden -> ReviewOutcome.NOT_ALLOWED
-                                result.error == AppError.NotFound -> ReviewOutcome.UNAVAILABLE
+                                result.error == AppError.NotFound -> ReviewOutcome.GONE
                                 else -> ReviewOutcome.FAILED
                             }
                     }

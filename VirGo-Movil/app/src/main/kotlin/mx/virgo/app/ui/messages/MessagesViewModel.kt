@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.SessionRole
@@ -23,7 +24,6 @@ import javax.inject.Inject
 enum class InboxStatus {
     LOADING,
     READY,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -65,6 +65,7 @@ class MessagesViewModel
         private val repository: ConversationsRepository,
         private val getQuotes: GetQuotesUseCase,
         private val session: SessionRepository,
+        private val pushEvents: PushEvents = PushEvents(),
     ) : ViewModel() {
         private val ui =
             MutableStateFlow(
@@ -79,6 +80,8 @@ class MessagesViewModel
         private var readVersion = 0
 
         init {
+            // `059` RF-07: un aviso nuevo recarga sin pantalla de carga.
+            viewModelScope.launch { pushEvents.events.collect { refresh() } }
             refresh()
         }
 
@@ -109,15 +112,8 @@ class MessagesViewModel
                             is AppResult.Failure -> {
                                 if (session.endsSession(result.error)) return@launch
                                 refreshController.ensureCurrent()
-                                val problem =
-                                    if (result.error ==
-                                        AppError.NotFound
-                                    ) {
-                                        InboxStatus.UNAVAILABLE
-                                    } else {
-                                        InboxStatus.FAILED
-                                    }
-                                ui.value = ui.value.copy(status = problem)
+                                // `059` RF-02: un 404 es un error de carga más, con «Reintentar».
+                                ui.value = ui.value.copy(status = InboxStatus.FAILED)
                             }
                         }
                     }

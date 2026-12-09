@@ -101,11 +101,6 @@ private fun Inbox(
     }
     when (state.status) {
         InboxStatus.LOADING -> LoadingState(message = stringResource(R.string.messages_loading))
-        InboxStatus.UNAVAILABLE ->
-            Text(
-                stringResource(R.string.messages_unavailable),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         InboxStatus.FAILED ->
             ErrorBanner(
                 stringResource(R.string.messages_error),

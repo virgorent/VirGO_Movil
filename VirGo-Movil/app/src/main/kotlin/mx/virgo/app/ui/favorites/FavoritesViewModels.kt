@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.app.session.endsSession
-import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Favorite
 import mx.virgo.core.domain.FavoritesRepository
@@ -19,7 +18,6 @@ import javax.inject.Inject
 enum class FavoritesStatus {
     LOADING,
     READY,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -66,13 +64,8 @@ class FavoritesViewModel
                             )
                     is AppResult.Failure -> {
                         if (session.endsSession(result.error)) return@launch
-                        val status =
-                            if (result.error == AppError.NotFound && ui.value.favorites.isEmpty()) {
-                                FavoritesStatus.UNAVAILABLE
-                            } else {
-                                FavoritesStatus.FAILED
-                            }
-                        ui.value = ui.value.copy(status = status)
+                        // `059` RF-02: un 404 es un error de carga más, con «Reintentar».
+                        ui.value = ui.value.copy(status = FavoritesStatus.FAILED)
                     }
                 }
             }

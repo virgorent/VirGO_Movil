@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import kotlinx.coroutines.launch
 import mx.virgo.app.LocalDevMenu
 import mx.virgo.app.LocalSnackbarHost
 import mx.virgo.app.R
@@ -72,10 +70,7 @@ fun ExploreScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHost = LocalSnackbarHost.current
-    val scope = rememberCoroutineScope()
     val favoriteError = stringResource(R.string.explore_favorite_error)
-    val noticesSoon = stringResource(R.string.explore_notices_soon)
-    val providersSoon = stringResource(R.string.explore_providers_soon)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -92,24 +87,8 @@ fun ExploreScreen(
         ExploreContent(
             state = state,
             viewModel = viewModel,
-            onNoticesClick = {
-                if (onNavigate !=
-                    null
-                ) {
-                    onNavigate("notifications")
-                } else {
-                    scope.launch { snackbarHost.showSnackbar(noticesSoon) }
-                }
-            },
-            onProvidersClick = {
-                if (onNavigate !=
-                    null
-                ) {
-                    onNavigate("providers")
-                } else {
-                    scope.launch { snackbarHost.showSnackbar(providersSoon) }
-                }
-            },
+            onNoticesClick = { onNavigate?.invoke("notifications") },
+            onProvidersClick = { onNavigate?.invoke("providers") },
         )
 
         ExploreSheetHost(

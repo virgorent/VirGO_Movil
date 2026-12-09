@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
@@ -95,6 +96,7 @@ class OwnerRequestsViewModel
         private val getQuote: GetQuoteUseCase,
         private val respondQuote: RespondQuoteUseCase,
         private val session: SessionRepository,
+        private val pushEvents: PushEvents = PushEvents(),
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(OwnerRequestsUiState())
         val state: StateFlow<OwnerRequestsUiState> = mutableState.asStateFlow()
@@ -102,6 +104,8 @@ class OwnerRequestsViewModel
         private var readVersion = 0
 
         init {
+            // `059` RF-07: un aviso nuevo recarga sin pantalla de carga.
+            viewModelScope.launch { pushEvents.events.collect { refresh() } }
             refresh()
         }
 

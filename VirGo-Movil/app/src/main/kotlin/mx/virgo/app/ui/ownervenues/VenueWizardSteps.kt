@@ -206,7 +206,7 @@ internal fun PhotosStep(
             Text(stringResource(R.string.venue_media_uploading), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    state.photoProblem?.let { ErrorLine(stringResource(it.text())) }
+    state.photoProblem?.let { ErrorLine(state.photoMessage ?: stringResource(it.text())) }
 }
 
 /** 5. `052` RF-06: capacidad y horas mínimas con contadores. */

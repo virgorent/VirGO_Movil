@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
+import mx.virgo.app.ui.media.uploadMessage
 import mx.virgo.app.ui.place.AddressSearcher
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
@@ -179,14 +180,14 @@ class VenueWizardViewModel
             when {
                 current.uploading -> Unit
                 current.photos.size >= ImageUpload.MAX_PHOTOS ->
-                    emit(current.copy(photoProblem = MediaProblem.TOO_MANY))
-                !image.isAccepted -> emit(current.copy(photoProblem = MediaProblem.BAD_IMAGE))
+                    emit(current.copy(photoProblem = MediaProblem.TOO_MANY, photoMessage = null))
+                !image.isAccepted -> emit(current.copy(photoProblem = MediaProblem.BAD_IMAGE, photoMessage = null))
                 else -> upload(image)
             }
         }
 
         private fun upload(image: ImageUpload) {
-            emit(mutableState.value.copy(uploading = true, photoProblem = null))
+            emit(mutableState.value.copy(uploading = true, photoProblem = null, photoMessage = null))
             viewModelScope.launch {
                 when (val uploaded = media.upload(image)) {
                     is AppResult.Success ->
@@ -197,7 +198,13 @@ class VenueWizardViewModel
                             ),
                         )
                     is AppResult.Failure ->
-                        emit(mutableState.value.copy(uploading = false, photoProblem = photoProblem(uploaded.error)))
+                        emit(
+                            mutableState.value.copy(
+                                uploading = false,
+                                photoProblem = photoProblem(uploaded.error),
+                                photoMessage = uploadMessage(uploaded.error),
+                            ),
+                        )
                 }
             }
         }
@@ -396,7 +403,6 @@ class VenueWizardViewModel
 
 private fun photoProblem(error: AppError): MediaProblem =
     when (error) {
-        AppError.NotFound -> MediaProblem.UPLOAD_UNAVAILABLE
         AppError.Network, AppError.Timeout -> MediaProblem.NETWORK
         is AppError.Validation -> MediaProblem.BAD_IMAGE
         else -> MediaProblem.SERVER

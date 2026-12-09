@@ -62,8 +62,7 @@ internal fun ProviderProfileContent(
         if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.provider_profile_unavailable)
-            Load.FAILED ->
+            Load.FAILED, Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -229,7 +228,6 @@ private fun noticeText(notice: ProfileNotice): Int =
     when (notice) {
         ProfileNotice.SAVED -> R.string.provider_saved
         ProfileNotice.PUBLISHED -> R.string.provider_published
-        ProfileNotice.UNAVAILABLE -> R.string.provider_save_unavailable
         ProfileNotice.FAILED -> R.string.provider_save_failed
     }
 

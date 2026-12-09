@@ -194,7 +194,6 @@ private fun SetupsForm(
         onSetups(setups.copy(auditorium = it))
     }
     NumberField(stringResource(R.string.tools_setup_cocktail), setups.cocktail) { onSetups(setups.copy(cocktail = it)) }
-    Text(stringResource(R.string.tools_floor_plan_soon), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

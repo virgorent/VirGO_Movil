@@ -83,8 +83,7 @@ internal fun ProviderAgendaContent(
         when {
             form != null -> GigFormBody(form, state, actions)
             state.load == Load.LOADING -> LoadingState()
-            state.load == Load.UNAVAILABLE -> ComingSoon(R.string.provider_agenda_unavailable)
-            state.load == Load.FAILED ->
+            state.load == Load.FAILED || state.load == Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -180,7 +179,6 @@ private fun GigFormBody(
             stringResource(
                 when (notice) {
                     GigNotice.INVALID -> R.string.provider_gig_invalid
-                    GigNotice.UNAVAILABLE -> R.string.provider_save_unavailable
                     GigNotice.FAILED -> R.string.provider_save_failed
                 },
             ),
@@ -232,8 +230,7 @@ internal fun ProviderHomeContent(
         val dashboard = state.dashboard
         when {
             dashboard != null -> HomeDashboard(dashboard, actions)
-            state.load == Load.UNAVAILABLE -> ComingSoon(R.string.provider_agenda_unavailable)
-            state.load == Load.FAILED ->
+            state.load == Load.FAILED || state.load == Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),

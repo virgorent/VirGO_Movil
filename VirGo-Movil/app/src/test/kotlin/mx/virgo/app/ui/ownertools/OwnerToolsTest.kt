@@ -60,7 +60,7 @@ class OwnerToolsTest {
         SessionRepository(FakeSessionTokenStore(), Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC))
 
     @Test
-    fun pricingIsSavedAndMissingFieldSaysSoon() {
+    fun pricingIsSavedAndRejectedSaveIsAnError() {
         val vm = VenueToolsViewModel(tools, session)
         vm.editPricing(sampleVenueTools().pricing.copy(weekendPct = 15))
         vm.savePricing()
@@ -68,7 +68,7 @@ class OwnerToolsTest {
         assertEquals(SaveNotice.SAVED, vm.state.value.notice)
         tools.saveFailure = AppResult.Failure(AppError.Validation(emptyMap()))
         vm.saveSetups()
-        assertEquals(SaveNotice.UNAVAILABLE, vm.state.value.notice)
+        assertEquals(SaveNotice.FAILED, vm.state.value.notice)
     }
 
     @Test

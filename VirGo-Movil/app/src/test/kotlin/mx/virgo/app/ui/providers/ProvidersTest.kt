@@ -78,12 +78,13 @@ class ProvidersTest {
     }
 
     @Test
-    fun missingEndpointSaysComingSoon() {
+    fun notFoundIsALoadErrorWithRetry() {
         repository.failure = AppError.NotFound
         val vm = ProvidersViewModel(repository, session)
         val state = vm.state.value
         compose.setContent { VirGoTheme { ProvidersCatalogContent(state, ProvidersCatalogActions()) } }
-        compose.onNodeWithText("Los proveedores llegarán pronto.").assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").assertIsDisplayed()
+        compose.onNodeWithText("pronto", substring = true).assertDoesNotExist()
     }
 
     @Test

@@ -145,9 +145,9 @@ class MessagesTest {
     }
 
     @Test
-    fun missingEndpointShowsSoon() {
+    fun notFoundIsALoadError() {
         conversations.failure = AppResult.Failure(AppError.NotFound)
-        assertEquals(InboxStatus.UNAVAILABLE, viewModel().state.value.status)
+        assertEquals(InboxStatus.FAILED, viewModel().state.value.status)
     }
 
     @Test

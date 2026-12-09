@@ -168,7 +168,6 @@ private fun ContactForm(
 
 private fun HelpProblem.message(): Int =
     when (this) {
-        HelpProblem.UNAVAILABLE -> R.string.help_unavailable
         HelpProblem.NETWORK -> R.string.help_network
         HelpProblem.INVALID -> R.string.help_invalid
         HelpProblem.RATE_LIMITED -> R.string.help_rate_limited

@@ -281,8 +281,7 @@ fun ProviderReviews(viewModel: ProviderInsightsViewModel = hiltViewModel()) {
             }
             when (state.reviewsLoad) {
                 Load.LOADING -> LoadingState()
-                Load.UNAVAILABLE -> ComingSoon(R.string.provider_reviews_unavailable)
-                Load.FAILED ->
+                Load.FAILED, Load.GONE ->
                     ErrorBanner(
                         stringResource(R.string.providers_error),
                         actionLabel = stringResource(R.string.booking_retry),
@@ -316,8 +315,7 @@ internal fun ProviderStatsContent(
         if (state.refreshFailed && state.statsLoad == Load.READY) RefreshFailure(onRetry)
         when (state.statsLoad) {
             Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.provider_stats_unavailable)
-            Load.FAILED ->
+            Load.FAILED, Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),

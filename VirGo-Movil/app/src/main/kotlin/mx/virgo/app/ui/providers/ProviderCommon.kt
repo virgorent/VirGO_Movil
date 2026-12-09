@@ -26,7 +26,8 @@ import mx.virgo.core.domain.ProviderPricing
 import mx.virgo.core.domain.VenueReviews
 
 @Composable
-internal fun ComingSoon(text: Int) = EmptyState(title = stringResource(text), iconVector = Icons.Outlined.Handshake)
+internal fun ProviderGone() =
+    EmptyState(title = stringResource(R.string.provider_gone), iconVector = Icons.Outlined.Handshake)
 
 @Composable
 internal fun RefreshFailure(onRetry: () -> Unit) {
