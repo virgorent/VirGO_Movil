@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `059-limpieza-proximamente` |
 | Versión | 0.1.0 |
-| Estado | Borrador, pendiente de aprobación de ccabrera-dev8 |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-08, «Apruebo 059») |
 | Fecha | 2026-12-08 |
 | Constitución | v1.2.0 |
 | Rol | Cliente, propietario y proveedor |

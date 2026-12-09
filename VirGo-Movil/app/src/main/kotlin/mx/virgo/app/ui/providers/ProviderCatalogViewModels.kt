@@ -17,11 +17,14 @@ import mx.virgo.core.domain.ProvidersRepository
 import mx.virgo.core.domain.VenueReviews
 import javax.inject.Inject
 
-/** Estado de carga de las pantallas de proveedores; `UNAVAILABLE` = el endpoint aún no existe. */
+/**
+ * Estado de carga de las pantallas de proveedores. `059`: `GONE` = el servidor respondió 404 (ya no existe);
+ * las listas lo muestran como error con «Reintentar» y la ficha de un proveedor como «ya no está disponible».
+ */
 enum class Load {
     LOADING,
     READY,
-    UNAVAILABLE,
+    GONE,
     FAILED,
 }
 
@@ -29,7 +32,7 @@ enum class Load {
 internal suspend fun SessionRepository.loadFor(error: AppError): Load? =
     when {
         endsSession(error) -> null
-        error == AppError.NotFound -> Load.UNAVAILABLE
+        error == AppError.NotFound -> Load.GONE
         else -> Load.FAILED
     }
 

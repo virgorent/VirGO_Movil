@@ -68,8 +68,6 @@ class Beta035CaptureTest {
                     )
                 },
                 "secciones" to { BetaSectionsMenu(DemoRole.OWNER, onNavigate = {}) },
-                "seccion-pendiente" to
-                    { BetaSectionScreen(DemoRole.CLIENT, "studio", "Cuenta de prueba", "prueba@example.invalid") },
                 "cuenta" to {
                     AccountProfileContent(
                         AccountProfileUiState(loading = false, profile = sampleUserProfile()),

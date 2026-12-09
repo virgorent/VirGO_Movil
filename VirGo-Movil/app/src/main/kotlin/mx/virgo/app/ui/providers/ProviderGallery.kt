@@ -44,12 +44,10 @@ enum class GalleryStatus {
     LOADING,
     READY,
     NO_PROFILE,
-    UNAVAILABLE,
     FAILED,
 }
 
 enum class GalleryProblem {
-    UPLOAD_UNAVAILABLE,
     BAD_IMAGE,
     TOO_MANY,
     NETWORK,
@@ -89,16 +87,8 @@ class ProviderGalleryViewModel
                         is AppResult.Success ->
                             mine.value?.let { GalleryUiState(GalleryStatus.READY, it.gallery) }
                                 ?: GalleryUiState(GalleryStatus.NO_PROFILE)
-                        is AppResult.Failure ->
-                            GalleryUiState(
-                                if (mine.error ==
-                                    AppError.NotFound
-                                ) {
-                                    GalleryStatus.UNAVAILABLE
-                                } else {
-                                    GalleryStatus.FAILED
-                                },
-                            )
+                        // `059` RF-02: el repositorio ya convierte el 404 de «sin perfil» en `null`.
+                        is AppResult.Failure -> GalleryUiState(GalleryStatus.FAILED)
                     }
             }
         }
@@ -150,7 +140,6 @@ class ProviderGalleryViewModel
         ) {
             val problem =
                 when {
-                    upload && error == AppError.NotFound -> GalleryProblem.UPLOAD_UNAVAILABLE
                     error == AppError.Network || error == AppError.Timeout -> GalleryProblem.NETWORK
                     upload && error is AppError.Validation -> GalleryProblem.BAD_IMAGE
                     else -> GalleryProblem.SERVER
@@ -184,12 +173,6 @@ internal fun ProviderGalleryContent(
     VirGoPageBody {
         when (state.status) {
             GalleryStatus.LOADING -> LoadingState()
-            GalleryStatus.UNAVAILABLE ->
-                EmptyState(
-                    title = stringResource(R.string.gallery_unavailable),
-                    text = stringResource(R.string.gallery_unavailable_text),
-                    iconVector = Icons.Outlined.PhotoLibrary,
-                )
             GalleryStatus.NO_PROFILE ->
                 EmptyState(
                     title = stringResource(R.string.gallery_no_profile),
@@ -230,7 +213,6 @@ internal fun ProviderGalleryContent(
 
 private fun GalleryProblem.text(): Int =
     when (this) {
-        GalleryProblem.UPLOAD_UNAVAILABLE -> R.string.venue_media_upload_unavailable
         GalleryProblem.BAD_IMAGE -> R.string.venue_media_bad_image
         GalleryProblem.TOO_MANY -> R.string.venue_media_too_many
         GalleryProblem.NETWORK -> R.string.venue_error_network

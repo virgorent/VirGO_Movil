@@ -1368,9 +1368,11 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Pendiente:** backend `013` (`POST /auth/refresh`) con Rafa, sus preguntas P-01 a P-04 y prueba en emulador (T5808). Sin el endpoint la app se comporta como antes.
 - **Contrato confirmado (Rafa, 2026-12-08):** rota en cada uso, desliza 30 días, un token reutilizado revoca la sesión, 429 con `Retry-After`. Su backend sigue en rama local, sin PR.
 
-### 2026-12-08 · `059` Quitar los «próximamente» y actualizar con cada aviso (borrador)
+### 2026-12-08 · `059` Quitar los «próximamente» y actualizar con cada aviso
 
 - **Autor:** ccabrera-dev8 + Claude Code.
 - **Por qué:** las 70 rutas de la app ya existen en producción, así que un 404 ya no significa «llega pronto» sino «ya no existe». Queda un texto fijo del plano, pantallas «Próximamente» sin entrada y textos del simulador de pago en recursos de release. En la prueba de push el Inicio del dueño no se actualizó al llegar la solicitud.
 - **Qué:** 404 → error con «Reintentar» o «ya no está disponible»; se borra el código muerto; los textos del simulador pasan a debug; las pantallas visibles recargan al llegar un aviso.
 - **Pendiente:** aprobación del spec (T5901). Sin cambios en el backend.
+
+- Aprobado por ccabrera-dev8 («Apruebo 059») e implementado T5902–T5909: 404 → error con «Reintentar» o «ya no está disponible», sin pantallas «Próximamente», textos demo solo en debug y recarga con cada aviso (`PushEvents`). Falta T5910 (emulador).

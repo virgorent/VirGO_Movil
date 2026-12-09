@@ -58,10 +58,10 @@ class FavoritesTest {
     }
 
     @Test
-    fun missingEndpointSaysComingSoon() {
+    fun notFoundIsALoadErrorWithRetry() {
         repository.getFailure = AppResult.Failure(AppError.NotFound)
         val vm = FavoritesViewModel(repository, session)
-        assertEquals(FavoritesStatus.UNAVAILABLE, vm.state.value.status)
+        assertEquals(FavoritesStatus.FAILED, vm.state.value.status)
     }
 
     @Test
@@ -181,14 +181,6 @@ class FavoritesTest {
         compose.onNodeWithText("Salón Las Palmas").assertIsDisplayed()
         compose.onNodeWithContentDescription("Salón Las Palmas", substring = true).performClick()
         assertEquals(listOf("v-1"), removed)
-    }
-
-    @Test
-    fun screenSaysComingSoonWithoutEndpoint() {
-        compose.setContent {
-            VirGoTheme { FavoritesContent(FavoritesUiState(FavoritesStatus.UNAVAILABLE), onRemove = {}, onRetry = {}) }
-        }
-        compose.onNodeWithText("Favoritos llegará pronto.").assertIsDisplayed()
     }
 
     private fun venue(

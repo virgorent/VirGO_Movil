@@ -560,7 +560,6 @@ private fun BetaVenueCard(
                     ).joinToString(" · ")
                 if (sub.isNotEmpty()) MutedLine(sub)
                 if (showPrice) venuePrice(venue)?.let { PriceLine(it) }
-                if (onOpen == null) MutedLine(stringResource(R.string.beta_soon))
             }
         }
     }

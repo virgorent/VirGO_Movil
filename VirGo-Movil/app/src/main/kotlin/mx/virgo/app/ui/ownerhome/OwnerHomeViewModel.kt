@@ -8,6 +8,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionEndReason
 import mx.virgo.app.session.SessionRepository
@@ -35,6 +37,7 @@ class OwnerHomeViewModel
         private val getQuotes: GetQuotesUseCase,
         private val getBookings: GetBookingsUseCase,
         private val session: SessionRepository,
+        private val pushEvents: PushEvents = PushEvents(),
     ) : ViewModel() {
         internal var today: () -> LocalDate = { LocalDate.now() }
 
@@ -43,6 +46,8 @@ class OwnerHomeViewModel
         val refreshController = RefreshController(viewModelScope, session)
 
         init {
+            // `059` RF-07: un aviso nuevo recarga sin pantalla de carga.
+            viewModelScope.launch { pushEvents.events.collect { refresh() } }
             refresh()
         }
 

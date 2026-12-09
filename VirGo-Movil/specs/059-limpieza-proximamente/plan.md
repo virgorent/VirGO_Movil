@@ -4,7 +4,7 @@
 |---|---|
 | Módulo | `059-limpieza-proximamente` |
 | Versión | 0.1.0 |
-| Estado | Borrador, pendiente de aprobación de ccabrera-dev8 |
+| Estado | Aprobado por ccabrera-dev8 (2026-12-08, «Apruebo 059») |
 | Fecha | 2026-12-08 |
 | Spec | [spec.md](spec.md) · Tareas: [task.md](task.md) · Verificación: [check.md](check.md) |
 | Constitución | v1.2.0 |

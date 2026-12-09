@@ -140,8 +140,7 @@ internal fun ProvidersCatalogContent(
         if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
-            Load.FAILED ->
+            Load.FAILED, Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -311,7 +310,8 @@ private fun ProviderDetailRoute(
                     val provider = state.provider
                     when {
                         provider != null -> ProviderDetailBody(provider, state.reviews, onQuote, onMessage)
-                        state.load == Load.UNAVAILABLE -> ComingSoon(R.string.providers_unavailable)
+                        // `059` RF-03: el proveedor se borró.
+                        state.load == Load.GONE -> ProviderGone()
                         state.load == Load.FAILED ->
                             ErrorBanner(
                                 stringResource(R.string.providers_error),

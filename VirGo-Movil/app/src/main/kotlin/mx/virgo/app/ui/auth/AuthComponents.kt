@@ -1,6 +1,5 @@
 package mx.virgo.app.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,12 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -35,14 +32,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import mx.virgo.app.LocalSnackbarHost
 import mx.virgo.app.R
-import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoTextField
 
 private val FieldErrorTopPadding = 6.dp
-private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 internal fun AuthTextField(
@@ -164,51 +157,6 @@ internal fun AuthDivider(modifier: Modifier = Modifier) {
         HorizontalDivider(
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.outline,
-        )
-    }
-}
-
-@Composable
-internal fun SocialAuthRow(modifier: Modifier = Modifier) {
-    val snackbarHost = LocalSnackbarHost.current
-    val scope = rememberCoroutineScope()
-    val googleMessage =
-        stringResource(R.string.common_soon_title) + ": " + stringResource(R.string.common_soon_google)
-    val appleMessage =
-        stringResource(R.string.common_soon_title) + ": " + stringResource(R.string.common_soon_apple)
-
-    val onGoogleClick: () -> Unit = { scope.launch { snackbarHost.showSnackbar(googleMessage) } }
-    val onAppleClick: () -> Unit = { scope.launch { snackbarHost.showSnackbar(appleMessage) } }
-    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
-        Column(
-            modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SocialAuthButton(R.string.social_google, onGoogleClick, Modifier.fillMaxWidth())
-            SocialAuthButton(R.string.social_apple, onAppleClick, Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SocialAuthButton(R.string.social_google, onGoogleClick, Modifier.weight(1f))
-            SocialAuthButton(R.string.social_apple, onAppleClick, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun SocialAuthButton(
-    labelRes: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    VirGoOutlinedButton(onClick = onClick, modifier = modifier) {
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

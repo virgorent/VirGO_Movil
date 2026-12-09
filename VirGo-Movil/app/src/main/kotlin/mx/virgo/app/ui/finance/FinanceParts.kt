@@ -91,7 +91,6 @@ internal fun SaveNoticeText(notice: SaveNotice) {
     val (text, color) =
         when (notice) {
             SaveNotice.SAVED -> R.string.finance_saved to MaterialTheme.colorScheme.onSurfaceVariant
-            SaveNotice.UNAVAILABLE -> R.string.finance_unavailable to MaterialTheme.colorScheme.onSurfaceVariant
             SaveNotice.FAILED -> R.string.finance_failed to MaterialTheme.colorScheme.error
         }
     Text(stringResource(text), color = color, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })

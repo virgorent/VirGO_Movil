@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.refresh.RefreshController
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppResult
@@ -70,7 +71,6 @@ data class GigForm(
 
 enum class GigNotice {
     INVALID,
-    UNAVAILABLE,
     FAILED,
 }
 
@@ -158,9 +158,9 @@ class ProviderAgendaViewModel
                         ui.value = ui.value.copy(saving = false, form = null, gigs = others + saved)
                     }
                     is AppResult.Failure -> {
-                        val load = session.loadFor(result.error) ?: return@launch
-                        val notice = if (load == Load.UNAVAILABLE) GigNotice.UNAVAILABLE else GigNotice.FAILED
-                        ui.value = ui.value.copy(saving = false, notice = notice)
+                        session.loadFor(result.error) ?: return@launch
+                        // `059` RF-04: un 404 al guardar es un error de guardado; el formulario se conserva.
+                        ui.value = ui.value.copy(saving = false, notice = GigNotice.FAILED)
                     }
                 }
             }
@@ -181,6 +181,7 @@ class ProviderHomeViewModel
         private val providers: ProvidersRepository,
         private val quotes: QuotesRepository,
         private val session: SessionRepository,
+        private val pushEvents: PushEvents = PushEvents(),
     ) : ViewModel() {
         private val ui = MutableStateFlow(ProviderHomeUiState())
         val state: StateFlow<ProviderHomeUiState> = ui.asStateFlow()
@@ -190,6 +191,8 @@ class ProviderHomeViewModel
         internal var today: () -> LocalDate = { LocalDate.now() }
 
         init {
+            // `059` RF-07: un aviso nuevo recarga sin pantalla de carga.
+            viewModelScope.launch { pushEvents.events.collect { refresh() } }
             refresh()
         }
 

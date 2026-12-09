@@ -128,7 +128,6 @@ internal fun rejectInvalid(
 
 /** Avisos de las fotos (`048`, `052` RF-05/RF-14). */
 enum class MediaProblem {
-    UPLOAD_UNAVAILABLE,
     BAD_IMAGE,
     TOO_MANY,
     NETWORK,

@@ -113,7 +113,6 @@ private fun errorText(
     when (error) {
         VenueStateError.ACTIVE_BOOKINGS -> refusal ?: stringResource(R.string.venue_state_error_bookings)
         VenueStateError.GONE -> stringResource(R.string.venue_state_error_gone)
-        VenueStateError.UNAVAILABLE -> stringResource(R.string.venue_state_error_unavailable)
         VenueStateError.NETWORK -> stringResource(R.string.venue_error_network)
         VenueStateError.FAILED -> stringResource(R.string.venue_state_error_failed)
     }

@@ -3,7 +3,6 @@
     <!-- 020 Mensajes -->
     <string name="messages_new">Nuevo mensaje</string>
     <string name="messages_loading">Consultando tus mensajes…</string>
-    <string name="messages_unavailable">Los mensajes llegarán pronto.</string>
     <string name="messages_error">No pudimos cargar tus mensajes. Revisa tu conexión.</string>
     <string name="messages_empty">Sin conversaciones</string>
     <string name="messages_empty_client">Escríbele a un salón al que ya le pediste cotización.</string>

@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.session.FakeSessionTokenStore
 import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
@@ -60,6 +61,28 @@ class OwnerHomeRefreshViewModelTest {
             assertFalse(vm.state.value.failed)
             assertEquals(dashboard, vm.state.value.dashboard)
             resumed.cancelAndJoin()
+        }
+
+    /** `059` RF-07 y CA-06: llega un aviso con el Inicio abierto y vuelve a cargar sin pantalla de carga. */
+    @Test
+    fun pushEventRefreshesTheHome() =
+        runTest(main.testDispatcher) {
+            val repository = CountingHomeVenues()
+            val push = PushEvents()
+            val vm =
+                OwnerHomeViewModel(
+                    GetMyVenuesUseCase(repository),
+                    GetQuotesUseCase(FakeQuotesRepository()),
+                    GetBookingsUseCase(FakeBookingsRepository()),
+                    SessionRepository(FakeSessionTokenStore(), Clock.systemUTC()),
+                    push,
+                )
+            runCurrent()
+            assertEquals(1, repository.calls)
+            push.emit()
+            runCurrent()
+            assertEquals(2, repository.calls)
+            assertFalse(vm.state.value.loading)
         }
 }
 

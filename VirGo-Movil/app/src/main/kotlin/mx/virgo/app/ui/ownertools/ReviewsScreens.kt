@@ -55,13 +55,11 @@ internal fun OwnerReviewsContent(
     VirGoPageBody {
         VenuePicker(state.venues.map { it.id to it.draft.name }, state.venueId, actions.onVenue)
         val reviews = state.reviews
-        if (state.status in listOf(ReviewsStatus.FAILED, ReviewsStatus.UNAVAILABLE) && reviews != null) {
+        if (state.status == ReviewsStatus.FAILED && reviews != null) {
             ErrorBanner(stringResource(R.string.tools_error))
         }
         when {
             state.status == ReviewsStatus.LOADING -> LoadingState()
-            state.status == ReviewsStatus.UNAVAILABLE && reviews == null ->
-                Text(stringResource(R.string.reviews_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.status == ReviewsStatus.FAILED && reviews == null -> ErrorBanner(stringResource(R.string.tools_error))
             reviews == null || reviews.reviews.isEmpty() ->
                 Text(stringResource(R.string.reviews_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -226,6 +224,6 @@ private fun ReviewOutcome.text(): Int =
         ReviewOutcome.PUBLISHED -> R.string.reviews_published
         ReviewOutcome.ALREADY -> R.string.reviews_already
         ReviewOutcome.NOT_ALLOWED -> R.string.reviews_not_allowed
-        ReviewOutcome.UNAVAILABLE -> R.string.reviews_unavailable
+        ReviewOutcome.GONE -> R.string.reviews_venue_gone
         ReviewOutcome.FAILED -> R.string.reviews_failed
     }

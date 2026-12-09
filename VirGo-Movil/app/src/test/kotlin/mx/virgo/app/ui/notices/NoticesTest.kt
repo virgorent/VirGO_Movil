@@ -96,9 +96,9 @@ class NoticesTest {
     }
 
     @Test
-    fun missingEndpointIsUnavailable() {
+    fun notFoundIsALoadError() {
         repo.result = AppResult.Failure(AppError.NotFound)
-        assertEquals(NoticesStatus.UNAVAILABLE, NoticesViewModel(repo, session).state.value.status)
+        assertEquals(NoticesStatus.FAILED, NoticesViewModel(repo, session).state.value.status)
     }
 
     @Test

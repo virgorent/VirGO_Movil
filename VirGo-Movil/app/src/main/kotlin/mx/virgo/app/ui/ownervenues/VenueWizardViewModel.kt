@@ -396,7 +396,6 @@ class VenueWizardViewModel
 
 private fun photoProblem(error: AppError): MediaProblem =
     when (error) {
-        AppError.NotFound -> MediaProblem.UPLOAD_UNAVAILABLE
         AppError.Network, AppError.Timeout -> MediaProblem.NETWORK
         is AppError.Validation -> MediaProblem.BAD_IMAGE
         else -> MediaProblem.SERVER

@@ -175,8 +175,8 @@ class OwnerVenuesScreenTest {
                 "No puedes eliminar este salón porque tiene reservaciones próximas. " +
                     "Cancélalas desde tu calendario o espera a que pasen.",
             ).assertIsDisplayed()
-        state = VenueStateUiState(error = VenueStateError.UNAVAILABLE)
-        compose.onNodeWithText("Esta función llega pronto.").assertIsDisplayed()
+        state = VenueStateUiState(error = VenueStateError.GONE)
+        compose.onNodeWithText("Este salón ya no existe. Actualizamos tu lista.").assertIsDisplayed()
     }
 
     @Test

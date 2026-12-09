@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 046 Avisos -->
-    <string name="notices_unavailable">Los avisos llegan pronto</string>
-    <string name="notices_unavailable_text">Cuando el servidor los active, aquí verás confirmaciones, pagos y mensajes.</string>
     <string name="notices_empty">Sin avisos por ahora</string>
     <string name="notices_empty_text">Te avisaremos aquí cuando haya novedades de tus reservaciones y cotizaciones.</string>
     <string name="notices_mark_all">Marcar todo como leído</string>

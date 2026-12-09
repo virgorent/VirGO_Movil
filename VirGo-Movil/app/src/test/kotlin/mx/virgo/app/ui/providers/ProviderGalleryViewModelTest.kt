@@ -89,9 +89,9 @@ class ProviderGalleryViewModelTest {
     }
 
     @Test
-    fun missingProvidersEndpointIsUnavailable() {
+    fun notFoundIsALoadError() {
         repos.mine = AppResult.Failure(AppError.NotFound)
-        assertEquals(GalleryStatus.UNAVAILABLE, vm().state.value.status)
+        assertEquals(GalleryStatus.FAILED, vm().state.value.status)
     }
 
     @Test
@@ -103,11 +103,11 @@ class ProviderGalleryViewModelTest {
     }
 
     @Test
-    fun missingUploadSaysUnavailable() {
+    fun notFoundOnUploadIsAServerError() {
         repos.upload = AppResult.Failure(AppError.NotFound)
         val vm = vm()
         vm.addPhoto(jpg)
-        assertEquals(GalleryProblem.UPLOAD_UNAVAILABLE, vm.state.value.problem)
+        assertEquals(GalleryProblem.SERVER, vm.state.value.problem)
     }
 
     @Test

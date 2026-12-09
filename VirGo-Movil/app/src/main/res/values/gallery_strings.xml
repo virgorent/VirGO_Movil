@@ -2,8 +2,6 @@
 <resources>
     <!-- 049 Galería del proveedor -->
     <string name="gallery_lead">Muestra tu trabajo: %1$d de %2$d fotos. La primera es la portada de tu perfil.</string>
-    <string name="gallery_unavailable">La galería llega pronto</string>
-    <string name="gallery_unavailable_text">Cuando el servidor active los proveedores, aquí podrás subir fotos de tu trabajo.</string>
     <string name="gallery_no_profile">Primero crea tu perfil</string>
     <string name="gallery_no_profile_text">Tu galería se guarda en tu perfil de proveedor.</string>
     <string name="gallery_go_profile">Ir a mi perfil</string>

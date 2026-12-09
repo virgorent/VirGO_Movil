@@ -16,7 +16,6 @@
     <string name="venue_state_saving">Guardando…</string>
     <string name="venue_state_error_bookings">No puedes eliminar este salón porque tiene reservaciones próximas. Cancélalas desde tu calendario o espera a que pasen.</string>
     <string name="venue_state_error_gone">Este salón ya no existe. Actualizamos tu lista.</string>
-    <string name="venue_state_error_unavailable">Esta función llega pronto.</string>
     <string name="venue_state_error_failed">No pudimos guardar el cambio. Inténtalo de nuevo.</string>
     <string name="owner_venues_paused_message">Pausamos «%1$s». Ya no aparece en el catálogo.</string>
     <string name="owner_venues_deleted_message">Eliminamos «%1$s».</string>
