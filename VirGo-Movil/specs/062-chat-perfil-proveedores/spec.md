@@ -26,7 +26,7 @@ Objetivo: que el flujo cliente ↔ proveedor funcione completo y sin textos de s
 | RF-03 | Cotizar a un proveedor dice «Mensaje para el proveedor (opcional)». |
 | RF-04 | Un perfil publicado ofrece «Pausar perfil» (`status=draft`); pausado se vuelve a publicar con «Publicar». |
 | RF-05 | La galería del detalle no repite la portada. |
-| RF-06 | «Detalle de solicitud» no aparece como sección del proveedor (alias de «Solicitudes»). |
+| RF-06 | «Detalle de solicitud» (proveedor) y «Detalle del proveedor» y «Comparar proveedores» (cliente) no aparecen sueltos en Perfil; son alias de su lista. |
 | RF-07 | Una tarea nueva en la agenda propone hoy si el lunes de la semana ya pasó. |
 
 ## 3. Fuera de alcance
