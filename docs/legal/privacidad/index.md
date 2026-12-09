@@ -70,7 +70,7 @@ Para operar el servicio usamos proveedores que los tratan **por cuenta nuestra**
 
 | Proveedor | Para qué | Ubicación |
 |---|---|---|
-| Amazon Web Services (AWS) | Servidor de la API, almacenamiento y entrega de fotos, y registros técnicos | Estados Unidos |
+| Amazon Web Services (AWS) | Servidor de la API, almacenamiento y entrega de fotos, revisión automática de fotos (Amazon Rekognition) y registros técnicos | Estados Unidos |
 | MongoDB Atlas | Base de datos | Estados Unidos |
 | Upstash | Caché y contadores de uso, con identificadores cifrados con *hash* | Estados Unidos |
 | Google (Gmail) | Envío de correos del servicio | Estados Unidos |
@@ -93,6 +93,7 @@ Usamos la versión gratuita de la API de Gemini. Según sus condiciones, Google 
 - Solo tú y la otra parte pueden ver una conversación, cotización o reserva.
 - Las fotos se suben directamente al almacenamiento con un enlace temporal; antes de publicarlas comprobamos que sean imágenes JPG o PNG de máximo 5 MB.
 - Antes de subir una foto, la app la revisa **en tu teléfono** con un modelo de reconocimiento de imágenes (Google ML Kit, incluido en la app) para avisarte si no parece de un salón o evento. Esa revisión no envía la foto a ningún servicio ni guarda su resultado.
+- Antes de publicar una foto, el servidor la revisa con **Amazon Rekognition** para detectar contenido inapropiado (desnudez explícita, violencia, símbolos de odio y similares). Si la foto no está permitida, se borra y no se publica. Solo se analiza la imagen, sin tu nombre ni otros datos, y guardamos únicamente si fue aceptada o rechazada. Hemos indicado a AWS que no use esas imágenes para mejorar sus servicios.
 
 ## 6. Cuánto tiempo conservamos tus datos
 
