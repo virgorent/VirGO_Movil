@@ -51,4 +51,19 @@
     <string name="account_delete_cancel">Cancelar</string>
     <string name="account_delete_progress">Borrando tu cuenta…</string>
     <string name="account_delete_failed">No se pudo borrar tu cuenta. Inténtalo de nuevo.</string>
+    <!-- 066: verificación en dos pasos en Perfil -->
+    <string name="mfa_settings_section">Seguridad</string>
+    <string name="mfa_settings_title">Verificación en dos pasos</string>
+    <string name="mfa_settings_on">Activada</string>
+    <string name="mfa_settings_off">Desactivada</string>
+    <string name="mfa_settings_explain">Al iniciar sesión te pediremos también un código que llega al correo de tu cuenta.</string>
+    <string name="mfa_settings_enabled">Verificación en dos pasos activada.</string>
+    <string name="mfa_settings_disabled">Verificación en dos pasos desactivada.</string>
+    <string name="mfa_settings_attempts">Demasiados intentos. Vuelve a activarla para recibir otro código.</string>
+    <string name="mfa_enable_title">Activar verificación en dos pasos</string>
+    <string name="mfa_enable_lead">Escribe el código de 6 dígitos que te mandamos a tu correo. Vence en 10 minutos.</string>
+    <string name="mfa_enable_confirm">Activar</string>
+    <string name="mfa_disable_title">Desactivar verificación en dos pasos</string>
+    <string name="mfa_disable_lead">Escribe tu contraseña para confirmar. Después solo te pediremos la contraseña al iniciar sesión.</string>
+    <string name="mfa_disable_confirm">Desactivar</string>
 </resources>

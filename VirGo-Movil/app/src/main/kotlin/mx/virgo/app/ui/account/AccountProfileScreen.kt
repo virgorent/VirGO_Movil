@@ -74,6 +74,8 @@ fun AccountProfileScreen(
         CompositionLocalProvider(
             LocalAccountSettings provides { profile ->
                 AccountSettingsSection(profile.name, profile.phone, onProfileSaved = viewModel::refresh)
+                // `066` RF-08 y RF-09: solo si el backend ya manda `mfaEnabled`.
+                profile.mfaEnabled?.let { MfaSettingsSection(enabled = it, onChanged = viewModel::refresh) }
             },
         ) {
             AccountProfileContent(

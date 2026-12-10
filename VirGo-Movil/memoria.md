@@ -1415,3 +1415,12 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Incluye:** todo lo de la 0.3.4 más `065` (reseñas del salón), ya en `main` por #99, #100 y #101.
 - **Backend:** nada nuevo; el endpoint de reseñas ya estaba en producción.
 - **Pendiente:** `develop` → `release` → `main`, correr `movil-release` con `0.3.5`, y Karasu sube el AAB a la prueba cerrada.
+
+### 2026-12-10 · `066` Verificación en dos pasos (MFA) en la app
+
+- **Por qué:** meta del equipo de 90 % de seguridad; a la app (10/12) le faltaba MFA. Con esto queda en 11/12 = 91.7 % cuando el backend `113` (#126) esté desplegado.
+- **Login:** `POST /auth/login` puede responder el reto (`mfaRequired`, `mfaToken`); la app pide el código de 6 dígitos (`/auth/mfa/verify`), reenvía cada 60 s (`/auth/mfa/resend`) y regresa al formulario con 429 o 401. `AuthRepository.signIn` devuelve `LoginOutcome` (sesión o reto); `login` sigue para compatibilidad.
+- **Perfil → Seguridad:** activar con el código del correo y desactivar con la contraseña (`/users/me/mfa/*`). Solo aparece si `GET /users/me` trae `mfaEnabled`.
+- **Compatibilidad:** sin el #126 todo funciona igual que la 0.3.5.
+- **Seguridad:** el reto, el código y la contraseña solo viven en memoria; los `toString` no los muestran.
+- **Pruebas:** 31 nuevas (integración con MockWebServer, ViewModels, pantalla y seguridad). Spec aprobado por ccabrera-dev8 en chat.
