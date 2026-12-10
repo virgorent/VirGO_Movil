@@ -1424,3 +1424,9 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - **Compatibilidad:** sin el #126 todo funciona igual que la 0.3.5.
 - **Seguridad:** el reto, el código y la contraseña solo viven en memoria; los `toString` no los muestran.
 - **Pruebas:** 31 nuevas (integración con MockWebServer, ViewModels, pantalla y seguridad). Spec aprobado por ccabrera-dev8 en chat.
+
+### 2026-12-10 · Versión 0.3.6 (9)
+
+- **Qué:** `versionCode` 9 y `versionName` 0.3.6, con el MFA (`066`) y la detección de root (PR de Karasu). Notas en `docs/play/notas-0.3.6.md`.
+- **`066` cerrada:** prueba de punta a punta en el emulador contra el backend de `main` en local (activar, login con código, código incorrecto, desactivar) y aceptación visual de ccabrera-dev8 («Sí, lo acepto»).
+- **Pendiente:** despliegue del backend `113`, `develop` → `release` → `main` y `movil-release` 0.3.6; Karasu sube el AAB.
