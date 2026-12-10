@@ -35,6 +35,7 @@ import androidx.core.net.toUri
 import mx.virgo.app.R
 import mx.virgo.app.ui.ownervenues.venueCategoryLabel
 import mx.virgo.app.ui.place.distanceLabel
+import mx.virgo.app.ui.providers.ReviewsSection
 import mx.virgo.app.ui.safety.LocalSafetyActions
 import mx.virgo.app.ui.safety.SafetySubject
 import mx.virgo.core.designsystem.components.VirGoAnimatedIcon
@@ -61,6 +62,8 @@ internal fun VenueDetailBody(
     distanceKm: Double? = null,
     /** `063`: con sesión se ofrece «Denunciar» al final; el visitante no lo ve. */
     reportable: Boolean = false,
+    /** `065`: reseñas del salón; sin valor no se muestra la sección (otros usos del cuerpo). */
+    reviews: DetailReviews? = null,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         venue.capacity.takeIf { it > 0 }?.let {
@@ -85,6 +88,8 @@ internal fun VenueDetailBody(
     }
     OfferSection(venue)
     Directions(venue)
+    // `065` RF-01 a RF-04: las reseñas del salón, con la misma sección que los proveedores.
+    reviews?.let { ReviewsSection(it.reviews, failed = it.failed, replyLabel = R.string.reviews_owner_reply) }
     if (reportable) LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.VENUE, venue.id))
 }
 

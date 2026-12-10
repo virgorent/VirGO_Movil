@@ -42,8 +42,18 @@ internal fun RefreshFailure(onRetry: () -> Unit) {
 }
 
 @Composable
-internal fun ReviewsSection(reviews: VenueReviews?) {
+internal fun ReviewsSection(
+    reviews: VenueReviews?,
+    /** `065` RF-04: las reseñas no cargaron. */
+    failed: Boolean = false,
+    /** `065` RF-06: quién responde (dueño del salón o proveedor). */
+    replyLabel: Int = R.string.reviews_provider_reply,
+) {
     VirGoSection(title = stringResource(R.string.providers_reviews)) {
+        if (failed) {
+            Text(stringResource(R.string.reviews_load_failed), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@VirGoSection
+        }
         if (reviews == null || reviews.reviews.isEmpty()) {
             Text(stringResource(R.string.providers_reviews_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@VirGoSection
@@ -61,6 +71,15 @@ internal fun ReviewsSection(reviews: VenueReviews?) {
                         standalone = false,
                         subtitleMaxLines = Int.MAX_VALUE,
                     )
+                    // `065` RF-02 y RF-06: la respuesta del dueño o del proveedor debajo de la reseña.
+                    review.reply?.let { reply ->
+                        Text(
+                            stringResource(replyLabel, reply.text),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 40.dp, bottom = 10.dp),
+                        )
+                    }
                     LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.REVIEW, review.id))
                 }
             }
