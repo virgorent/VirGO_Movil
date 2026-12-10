@@ -13,6 +13,7 @@
     <string name="quote_date">Fecha del evento</string>
     <string name="quote_guests">Invitados</string>
     <string name="quote_message">Mensaje para el salón (opcional)</string>
+    <string name="quote_message_provider">Mensaje para el proveedor (opcional)</string>
     <string name="quote_message_count">%1$d de %2$d caracteres</string>
     <string name="quote_capacity_warning">Este salón recibe hasta %1$d personas. Puedes enviar la solicitud y el salón te dirá si es posible.</string>
     <string name="quote_send">Enviar solicitud</string>

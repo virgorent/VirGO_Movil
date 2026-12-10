@@ -23,6 +23,9 @@ class VirGoMessagingService : FirebaseMessagingService() {
     @Inject
     lateinit var session: SessionRepository
 
+    @Inject
+    lateinit var pushEvents: PushEvents
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNewToken(token: String) {
@@ -32,6 +35,7 @@ class VirGoMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        pushEvents.emit()
         PushNotifications.show(
             context = this,
             title = message.notification?.title,

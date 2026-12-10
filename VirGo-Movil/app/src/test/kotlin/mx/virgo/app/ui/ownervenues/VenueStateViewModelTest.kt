@@ -7,7 +7,6 @@ import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.DeleteVenueUseCase
-import mx.virgo.core.domain.GetMyVenuesUseCase
 import mx.virgo.core.domain.OwnerVenue
 import mx.virgo.core.domain.UnpublishVenueUseCase
 import mx.virgo.core.domain.VenueStatus
@@ -39,7 +38,6 @@ class VenueStateViewModelTest {
         VenueStateViewModel(
             UnpublishVenueUseCase(repository),
             DeleteVenueUseCase(repository),
-            GetMyVenuesUseCase(repository),
             session,
         )
 
@@ -101,16 +99,7 @@ class VenueStateViewModelTest {
     }
 
     @Test
-    fun notFoundWhileStillListedMeansTheServerLacksTheEndpoint() {
-        repository.unpublishFailure = AppResult.Failure(AppError.NotFound)
-        val vm = viewModel()
-        vm.ask(VenueStateAction.PAUSE)
-        vm.apply(VENUE)
-        assertEquals(VenueStateError.UNAVAILABLE, vm.state.value.error)
-    }
-
-    @Test
-    fun notFoundAndNoLongerListedMeansItIsGone() {
+    fun notFoundMeansTheVenueIsGone() {
         repository.deleteFailure = AppResult.Failure(AppError.NotFound)
         repository.venues.clear()
         val vm = viewModel()

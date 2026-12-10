@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import mx.virgo.app.R
+import mx.virgo.app.ui.safety.LocalSafetyActions
+import mx.virgo.app.ui.safety.SafetySubject
 import mx.virgo.core.designsystem.components.EmptyState
 import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.VirGoCard
@@ -23,10 +25,12 @@ import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.theme.VirGoTone
 import mx.virgo.core.domain.ProviderCategory
 import mx.virgo.core.domain.ProviderPricing
+import mx.virgo.core.domain.ReportTarget
 import mx.virgo.core.domain.VenueReviews
 
 @Composable
-internal fun ComingSoon(text: Int) = EmptyState(title = stringResource(text), iconVector = Icons.Outlined.Handshake)
+internal fun ProviderGone() =
+    EmptyState(title = stringResource(R.string.provider_gone), iconVector = Icons.Outlined.Handshake)
 
 @Composable
 internal fun RefreshFailure(onRetry: () -> Unit) {
@@ -57,6 +61,7 @@ internal fun ReviewsSection(reviews: VenueReviews?) {
                         standalone = false,
                         subtitleMaxLines = Int.MAX_VALUE,
                     )
+                    LocalSafetyActions.current?.invoke(SafetySubject(ReportTarget.REVIEW, review.id))
                 }
             }
         }

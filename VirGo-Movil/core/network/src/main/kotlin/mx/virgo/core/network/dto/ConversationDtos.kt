@@ -21,6 +21,7 @@ data class ConversationDto(
     val lastMessage: String? = null,
     val lastAt: String? = null,
     val unread: Int = 0,
+    val otherUserId: String? = null,
 )
 
 @Serializable

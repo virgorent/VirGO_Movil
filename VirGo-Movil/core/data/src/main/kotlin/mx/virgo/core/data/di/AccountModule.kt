@@ -6,8 +6,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import mx.virgo.core.data.repository.AccountRepositoryImpl
 import mx.virgo.core.data.repository.ContactRepositoryImpl
+import mx.virgo.core.data.repository.SafetyRepositoryImpl
 import mx.virgo.core.domain.AccountRepository
 import mx.virgo.core.domain.ContactRepository
+import mx.virgo.core.domain.SafetyRepository
 import javax.inject.Singleton
 
 @Module
@@ -20,4 +22,8 @@ abstract class AccountModule {
     @Binds
     @Singleton
     abstract fun bindContactRepository(impl: ContactRepositoryImpl): ContactRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSafetyRepository(impl: SafetyRepositoryImpl): SafetyRepository
 }

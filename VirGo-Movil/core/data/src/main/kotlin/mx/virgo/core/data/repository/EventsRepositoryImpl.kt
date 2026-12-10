@@ -31,6 +31,8 @@ class EventsRepositoryImpl
             id: String,
             input: EventInput,
         ): AppResult<ClientEvent> = eventCall { AppResult.Success(api.update(id, input.toDto()).toEvent()) }
+
+        override suspend fun delete(id: String): AppResult<Unit> = eventCall { api.delete(id).toUnit() }
     }
 
 /** Mismo manejo de errores que el resto de repositorios: cancelación se propaga, lo demás es `AppError`. */

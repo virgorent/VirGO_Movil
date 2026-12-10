@@ -7,7 +7,6 @@
     <string name="finance_no_event_text">Crea tu evento para planear el presupuesto y registrar pagos.</string>
     <string name="finance_go_event">Ir a Mi Evento</string>
     <string name="finance_saved">Guardado.</string>
-    <string name="finance_unavailable">Esta parte llegará pronto: el servidor todavía no la guarda.</string>
     <string name="finance_failed">No pudimos guardar. Inténtalo de nuevo.</string>
 
     <string name="budget_total">Presupuesto</string>

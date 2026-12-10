@@ -14,6 +14,7 @@ import mx.virgo.core.network.api.HealthApi
 import mx.virgo.core.network.api.NoticesApi
 import mx.virgo.core.network.api.ProvidersApi
 import mx.virgo.core.network.api.RefreshApi
+import mx.virgo.core.network.api.SafetyApi
 import mx.virgo.core.network.api.UploadsApi
 import mx.virgo.core.network.api.UsersApi
 import mx.virgo.core.network.api.VenuesApi
@@ -80,6 +81,11 @@ fun createUsersApi(
     baseUrl: String,
     client: OkHttpClient = defaultOkHttpClient(),
 ): UsersApi = createRetrofit(baseUrl, client).create(UsersApi::class.java)
+
+fun createSafetyApi(
+    baseUrl: String,
+    client: OkHttpClient = defaultOkHttpClient(),
+): SafetyApi = createRetrofit(baseUrl, client).create(SafetyApi::class.java)
 
 /**
  * `058`: renovación con su propio cliente (y su propio `Dispatcher`): sin token de acceso y sin

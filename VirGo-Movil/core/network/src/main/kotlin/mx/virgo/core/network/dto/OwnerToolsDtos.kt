@@ -77,6 +77,13 @@ data class ReviewDto(
     val text: String? = null,
     val createdAt: String? = null,
     val reply: ReviewReplyDto? = null,
+    val mine: Boolean = false,
+)
+
+@Serializable
+data class UpdateReviewDto(
+    val stars: Int,
+    val text: String,
 )
 
 @Serializable

@@ -119,7 +119,7 @@ private fun retrofit2.Response<*>.toAppError(): AppError {
         HTTP_FORBIDDEN -> AppError.Forbidden
         HTTP_NOT_FOUND -> AppError.NotFound
         HTTP_CONFLICT -> AppError.Conflict
-        else -> AppError.Server(problem?.traceId)
+        else -> AppError.Server(problem?.traceId, problem?.title)
     }
 }
 

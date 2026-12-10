@@ -26,6 +26,7 @@ import mx.virgo.core.designsystem.components.ErrorBanner
 import mx.virgo.core.designsystem.components.LoadingState
 import mx.virgo.core.designsystem.components.VirGoButton
 import mx.virgo.core.designsystem.components.VirGoCard
+import mx.virgo.core.designsystem.components.VirGoOutlinedButton
 import mx.virgo.core.designsystem.components.VirGoPageBody
 import mx.virgo.core.designsystem.components.VirGoSection
 import mx.virgo.core.designsystem.components.VirGoTextField
@@ -48,6 +49,7 @@ fun ProviderProfile(viewModel: ProviderProfileViewModel = hiltViewModel()) {
                 onPackage = viewModel::editPackage,
                 onSubmit = { publish -> if (publish) viewModel.publish() else viewModel.save() },
                 onRetry = { viewModel.refreshController.manualRefresh { viewModel.refresh() } },
+                onPause = viewModel::pause,
             ),
         )
     }
@@ -62,8 +64,7 @@ internal fun ProviderProfileContent(
         if (state.refreshFailed) RefreshFailure(actions.onRetry)
         when (state.load) {
             Load.LOADING -> LoadingState()
-            Load.UNAVAILABLE -> ComingSoon(R.string.provider_profile_unavailable)
-            Load.FAILED ->
+            Load.FAILED, Load.GONE ->
                 ErrorBanner(
                     stringResource(R.string.providers_error),
                     actionLabel = stringResource(R.string.booking_retry),
@@ -152,6 +153,12 @@ private fun ProfileFooter(
             text = stringResource(R.string.provider_publish),
             modifier = Modifier.fillMaxWidth(),
         )
+    } else {
+        VirGoOutlinedButton(
+            onClick = actions.onPause,
+            enabled = !state.saving,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.provider_pause)) }
     }
 }
 
@@ -229,7 +236,7 @@ private fun noticeText(notice: ProfileNotice): Int =
     when (notice) {
         ProfileNotice.SAVED -> R.string.provider_saved
         ProfileNotice.PUBLISHED -> R.string.provider_published
-        ProfileNotice.UNAVAILABLE -> R.string.provider_save_unavailable
+        ProfileNotice.PAUSED -> R.string.provider_paused
         ProfileNotice.FAILED -> R.string.provider_save_failed
     }
 

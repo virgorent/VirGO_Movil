@@ -66,11 +66,11 @@ class FinanceTest {
     }
 
     @Test
-    fun backendWithoutTheFieldSaysSoon() {
+    fun rejectedSaveIsASaveError() {
         repository.saveFailure = AppResult.Failure(AppError.Validation(emptyMap()))
         val vm = BudgetViewModel(repository, session)
         vm.apply()
-        assertEquals(SaveNotice.UNAVAILABLE, vm.state.value.notice)
+        assertEquals(SaveNotice.FAILED, vm.state.value.notice)
     }
 
     @Test

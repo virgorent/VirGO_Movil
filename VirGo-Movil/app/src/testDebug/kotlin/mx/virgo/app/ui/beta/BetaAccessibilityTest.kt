@@ -75,7 +75,6 @@ import mx.virgo.app.ui.venuedetail.DetailViewer
 import mx.virgo.app.ui.venuedetail.VenueDetailActions
 import mx.virgo.app.ui.venuedetail.VenueDetailContent
 import mx.virgo.app.ui.venuedetail.VenueDetailUiState
-import mx.virgo.app.workspace.DemoDestinations
 import mx.virgo.app.workspace.DemoRole
 import mx.virgo.app.workspace.RoleWorkspace
 import mx.virgo.core.common.AppError
@@ -377,7 +376,6 @@ class BetaAccessibilityTest {
             states.forEach { (name, state) ->
                 sweep("account $name dark=$dark", dark) { AccountProfileContent(state, identity, onRetry = {}) }
             }
-            sweep("recover dark=$dark", dark) { BetaUnavailableScreen(R.string.beta_recovery, onBack = {}) }
         }
     }
 
@@ -470,11 +468,6 @@ class BetaAccessibilityTest {
     private fun assertSections(darkTheme: Boolean) {
         DemoRole.entries.forEach { role ->
             sweep("menu $role dark=$darkTheme", darkTheme) { BetaSectionsMenu(role, onNavigate = {}) }
-            DemoDestinations.forRole(role).filter { it.route != "explore" }.forEach { destination ->
-                sweep("${destination.route} $role dark=$darkTheme", darkTheme) {
-                    BetaSectionScreen(role, destination.route, SESSION_NAME, SESSION_EMAIL)
-                }
-            }
         }
     }
 

@@ -70,12 +70,6 @@ internal fun NoticesContent(
     VirGoPageBody {
         when (state.status) {
             NoticesStatus.LOADING -> LoadingState()
-            NoticesStatus.UNAVAILABLE ->
-                EmptyState(
-                    title = stringResource(R.string.notices_unavailable),
-                    text = stringResource(R.string.notices_unavailable_text),
-                    iconVector = Icons.Outlined.NotificationsNone,
-                )
             NoticesStatus.FAILED ->
                 ErrorBanner(
                     stringResource(R.string.tools_error),

@@ -6,7 +6,9 @@ import mx.virgo.core.network.dto.ProviderDto
 import mx.virgo.core.network.dto.ProviderRequestDto
 import mx.virgo.core.network.dto.ProvidersResponseDto
 import mx.virgo.core.network.dto.VenueReviewsDto
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -56,4 +58,9 @@ interface ProvidersApi {
         @Path("id") id: String,
         @Body body: GigDto,
     ): GigDto
+
+    @DELETE("api/v1/providers/me/gigs/{id}")
+    suspend fun deleteGig(
+        @Path("id") id: String,
+    ): Response<Unit>
 }

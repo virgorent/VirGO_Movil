@@ -195,7 +195,6 @@ internal fun ErrorLine(text: String) {
 
 internal fun MediaProblem.text(): Int =
     when (this) {
-        MediaProblem.UPLOAD_UNAVAILABLE -> R.string.venue_media_upload_unavailable
         MediaProblem.BAD_IMAGE -> R.string.venue_media_bad_image
         MediaProblem.TOO_MANY -> R.string.venue_media_too_many
         MediaProblem.NETWORK -> R.string.venue_error_network

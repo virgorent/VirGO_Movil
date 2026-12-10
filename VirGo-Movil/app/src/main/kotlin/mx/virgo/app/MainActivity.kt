@@ -9,10 +9,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
+import mx.virgo.app.push.PushEvents
 import mx.virgo.app.push.PushLinks
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var pushEvents: PushEvents
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setOnExitAnimationListener { splash ->
             // 042 RF-02: el splash se desvanece hacia la app; con «quitar animaciones» el sistema lo vuelve inmediato.
@@ -31,6 +36,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             VirGoApp()
         }
+    }
+
+    /** `059` RF-08: al volver a primer plano (avisos que llegaron en segundo plano) las pantallas recargan. */
+    override fun onRestart() {
+        super.onRestart()
+        pushEvents.emit()
     }
 
     override fun onNewIntent(intent: Intent) {

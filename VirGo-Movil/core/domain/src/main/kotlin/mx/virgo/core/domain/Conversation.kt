@@ -3,7 +3,10 @@ package mx.virgo.core.domain
 import mx.virgo.core.common.AppResult
 import java.time.Instant
 
-/** Conversación entre un cliente y un salón (`020`, contrato §3). */
+/**
+ * Conversación entre un cliente y un salón o proveedor (`020`, contrato §3). [venueId] y [venueName] son el
+ * destino, sea salón o proveedor; [otherUserId] es la otra persona, para bloquearla o denunciarla (`063`).
+ */
 data class Conversation(
     val id: String,
     val venueId: String,
@@ -12,6 +15,8 @@ data class Conversation(
     val lastMessage: String,
     val lastAt: Instant?,
     val unread: Int,
+    val target: ConversationTarget = ConversationTarget.VENUE,
+    val otherUserId: String? = null,
 )
 
 data class Message(

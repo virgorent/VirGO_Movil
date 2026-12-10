@@ -32,7 +32,6 @@ import mx.virgo.app.ui.account.AccountProfileScreen
 import mx.virgo.app.ui.account.LocalProfileSections
 import mx.virgo.app.ui.account.SessionIdentity
 import mx.virgo.app.ui.assistant.ClientAssistant
-import mx.virgo.app.ui.beta.BetaSectionScreen
 import mx.virgo.app.ui.beta.BetaSectionsMenu
 import mx.virgo.app.ui.beta.LocalAccountName
 import mx.virgo.app.ui.beta.ProfileSections
@@ -190,7 +189,7 @@ private val OWN_HEADER_ROUTES = setOf("explore", "quotes") + EVENT_ROUTES + PROV
 /** «Mis salones» del propietario muestra sus salones reales (022 RF-01); «Inicio» es su tablero (023). */
 private val OWNER_VENUE_ROUTES = setOf("ownerVenues")
 
-private enum class WorkspaceScreen {
+internal enum class WorkspaceScreen {
     SECTIONS,
     CATALOG,
     BOOKINGS,
@@ -223,7 +222,6 @@ private enum class WorkspaceScreen {
     PROVIDER_MESSAGES,
     PROVIDER_GALLERY,
     ACCOUNT,
-    SECTION,
     NOTICES,
     HELP,
 }
@@ -246,7 +244,6 @@ private fun WorkspaceBody(
             CompositionLocalProvider(LocalProfileSections provides { ProfileSections(role, navigate) }) {
                 accountScreen(identity, onLogout)
             }
-        WorkspaceScreen.SECTION -> BetaSectionScreen(role, route, identity.name, identity.email)
         WorkspaceScreen.NOTICES -> NoticesInbox(onOpenLink = { link -> noticeRoute(role, link)?.let(navigate) })
         WorkspaceScreen.HELP -> HelpCenter(identity.name, identity.email)
         in OWNER_SCREENS -> OwnerScreen(screen, identity.name, navigate, owner)
@@ -457,13 +454,14 @@ internal fun isConnectedRoute(
     return target == "profile" || target in SHARED_SCREENS || CONNECTED_SCREENS[role]?.containsKey(target) == true
 }
 
-private fun workspaceScreen(
+internal fun workspaceScreen(
     role: DemoRole,
     route: String,
 ): WorkspaceScreen =
     SHARED_SCREENS[route]
         ?: CONNECTED_SCREENS[role]?.get(route)
-        ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.SECTION
+        // `059` RF-05: una ruta sin pantalla (por ejemplo, un aviso de un tipo nuevo) abre «Avisos».
+        ?: if (route == "profile") WorkspaceScreen.ACCOUNT else WorkspaceScreen.NOTICES
 
 /** `055`: al tocar una notificación se abre la pantalla del rol; si no hay una, «Avisos». */
 @Composable

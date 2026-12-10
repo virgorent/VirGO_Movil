@@ -14,7 +14,6 @@ import mx.virgo.core.domain.ContactRepository
 import javax.inject.Inject
 
 enum class HelpProblem {
-    UNAVAILABLE,
     NETWORK,
     INVALID,
     RATE_LIMITED,
@@ -81,7 +80,6 @@ class HelpViewModel
 
         private fun AppError.toProblem(): HelpProblem =
             when (this) {
-                AppError.NotFound -> HelpProblem.UNAVAILABLE
                 AppError.Network, AppError.Timeout -> HelpProblem.NETWORK
                 AppError.RateLimited -> HelpProblem.RATE_LIMITED
                 is AppError.Validation -> HelpProblem.INVALID
