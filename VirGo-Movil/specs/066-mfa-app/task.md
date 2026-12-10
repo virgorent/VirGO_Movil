@@ -9,5 +9,5 @@
 | T06605 | Perfil: activar y desactivar MFA | Hecha |
 | T06606 | Pruebas unitarias, de integración (MockWebServer), de pantalla y de seguridad | Hecha |
 | T06607 | Pipeline `ktlintCheck detekt lint testDebugUnitTest` en verde | Hecha |
-| T06608 | Prueba de punta a punta con el backend del #126 (local o desplegado) | Pendiente (con permiso de ccabrera-dev8) |
-| T06609 | Aceptación visual | Pendiente (ccabrera-dev8) |
+| T06608 | Prueba de punta a punta con el backend del #126 (local o desplegado) | Hecha (2026-12-10, backend local de `main`) |
+| T06609 | Aceptación visual | Hecha (ccabrera-dev8, 2026-12-10, «Sí, lo acepto») |

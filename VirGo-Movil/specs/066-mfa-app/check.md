@@ -10,5 +10,5 @@
 | CA-06 | `MfaRepositoryTest.loginWithoutMfaFieldStillAuthenticates` y `profileCarriesMfaEnabledOnlyWhenTheBackendSendsIt`: sin el #126 el login es igual y Perfil no muestra la opción | ✅ |
 | CA-07 | `LoginMfaTest.challengeOpensTheCodeStepWithoutSavingASession`, `stateNeverPrintsTheChallengeOrTheCode`; `MfaSettingsViewModelTest.stateNeverPrintsTheCodeOrThePassword`; `MfaRepositoryTest.loginWithMfaReturnsTheChallengeAndNoSession` | ✅ |
 | Pipeline (2026-12-10) | `ktlintCheck detekt lint testDebugUnitTest :core:domain:test :core:common:test`: 1030 pruebas, 0 fallas (31 nuevas de MFA) | ✅ |
-| Punta a punta con el backend del #126 | Pendiente: el #126 no está fusionado ni desplegado | ⏳ |
-| Aceptación visual | Pendiente de ccabrera-dev8 | ⏳ |
+| Punta a punta con el backend del #126 | 2026-12-10, emulador Pixel_10_Pro contra el backend de `main` en local (InMemory): activar (`enable` 202, `confirm` 204), login con reto, código incorrecto (400, «El código no es válido.»), código correcto (200, entra al catálogo) y desactivar con contraseña (204) | ✅ |
+| Aceptación visual | ccabrera-dev8 en chat (2026-12-10, «Sí, lo acepto») | ✅ |
