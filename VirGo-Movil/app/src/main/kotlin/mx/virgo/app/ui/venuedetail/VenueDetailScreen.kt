@@ -62,6 +62,7 @@ import mx.virgo.core.designsystem.theme.VirGoSun
 import mx.virgo.core.designsystem.theme.pageBackground
 import mx.virgo.core.domain.PriceUnit
 import mx.virgo.core.domain.VenueDetail
+import mx.virgo.core.domain.VenueReviews
 
 @Composable
 fun VenueDetailScreen(
@@ -91,6 +92,7 @@ internal fun VenueDetailContent(
             actions,
             refreshFailed = state.error != null,
             distanceKm = state.distanceKm,
+            reviews = DetailReviews(state.reviews, state.reviewsFailed),
         )
         return
     }
@@ -119,6 +121,7 @@ private fun VenueDetailLoaded(
     actions: VenueDetailActions,
     refreshFailed: Boolean = false,
     distanceKm: Double? = null,
+    reviews: DetailReviews = DetailReviews(),
 ) {
     ClaimFullBleed(MaterialTheme.colorScheme.surface)
     Column(Modifier.fillMaxSize().background(pageBackground())) {
@@ -174,7 +177,7 @@ private fun VenueDetailLoaded(
                         onAction = actions.onRetry,
                     )
                 }
-                VenueDetailBody(venue, distanceKm, reportable = viewer != DetailViewer.GUEST)
+                VenueDetailBody(venue, distanceKm, reportable = viewer != DetailViewer.GUEST, reviews = reviews)
             }
         }
         DetailActions(venue, viewer, actions)
@@ -187,6 +190,12 @@ private fun FloatingCircle(content: @Composable () -> Unit) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { content() }
     }
 }
+
+/** `065`: reseñas del salón y si fallaron, juntas para no alargar la firma de `VenueDetailLoaded`. */
+internal data class DetailReviews(
+    val reviews: VenueReviews? = null,
+    val failed: Boolean = false,
+)
 
 private const val CIRCLE_ALPHA = 0.92f
 private const val DETAIL_PHOTO_RATIO = 0.95f

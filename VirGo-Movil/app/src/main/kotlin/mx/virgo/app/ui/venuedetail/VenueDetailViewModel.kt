@@ -16,7 +16,10 @@ import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.Distance
 import mx.virgo.core.domain.GeoPoint
 import mx.virgo.core.domain.GetVenueDetailUseCase
+import mx.virgo.core.domain.Review
+import mx.virgo.core.domain.ReviewsRepository
 import mx.virgo.core.domain.VenueDetail
+import mx.virgo.core.domain.VenueReviews
 import mx.virgo.core.domain.geoPointOrNull
 import javax.inject.Inject
 
@@ -49,6 +52,10 @@ data class VenueDetailUiState(
     val viewer: DetailViewer = DetailViewer.GUEST,
     /** `051` RF-07: desde dónde mide el catálogo; `null` si el cliente no dio ubicación ni punto de partida. */
     val origin: GeoPoint? = null,
+    /** `065` RF-01: primera página de reseñas; `null` mientras carga o si falló. */
+    val reviews: VenueReviews? = null,
+    /** `065` RF-04: las reseñas no cargaron; el salón se sigue mostrando. */
+    val reviewsFailed: Boolean = false,
 ) {
     val distanceKm: Double?
         get() {
@@ -65,6 +72,7 @@ class VenueDetailViewModel
         private val getVenueDetail: GetVenueDetailUseCase,
         private val session: SessionRepository,
         private val distanceOrigin: DistanceOrigin = DistanceOrigin(),
+        private val reviews: ReviewsRepository = NoVenueReviews,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VenueDetailUiState())
         val state: StateFlow<VenueDetailUiState> = mutableState.asStateFlow()
@@ -101,7 +109,19 @@ class VenueDetailViewModel
                         is AppResult.Success -> mutableState.value.copy(loading = false, venue = result.value)
                         is AppResult.Failure -> mutableState.value.copy(loading = false, error = result.error)
                     }
+                if (result is AppResult.Success) loadReviews(venueId)
             }
+        }
+
+        /** `065` RF-01, RF-04 y RF-05: las reseñas se piden después del salón y su falla no lo oculta. */
+        private suspend fun loadReviews(venueId: String) {
+            val result = reviews.venueReviews(venueId)
+            refreshController.ensureCurrent()
+            mutableState.value =
+                when (result) {
+                    is AppResult.Success -> mutableState.value.copy(reviews = result.value, reviewsFailed = false)
+                    is AppResult.Failure -> mutableState.value.copy(reviewsFailed = mutableState.value.reviews == null)
+                }
         }
 
         private fun viewer(): DetailViewer =
@@ -114,3 +134,20 @@ class VenueDetailViewModel
                 else -> DetailViewer.OTHER_ROLE
             }
     }
+
+/** Sin repositorio (pruebas antiguas): el detalle no muestra reseñas. */
+private object NoVenueReviews : ReviewsRepository {
+    override suspend fun venueReviews(venueId: String): AppResult<VenueReviews> = AppResult.Failure(AppError.NotFound)
+
+    override suspend fun create(
+        venueId: String,
+        bookingId: String,
+        stars: Int,
+        text: String,
+    ): AppResult<Review> = AppResult.Failure(AppError.NotFound)
+
+    override suspend fun reply(
+        reviewId: String,
+        text: String,
+    ): AppResult<Review> = AppResult.Failure(AppError.NotFound)
+}

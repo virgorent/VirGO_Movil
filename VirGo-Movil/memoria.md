@@ -1401,3 +1401,10 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
   - Un solo diálogo de confirmación compartido para los tres borrados.
 - **Evidencia:** `DeleteAndEditTest` (6 casos); `ktlintCheck`, `detekt`, `lint` y `testDebugUnitTest` en verde.
 - **Costo:** $0.
+
+### 2026-12-10 · `065` Reseñas del salón en el detalle
+
+- La auditoría funcional del 2026-12-10 dio 31/32: el detalle del salón solo mostraba el promedio y el número de reseñas.
+- `VenueDetailViewModel` pide `GET /venues/{venueId}/reviews` (anónimo, ya existía) después de cargar el salón; si falla, el salón se sigue mostrando y la sección avisa.
+- Se reutiliza `ReviewsSection` de proveedores y se agrega la respuesta: «Respuesta del dueño» en salones y «Respuesta del proveedor» en proveedores.
+- Spec aprobado por ccabrera-dev8 en chat. Sin backend nuevo ni costo.
