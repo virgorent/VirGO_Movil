@@ -7,10 +7,15 @@ import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.AuthRepository
 import mx.virgo.core.domain.AuthSession
 import mx.virgo.core.domain.LoggedInUser
+import mx.virgo.core.domain.LoginOutcome
+import mx.virgo.core.domain.MfaRules
 import mx.virgo.core.domain.RegisteredUser
 import mx.virgo.core.network.api.AuthApi
 import mx.virgo.core.network.dto.LoginRequestDto
 import mx.virgo.core.network.dto.LoginResponseDto
+import mx.virgo.core.network.dto.LoginResultDto
+import mx.virgo.core.network.dto.MfaTokenDto
+import mx.virgo.core.network.dto.MfaVerifyRequestDto
 import mx.virgo.core.network.dto.ProblemDetailsDto
 import mx.virgo.core.network.dto.RegisterRequestDto
 import mx.virgo.core.network.dto.RegisterResponseDto
@@ -32,20 +37,54 @@ class AuthRepositoryImpl
     constructor(
         private val authApi: AuthApi,
     ) : AuthRepository {
-        @Suppress("TooGenericExceptionCaught")
+        /** Sin reto de MFA: una cuenta con MFA activo no puede entrar por aquí (usa [signIn]). */
         override suspend fun login(
             email: String,
             password: String,
             device: String?,
         ): AppResult<AuthSession> =
+            when (val result = signIn(email, password, device)) {
+                is AppResult.Success ->
+                    when (val outcome = result.value) {
+                        is LoginOutcome.Authenticated -> AppResult.Success(outcome.session)
+                        is LoginOutcome.MfaChallenge -> AppResult.Failure(AppError.Unauthorized)
+                    }
+                is AppResult.Failure -> result
+            }
+
+        /** `066` RF-01 y RF-06: el login responde la sesión o el reto de MFA. */
+        @Suppress("TooGenericExceptionCaught")
+        override suspend fun signIn(
+            email: String,
+            password: String,
+            device: String?,
+        ): AppResult<LoginOutcome> =
             try {
                 val response = authApi.login(LoginRequestDto(email = email, password = password, device = device))
-                AppResult.Success(response.toAuthSession())
+                response.toOutcome()?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.Unknown)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
                 AppResult.Failure(error.toAppError())
             }
+
+        /** `066` RF-02 a RF-04: `400` código incorrecto, `401` reto vencido y `429` al quinto fallo. */
+        override suspend fun verifyMfa(
+            challengeToken: String,
+            code: String,
+        ): AppResult<AuthSession> =
+            contractCall {
+                val outcome = authApi.mfaVerify(MfaVerifyRequestDto(challengeToken, code)).toOutcome()
+                if (outcome is LoginOutcome.Authenticated) {
+                    AppResult.Success(outcome.session)
+                } else {
+                    AppResult.Failure(AppError.Unknown)
+                }
+            }
+
+        /** `066` RF-05: `202`; `429` antes de 60 s o tras 3 reenvíos; `401` reto vencido. */
+        override suspend fun resendMfa(challengeToken: String): AppResult<Unit> =
+            contractCall { authApi.mfaResend(MfaTokenDto(challengeToken)).unit() }
 
         @Suppress("TooGenericExceptionCaught")
         override suspend fun register(
@@ -89,6 +128,36 @@ internal fun LoginResponseDto.toAuthSession(): AuthSession =
                 role = user.role,
             ),
     )
+
+/** `066`: reto de MFA, sesión completa o `null` si la respuesta no trae ni lo uno ni lo otro. */
+internal fun LoginResultDto.toOutcome(): LoginOutcome? {
+    val challenge = mfaToken?.takeIf { mfaRequired && it.isNotBlank() }
+    return if (challenge != null) {
+        LoginOutcome.MfaChallenge(challenge, expiresInSeconds ?: MfaRules.CHALLENGE_SECONDS)
+    } else {
+        toAuthSessionOrNull()?.let { LoginOutcome.Authenticated(it) }
+    }
+}
+
+// Los cuatro tokens van juntos: si falta uno, la respuesta no sirve.
+@Suppress("DestructuringDeclarationWithTooManyEntries")
+private fun LoginResultDto.toAuthSessionOrNull(): AuthSession? {
+    val tokens = listOf(accessToken, tokenType, refreshToken, refreshTokenExpiresAt).filterNotNull()
+    val seconds = expiresIn
+    val owner = user
+    if (tokens.size != SESSION_TOKENS || seconds == null || owner == null) return null
+    val (access, type, refresh, refreshExpires) = tokens
+    return AuthSession(
+        accessToken = access,
+        tokenType = type,
+        expiresIn = seconds,
+        refreshToken = refresh,
+        refreshTokenExpiresAt = refreshExpires,
+        user = LoggedInUser(id = owner.id, name = owner.name, email = owner.email, role = owner.role),
+    )
+}
+
+private const val SESSION_TOKENS = 4
 
 internal fun RegisterResponseDto.toRegisteredUser(): RegisteredUser =
     RegisteredUser(
