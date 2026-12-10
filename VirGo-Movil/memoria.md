@@ -1408,3 +1408,10 @@ Versiones fijadas en T005 y verificadas con `./gradlew help`.
 - `VenueDetailViewModel` pide `GET /venues/{venueId}/reviews` (anónimo, ya existía) después de cargar el salón; si falla, el salón se sigue mostrando y la sección avisa.
 - Se reutiliza `ReviewsSection` de proveedores y se agrega la respuesta: «Respuesta del dueño» en salones y «Respuesta del proveedor» en proveedores.
 - Spec aprobado por ccabrera-dev8 en chat. Sin backend nuevo ni costo.
+
+### 2026-12-10 · Versión 0.3.5 (8)
+
+- **Qué:** `versionCode` 8 y `versionName` `0.3.5` en `app/build.gradle.kts`; notas para Play en `docs/play/notas-0.3.5.md`.
+- **Incluye:** todo lo de la 0.3.4 más `065` (reseñas del salón), ya en `main` por #99, #100 y #101.
+- **Backend:** nada nuevo; el endpoint de reseñas ya estaba en producción.
+- **Pendiente:** `develop` → `release` → `main`, correr `movil-release` con `0.3.5`, y Karasu sube el AAB a la prueba cerrada.
