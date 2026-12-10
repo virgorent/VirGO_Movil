@@ -23,4 +23,8 @@
     <string name="reviews_save">Guardar cambios</string>
     <string name="reviews_updated">Guardamos los cambios de tu reseña.</string>
     <string name="reviews_deleted">Borramos tu reseña.</string>
+    <!-- 065: reseñas del salón en el detalle -->
+    <string name="reviews_load_failed">No pudimos cargar las reseñas. Intenta de nuevo más tarde.</string>
+    <string name="reviews_owner_reply">Respuesta del dueño: %1$s</string>
+    <string name="reviews_provider_reply">Respuesta del proveedor: %1$s</string>
 </resources>

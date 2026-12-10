@@ -11,6 +11,7 @@ import mx.virgo.app.session.SessionRepository
 import mx.virgo.core.common.AppError
 import mx.virgo.core.common.AppResult
 import mx.virgo.core.domain.GetVenueDetailUseCase
+import mx.virgo.core.testing.FakeReviewsRepository
 import mx.virgo.core.testing.FakeVenueDetailRepository
 import mx.virgo.core.testing.MainDispatcherRule
 import mx.virgo.core.testing.sampleAuthSession
@@ -18,6 +19,7 @@ import mx.virgo.core.testing.sampleVenueDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.Clock
@@ -132,4 +134,31 @@ class VenueDetailViewModelTest {
         assertEquals("$1,600", formatMxn(1600.0, Locale.forLanguageTag("es-MX")))
         assertEquals("$1,600.50", formatMxn(1600.5, Locale.forLanguageTag("es-MX")))
     }
+
+    @Test
+    fun reviewsLoadAfterTheVenue() =
+        runTest {
+            repository.result = AppResult.Success(sampleVenueDetail())
+            val reviews = FakeReviewsRepository()
+            val vm = VenueDetailViewModel(GetVenueDetailUseCase(repository), session, reviews = reviews)
+            vm.load("v1")
+            runCurrent()
+            val loaded = requireNotNull(vm.state.value.reviews)
+            assertEquals("Ana T.", loaded.reviews.single().authorName)
+            assertFalse(vm.state.value.reviewsFailed)
+        }
+
+    @Test
+    fun failedReviewsKeepTheVenue() =
+        runTest {
+            repository.result = AppResult.Success(sampleVenueDetail())
+            val reviews = FakeReviewsRepository().apply { failure = AppResult.Failure(AppError.Network) }
+            val vm = VenueDetailViewModel(GetVenueDetailUseCase(repository), session, reviews = reviews)
+            vm.load("v1")
+            runCurrent()
+            assertTrue(vm.state.value.reviewsFailed)
+            val venue = requireNotNull(vm.state.value.venue)
+            assertEquals(sampleVenueDetail().id, venue.id)
+            assertNull(vm.state.value.error)
+        }
 }
