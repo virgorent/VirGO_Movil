@@ -1,6 +1,7 @@
 package mx.virgo.app.ui.login
 
 import android.annotation.SuppressLint
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,17 +69,10 @@ fun LoginScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    val errorText =
-        state.error?.let { error ->
-            stringResource(
-                when (error) {
-                    AppError.Unauthorized -> R.string.login_error_generic
-                    AppError.Network -> R.string.login_error_network
-                    AppError.Timeout -> R.string.login_error_timeout
-                    else -> R.string.login_error_server
-                },
-            )
-        }
+    val errorText = loginErrorText(state)
+    val mfa = state.mfa
+    // `066`: el botón atrás del sistema regresa del código al formulario, no sale del login.
+    BackHandler(enabled = mfa != null, onBack = viewModel::cancelMfa)
 
     LaunchedEffect(state.loggedIn) {
         if (state.loggedIn) onLoginClick(state.email, state.password)
@@ -94,11 +88,25 @@ fun LoginScreen(
                 .verticalScroll(rememberScrollState()),
     ) {
         AuthHero(
-            title = stringResource(R.string.login_title),
+            title = stringResource(if (mfa == null) R.string.login_title else R.string.mfa_title),
             body = stringResource(R.string.login_hero_body),
-            onBack = onBackClick,
+            onBack = if (mfa == null) onBackClick else viewModel::cancelMfa,
         )
         AuthSheet {
+            if (mfa != null) {
+                MfaCodeContent(
+                    email = state.email,
+                    step = mfa,
+                    actions =
+                        MfaActions(
+                            onCodeChange = viewModel::onMfaCodeChange,
+                            onVerify = viewModel::verifyMfa,
+                            onResend = viewModel::resendMfa,
+                            onCancel = viewModel::cancelMfa,
+                        ),
+                )
+                return@AuthSheet
+            }
             Column(verticalArrangement = Arrangement.spacedBy(SectionGap)) {
                 LoginContent(
                     email = state.email,
@@ -117,6 +125,20 @@ fun LoginScreen(
         }
     }
 }
+
+/** Error del formulario, o por qué se regresó del paso del código (`066` RF-04). */
+@Composable
+private fun loginErrorText(state: LoginUiState): String? =
+    state.error?.let { error ->
+        stringResource(
+            when (error) {
+                AppError.Unauthorized -> R.string.login_error_generic
+                AppError.Network -> R.string.login_error_network
+                AppError.Timeout -> R.string.login_error_timeout
+                else -> R.string.login_error_server
+            },
+        )
+    } ?: state.mfaNotice?.let { stringResource(it.message()) }
 
 @Composable
 private fun LoginContent(
