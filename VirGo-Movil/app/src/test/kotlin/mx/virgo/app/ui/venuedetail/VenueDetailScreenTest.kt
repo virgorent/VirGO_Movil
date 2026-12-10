@@ -14,7 +14,10 @@ import mx.virgo.app.ui.beta.BetaCatalogContent
 import mx.virgo.app.ui.beta.BetaCatalogState
 import mx.virgo.core.common.AppError
 import mx.virgo.core.designsystem.theme.VirGoTheme
+import mx.virgo.core.domain.ReviewReply
 import mx.virgo.core.domain.Venue
+import mx.virgo.core.domain.VenueReviews
+import mx.virgo.core.testing.sampleReview
 import mx.virgo.core.testing.sampleVenueDetail
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -172,5 +175,27 @@ class VenueDetailScreenTest {
         compose.onNodeWithText("Reservar v7").performClick()
         compose.onNodeWithText("Al catálogo").performClick()
         compose.onNodeWithText("Catálogo").assertIsDisplayed()
+    }
+
+    @Test
+    fun reviewsShowAuthorStarsTextAndTheOwnerReply() {
+        val review = sampleReview().copy(reply = ReviewReply("¡Gracias por venir!", null))
+        show(loaded(DetailViewer.GUEST).copy(reviews = VenueReviews(5.0, 1, listOf(review))))
+        compose.onNodeWithText("Ana T. · 5 ★").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Todo excelente").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Respuesta del dueño: ¡Gracias por venir!").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutReviewsTheSectionSaysSo() {
+        show(loaded(DetailViewer.CLIENT).copy(reviews = VenueReviews(0.0, 0, emptyList())))
+        compose.onNodeWithText("Aún no hay reseñas.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun failedReviewsKeepTheVenueAndWarn() {
+        show(loaded(DetailViewer.CLIENT).copy(reviewsFailed = true))
+        compose.onNodeWithText("No pudimos cargar las reseñas", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Cotizar").assertIsDisplayed()
     }
 }
