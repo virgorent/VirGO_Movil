@@ -11,4 +11,6 @@ data class UserProfileDto(
     val phone: String? = null,
     val role: String,
     val isVerified: Boolean = false,
+    /** `066`: `null` si el backend todavía no tiene MFA (`113`); entonces la app no ofrece la opción. */
+    val mfaEnabled: Boolean? = null,
 )

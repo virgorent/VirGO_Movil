@@ -56,6 +56,7 @@ internal fun UserProfileDto.toUserProfile(): UserProfile =
         phone = phone?.takeIf { it.isNotBlank() },
         role = role,
         isVerified = isVerified,
+        mfaEnabled = mfaEnabled,
     )
 
 private const val HTTP_CONFLICT = 409

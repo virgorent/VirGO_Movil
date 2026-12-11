@@ -11,6 +11,8 @@ data class UserProfile(
     val phone: String?,
     val role: String,
     val isVerified: Boolean,
+    /** `066`: `null` si el backend no tiene MFA; entonces Perfil no ofrece la opción (RF-09). */
+    val mfaEnabled: Boolean? = null,
 )
 
 interface AccountRepository {

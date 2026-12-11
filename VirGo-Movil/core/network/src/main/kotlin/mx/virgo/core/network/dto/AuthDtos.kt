@@ -70,3 +70,57 @@ data class RegisterResponseDto(
     val role: String,
     val isVerified: Boolean,
 )
+
+/**
+ * `066`: respuesta de `POST /auth/login` y `POST /auth/mfa/verify` (backend `113`). Sin MFA trae los tokens;
+ * con MFA activo solo trae el reto (`mfaRequired`, `mfaToken`, `expiresInSeconds`). Un backend sin `113`
+ * no manda `mfaRequired` y cuenta como `false`.
+ */
+@Serializable
+data class LoginResultDto(
+    val mfaRequired: Boolean = false,
+    val mfaToken: String? = null,
+    val expiresInSeconds: Long? = null,
+    val accessToken: String? = null,
+    val tokenType: String? = null,
+    val expiresIn: Long? = null,
+    val refreshToken: String? = null,
+    val refreshTokenExpiresAt: String? = null,
+    val user: UserDto? = null,
+) {
+    // El reto y los tokens nunca deben salir en un log.
+    override fun toString(): String = "LoginResultDto(mfaRequired=$mfaRequired)"
+}
+
+/** `066`: cuerpo de `POST /auth/mfa/verify`. */
+@Serializable
+data class MfaVerifyRequestDto(
+    val mfaToken: String,
+    val code: String,
+) {
+    override fun toString(): String = "MfaVerifyRequestDto(***)"
+}
+
+/** `066`: cuerpo de `POST /auth/mfa/resend`. */
+@Serializable
+data class MfaTokenDto(
+    val mfaToken: String,
+) {
+    override fun toString(): String = "MfaTokenDto(***)"
+}
+
+/** `066`: cuerpo de `POST /users/me/mfa/confirm`. */
+@Serializable
+data class MfaCodeDto(
+    val code: String,
+) {
+    override fun toString(): String = "MfaCodeDto(***)"
+}
+
+/** `066`: cuerpo de `POST /users/me/mfa/disable`. */
+@Serializable
+data class MfaDisableDto(
+    val password: String,
+) {
+    override fun toString(): String = "MfaDisableDto(***)"
+}
